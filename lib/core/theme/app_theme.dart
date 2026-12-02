@@ -137,4 +137,14 @@ class AppTheme {
         color: AppColors.textPrimary,
         size: 24,
     ),
+
+    //bottom navigation bar theme
+    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        backgroundColor: AppColors.surface,
+        selectedItemColor: AppColors.primary,
+        unselectedItemColor: AppColors.textSecondary,
+        showUnselectedLabels: true,
+        elevation: 0,
+    ),
+  );
 }
