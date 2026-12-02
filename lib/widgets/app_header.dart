@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../core/theme/app_theme.dart';
+import '../../core/constants/app_colors.dart';
 
 class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   const AppHeader({super.key});
 
- @Override
+ @override
  Size get preferredSize => const Size.fromHeight(70);
 
   @override
@@ -30,7 +30,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
             const Text(
               'LectoFlow',
               style: TextStyle(
-                color: AppColors.Primary,
+                color: AppColors.primary,
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
               ),
