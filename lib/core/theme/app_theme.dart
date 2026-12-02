@@ -103,7 +103,7 @@ class AppTheme {
               color: AppColors.border,
             ),
         ),
-        focusBorder: OutlineInputBorder(
+        focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: const BorderSide(
               color: AppColors.primary,
