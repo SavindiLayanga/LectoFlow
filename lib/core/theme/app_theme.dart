@@ -36,5 +36,19 @@ class AppTheme {
       surfaceTintColor: Colors.transparent,
     ),
 
+    //card theme 
+    cardTheme: const CardTheme(
+      color: AppColors.surface,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+        side const BorderSide(
+          color: AppColors.border,
+        ),
+      ),
+    ),
+
+    
+
   )
 }
