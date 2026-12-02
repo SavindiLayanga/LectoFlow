@@ -3,8 +3,8 @@ import 'core/theme/app_theme.dart';
 import 'views/dashboard/dashboard_screen.dart';
 
 void main() {
-  WidgetFlutterBinding.ensureInitialized();
-  runApp(const LectoFlowAppp());
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const LectoFlowApp());
 }
 
 class LectoFlowApp extends StatelessWidget {
