@@ -131,4 +131,10 @@ class AppTheme {
         color: AppColors.border,
         thickness: 1,
     ),
+
+    //icon theme
+    iconTheme: const IconThemeData(
+        color: AppColors.textPrimary,
+        size: 24,
+    ),
 }
