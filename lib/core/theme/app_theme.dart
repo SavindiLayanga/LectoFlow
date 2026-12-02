@@ -124,8 +124,11 @@ class AppTheme {
               width: 1.5,
             ),
         ),
+    ),
 
-
-
-  )
+    //divider theme
+    dividerTheme: const DividerThemeData(
+        color: AppColors.border,
+        thickness: 1,
+    ),
 }
