@@ -84,7 +84,7 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.surface,
 
-        constPadding: const EdgeInsets.symmetric(
+        contentPadding: const EdgeInsets.symmetric(
             horizontal: 16, 
             vertical: 12
         ),
