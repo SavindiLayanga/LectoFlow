@@ -12,6 +12,33 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       toolbarHeight: 70,
       automaticallyImplyLeading: false,
+
+      // logo and name
+      title: Row(
+        children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(
+                color: AppColors.primaryLight,
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+              ),
+              child: const Icon(Icons.book, color: AppColors.primary, size: 28),
+            ),
+            const SizedBox(width: 10),
+
+            const Text(
+              'LectoFlow',
+              style: TextStyle(
+                color: AppColors.Primary,
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+        ],
+      ),
+
+      //
     );
   }
 }
