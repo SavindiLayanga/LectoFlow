@@ -36,7 +36,7 @@ class AppTheme {
     ),
 
     //card theme 
-    cardTheme: const CardTheme(
+    cardTheme: CardThemeData(
       color: AppColors.surface,
       elevation: 0,
       shape: RoundedRectangleBorder(
