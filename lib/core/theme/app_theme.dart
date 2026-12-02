@@ -27,5 +27,14 @@ class AppTheme {
       displayColor: AppColors.textPrimary,
     ), 
 
+    //app bar theme
+    appBarTheme: const AppBarTheme(
+      backgroundColor: AppColors.surface,
+      foregroundColor: AppColors.textPrimary,
+      elevation: 0,
+      centerTitle: false,
+      surfaceTintColor: Colors.transparent,
+    ),
+
   )
 }
