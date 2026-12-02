@@ -57,7 +57,7 @@ class AppTheme {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
-            textStyle: GoogleFonts.poppins(
+            textStyle: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
