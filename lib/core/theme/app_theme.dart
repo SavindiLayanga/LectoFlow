@@ -21,5 +21,11 @@ class AppTheme {
         error: AppColors.error,
     ),
 
+    //application typography
+    textTheme: GoogleFonts.poppinsTextTheme().apply(
+      bodyColor: AppColors.textPrimary,
+      displayColor: AppColors.textPrimary,
+    ), 
+
   )
 }
