@@ -38,7 +38,23 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
 
-      //
+        // header
+        actions: [
+            IconButton(
+            onPressed: () {},
+            icon: const Icon(
+                Icons.notifications_none_rounded,
+            ),
+        ),
+        const SizedBox(width: 8),
+
+        const CircleAvatar(
+            radius: 18,
+            backgroundColor: AppColors.primaryLight,
+            child: Icon(Icons.person_outline, color: AppColors.primary, ),
+        ),
+        const SizedBox(width: 16),
+      ],
     );
   }
 }
