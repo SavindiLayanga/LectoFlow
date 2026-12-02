@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 
 class AppTheme {
@@ -22,10 +21,10 @@ class AppTheme {
     ),
 
     //application typography
-    textTheme: GoogleFonts.poppinsTextTheme().apply(
-      bodyColor: AppColors.textPrimary,
-      displayColor: AppColors.textPrimary,
-    ), 
+   textTheme: const TextTheme().apply(
+    bodyColor: AppColors.textPrimary,
+    displayColor: AppColors.textPrimary,
+   ),
 
     //app bar theme
     appBarTheme: const AppBarTheme(
