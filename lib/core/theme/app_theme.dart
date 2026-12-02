@@ -64,7 +64,20 @@ class AppTheme {
             ),
         ),
     ),
-    
+
+    //Outlined button theme
+    outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.primary,
+            minimumSize: const Size(0, 50),
+            side: const BorderSide(
+              color: AppColors.primary,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+        ),
+    ),
 
 
 
