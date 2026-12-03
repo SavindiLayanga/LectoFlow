@@ -54,6 +54,14 @@ class DashboardScreen extends StatelessWidget {
                 icon: Icons.people_rounded,
                 color: AppColors.secondary,
               ),
+
+              DashboardStatCard(
+                title: "Today's Lectures",
+                value: '04',
+                icon: Icons.calendar_month_rounded,
+                color: AppColors.warning,
+              ),
+              
             ],
           ),
         ],
