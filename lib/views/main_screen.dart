@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../widgets/app_bottom_nav.dart';
+import '../widgets/bottom_nav_bar.dart';
 import 'dashboard/dashboard_screen.dart';
 
 class MainScreen extends StatefulWidget {

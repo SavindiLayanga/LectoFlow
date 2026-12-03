@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
 
-class AppBottomNav extends StatefulWidget {
+class AppBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
@@ -13,7 +13,7 @@ class AppBottomNav extends StatefulWidget {
 
   @override 
   Widget build(BuildContext context) {
-    return BottomNavigation Bar(
+    return BottomNavigationBar(
       currentIndex: currentIndex,
       onTap: onTap,
       type: BottomNavigationBarType.fixed,
