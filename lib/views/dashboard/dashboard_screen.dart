@@ -38,18 +38,6 @@ class DashboardScreen extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              //quick action cards
-              const Text(
-                'Quick Actions',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-
-            
-
               GridView.count(
                 crossAxisCount: 2,
                 crossAxisSpacing: 12,
@@ -88,6 +76,78 @@ class DashboardScreen extends StatelessWidget {
                   ),
                 ],
               ),
+
+              const SizedBox(height: 24),
+
+              // Quick Actions heading
+              const Text(
+                'Quick Actions',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Quick Action buttons
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 4,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: AppColors.border,
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+
+                    Expanded(
+                      child: QuickActionCard(
+                        title: 'Add Class',
+                        icon: Icons.library_add_rounded,
+                        color: AppColors.primary,
+                        onTap: () {},
+                      ),
+                    ),
+
+                    Expanded(
+                      child: QuickActionCard(
+                        title: 'Add Student',
+                        icon: Icons.person_add_rounded,
+                        color: AppColors.secondary,
+                        onTap: () {},
+                      ),
+                    ),
+
+                    Expanded(
+                      child: QuickActionCard(
+                        title: 'Attendance',
+                        icon: Icons.fact_check_rounded,
+                        color: AppColors.success,
+                        onTap: () {},
+                      ),
+                    ),
+
+                    Expanded(
+                      child: QuickActionCard(
+                        title: 'Add Marks',
+                        icon: Icons.edit_note_rounded,
+                        color: AppColors.warning,
+                        onTap: () {},
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 24),
             ],
           ),
         ),
