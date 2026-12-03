@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../widgets/dashboard_stat_card.dart';
 import '../../widgets/quick_action_card.dart';
+import 'package: intl/intl.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final String currentDate = DateFormat('EEEE, MMMM d, y').format(DateTime.now());
     return Container(
       color: AppColors.background,
       child: SafeArea(
@@ -16,6 +18,27 @@ class DashboardScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+
+              //date
+              Row(
+                children: [
+                  const Icon(
+                    Icons.calendar_today_rounded,
+                    size: 16,
+                    color: AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    currentDate,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              )
+              const SizedBox(height: 10),
 
               const Text(
                 'Welcome Back! 👋',
