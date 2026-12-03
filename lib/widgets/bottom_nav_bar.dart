@@ -29,6 +29,11 @@ class AppBottomNav extends StatefulWidget {
           activeIcon: Icon(Icons.home_rounded),
           label: 'Home',
         ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.menu_book_outlined),
+          activeIcon: Icon(Icons.menu_book_rounded),
+          label: 'Classes',
+        ),
       ],
     );
   }
