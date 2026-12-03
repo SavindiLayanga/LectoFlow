@@ -72,7 +72,7 @@ class DashboardScreen extends StatelessWidget {
                     title: 'Attendance',
                     value: '93%',
                     icon: Icons.fact_check_rounded,
-                    color: AppColors.success,
+                    color: AppColors.attendance,
                   ),
                 ],
               ),
