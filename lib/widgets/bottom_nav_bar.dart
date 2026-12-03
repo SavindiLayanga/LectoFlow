@@ -10,4 +10,26 @@ class AppBottomNav extends StatefulWidget {
     required this.currentIndex,
     required this.onTap,
   });
+
+  @override 
+  Widget build(BuildContext context) {
+    return BottomNavigation Bar(
+      currentIndex: currentIndex,
+      onTap: onTap,
+      type: BottomNavigationBarType.fixed,
+      backgroundColor: AppColors.surface,
+      selectedItemColor: AppColors.primary,
+      unselectedItemColor: AppColors.textSecondary,
+      selectedFontSize: 12,
+      unselectedFontSize: 12,
+      elevation: 8,
+      items: const [
+        BottomNavigationBarItem(
+          icon: Icon(Icons.home_outlined),
+          activeIcon: Icon(Icons.home_rounded),
+          label: 'Home',
+        ),
+      ],
+    );
+  }
 }
