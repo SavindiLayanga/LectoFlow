@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/bottom_nav_bar.dart';
 import 'dashboard/dashboard_screen.dart';
+import '../widgets/app_header.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -23,18 +24,19 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
-      ),
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-      ),
+        appBar: const AppHeader(),
+        body: IndexedStack(
+            index: _currentIndex,
+            children: _screens,
+        ),
+        bottomNavigationBar: AppBottomNav(
+            currentIndex: _currentIndex,
+            onTap: (index) {
+             setState(() {
+                _currentIndex = index;
+             });
+            },
+        ),
     );
   }
 }
