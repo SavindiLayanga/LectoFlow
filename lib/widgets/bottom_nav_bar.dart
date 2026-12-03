@@ -44,6 +44,11 @@ class AppBottomNav extends StatefulWidget {
           activeIcon: Icon(Icons.calendar_today_rounded),
           label: 'Timetable',
         ),
+        BottomNavigationBarItem(
+          icon: Icon(Icons.person_outline),
+          activeIcon: Icon(Icons.person_rounded),
+          label: 'Profile',
+        ),
       ],
     );
   }
