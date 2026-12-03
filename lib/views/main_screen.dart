@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../widgets/bottom_nav_bar.dart';
 import 'dashboard/dashboard_screen.dart';
 import '../widgets/app_header.dart';
+import 'classes/classes_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -15,7 +16,7 @@ class _MainScreenState extends State<MainScreen> {
 
   final List<Widget> _screens = [
     const DashboardScreen(),
-    const Center(child: Text('Classes')),
+    const ClassesScreen(),
     const Center(child: Text('Students')),
     const Center(child: Text('Timetable')),
     const Center(child: Text('Profile')),
