@@ -61,7 +61,13 @@ class DashboardScreen extends StatelessWidget {
                 icon: Icons.calendar_month_rounded,
                 color: AppColors.warning,
               ),
-              
+
+              DashboardStatCard(
+                title: 'Attendance',
+                value: '92%',
+                icon: Icons.fact_check_rounded,
+                color: AppColors.success,
+              ),
             ],
           ),
         ],
