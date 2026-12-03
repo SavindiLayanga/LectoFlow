@@ -112,7 +112,7 @@ class DashboardScreen extends StatelessWidget {
                       child: QuickActionCard(
                         title: 'Add Class',
                         icon: Icons.library_add_rounded,
-                        color: AppColors.primary,
+                        color: AppColors.classes,
                         onTap: () {},
                       ),
                     ),
@@ -121,7 +121,7 @@ class DashboardScreen extends StatelessWidget {
                       child: QuickActionCard(
                         title: 'Add Student',
                         icon: Icons.person_add_rounded,
-                        color: AppColors.secondary,
+                        color: AppColors.students,
                         onTap: () {},
                       ),
                     ),
@@ -130,7 +130,7 @@ class DashboardScreen extends StatelessWidget {
                       child: QuickActionCard(
                         title: 'Attendance',
                         icon: Icons.fact_check_rounded,
-                        color: AppColors.success,
+                        color: AppColors.attendance,
                         onTap: () {},
                       ),
                     ),
@@ -139,7 +139,7 @@ class DashboardScreen extends StatelessWidget {
                       child: QuickActionCard(
                         title: 'Add Marks',
                         icon: Icons.edit_note_rounded,
-                        color: AppColors.warning,
+                        color: AppColors.marks,
                         onTap: () {},
                       ),
                     ),
