@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../widgets/dashboard_stat_card.dart';
+import '../../widgets/quick_action_card.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -16,7 +17,6 @@ class DashboardScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
 
-              // Welcome section
               const Text(
                 'Welcome Back! 👋',
                 style: TextStyle(
@@ -38,7 +38,18 @@ class DashboardScreen extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              // Dashboard statistics
+              //quick action cards
+              const Text(
+                'Quick Actions',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+
+            
+
               GridView.count(
                 crossAxisCount: 2,
                 crossAxisSpacing: 12,
@@ -48,7 +59,6 @@ class DashboardScreen extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 children: const [
 
-                  // Total classes
                   DashboardStatCard(
                     title: 'Total Classes',
                     value: '06',
@@ -56,7 +66,6 @@ class DashboardScreen extends StatelessWidget {
                     color: AppColors.primary,
                   ),
 
-                  // Total students
                   DashboardStatCard(
                     title: 'Total Students',
                     value: '120',
@@ -64,7 +73,6 @@ class DashboardScreen extends StatelessWidget {
                     color: AppColors.secondary,
                   ),
 
-                  // Today's lectures
                   DashboardStatCard(
                     title: "Today's Lectures",
                     value: '04',
@@ -72,10 +80,9 @@ class DashboardScreen extends StatelessWidget {
                     color: AppColors.warning,
                   ),
 
-                  // Attendance
                   DashboardStatCard(
                     title: 'Attendance',
-                    value: '92%',
+                    value: '93%',
                     icon: Icons.fact_check_rounded,
                     color: AppColors.success,
                   ),
