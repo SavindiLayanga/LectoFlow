@@ -30,42 +30,43 @@ class ClassesScreen extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 20),
-
-          // add new class button
-          SizedBox( 
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: () {},
-              icon: const Icon(Icons.add),
-              label: const Text('Add New Class'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.classes,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          Row(
+            children: [
+              Expanded(
+                flex: 2,
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Search classes...',
+                    prefixIcon: Icon(Icons.search),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
 
-          const SizedBox(height: 20),
+              SizedBox(width: 12),
 
-          //search bar
-          TextField(
-            decoration: InputDecoration(
-              hintText: 'Search classes...',
-              prefixIcon: const Icon(Icons.search),
-              filled: true,
-              fillColor: AppColors.surface,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
+              Expanded(
+                flex: 1,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    
+                  },
+                  icon: Icon(Icons.add),
+                  label: Text('Add New Class'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.classes,
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-
+            ],
+          )
         ],
       ),
     );
