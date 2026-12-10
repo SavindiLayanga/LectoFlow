@@ -9,7 +9,7 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String currentDate = DateFormat('EEEE, MMMM d, y').format(DateTime.now());
+    final currentDate = DateFormat('EEEE, MMMM d, y').format(DateTime.now());
     return Container(
       color: AppColors.background,
       child: SafeArea(
@@ -39,7 +39,8 @@ class DashboardScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-
+              
+              //welcome message
               const Text(
                 'Welcome Back! 👋',
                 style: TextStyle(
@@ -102,7 +103,7 @@ class DashboardScreen extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              // Quick Actions heading
+              // quick actions cards
               const Text(
                 'Quick Actions',
                 style: TextStyle(
@@ -114,7 +115,6 @@ class DashboardScreen extends StatelessWidget {
 
               const SizedBox(height: 12),
 
-              // Quick Action buttons
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 4,
