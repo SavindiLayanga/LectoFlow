@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../widgets/dashboard_stat_card.dart';
 import '../../widgets/quick_action_card.dart';
-import 'package:intl/intl.dart';
 import '../../viewmodels/dashboard_viewmodel.dart';
 
 class DashboardScreen extends StatelessWidget {
