@@ -7,6 +7,6 @@ class DashboardViewModel {
 
   String totalClasses = '06';
   String totalStudents = '120';
-  String totalLectures = '05';
+  String todayLectures = '05';
   String attendance = '92%';
 }

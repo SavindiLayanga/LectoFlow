@@ -29,6 +29,27 @@ class ClassesScreen extends StatelessWidget {
               color: AppColors.textSecondary,
             ),
           ),
+
+          const SizedBox(height: 20),
+
+          SizedBox( 
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () {},
+              icon: const Icon(Icons.add),
+              label: const Text('Add New Class'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+
+
         ],
       ),
     );
