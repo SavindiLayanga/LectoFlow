@@ -81,7 +81,7 @@ class DashboardScreen extends StatelessWidget {
 
                   DashboardStatCard(
                     title: 'Total Students',
-                    value: '120',
+                    value: 'viewModel.totalStudents',
                     icon: Icons.people_rounded,
                     color: AppColors.students,
                   ),
