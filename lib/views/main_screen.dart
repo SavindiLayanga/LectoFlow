@@ -26,10 +26,12 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: const AppHeader(),
+
         body: IndexedStack(
             index: _currentIndex,
             children: _screens,
         ),
+        
         bottomNavigationBar: AppBottomNav(
             currentIndex: _currentIndex,
             onTap: (index) {
