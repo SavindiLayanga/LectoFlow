@@ -9,7 +9,7 @@ void main() {
 }
 
 class LectoFlowApp extends StatelessWidget {
-  const LectoFlowApp ({super.key});
+  const LectoFlowApp({super.key});
 
   @override
   Widget build(BuildContext context) {
