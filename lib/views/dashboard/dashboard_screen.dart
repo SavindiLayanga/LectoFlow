@@ -9,8 +9,9 @@ class DashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dashboardViewModel = DashboardViewModel();
-    final currentDate = dashboardViewModel.getCurrentDate();
+    final viewModel = DashboardViewModel();
+    final currentDate = viewModel.getCurrentDate();
+    
     return Container(
       color: AppColors.background,
       child: SafeArea(
@@ -74,28 +75,28 @@ class DashboardScreen extends StatelessWidget {
 
                   DashboardStatCard(
                     title: 'Total Classes',
-                    value: 'viewModel.totalClasses',
+                    value: viewModel.totalClasses,
                     icon: Icons.menu_book_rounded,
                     color: AppColors.classes,
                   ),
 
                   DashboardStatCard(
                     title: 'Total Students',
-                    value: 'viewModel.totalStudents',
+                    value: viewModel.totalStudents,
                     icon: Icons.people_rounded,
                     color: AppColors.students,
                   ),
 
                   DashboardStatCard(
                     title: "Today's Lectures",
-                    value: 'viewModel.todaysLectures',
+                    value: viewModel.todaysLectures,
                     icon: Icons.calendar_month_rounded,
                     color: AppColors.timetable,
                   ),
 
                   DashboardStatCard(
                     title: 'Attendance',
-                    value: 'viewModel.attendance',
+                    value: viewModel.attendance,
                     icon: Icons.fact_check_rounded,
                     color: AppColors.attendance,
                   ),
