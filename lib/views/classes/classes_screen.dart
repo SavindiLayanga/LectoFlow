@@ -125,13 +125,19 @@ class ClassesScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 15,
                                 color: AppColors.textSecondary,
-                              )
-                            )
+                              ),
+                            ),
                           ],
-                        )
-                      )
-                    ]
-                  )
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  Divider(color: AppColors.border),
+
+                  const SizedBox(height: 8),
                 ]
               )
             )
