@@ -3,13 +3,15 @@ import '../../core/constants/app_colors.dart';
 import '../../widgets/dashboard_stat_card.dart';
 import '../../widgets/quick_action_card.dart';
 import 'package:intl/intl.dart';
+import '../../viewmodels/dashboard_viewmodel.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final currentDate = DateFormat('EEEE, MMMM d, y').format(DateTime.now());
+    final dashboardViewModel = DashboardViewModel();
+    final currentDate = dashboardViewModel.getCurrentDate();
     return Container(
       color: AppColors.background,
       child: SafeArea(
