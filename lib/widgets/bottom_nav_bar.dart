@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../core/constants/app_colors.dart';
-import '../views/classes/classes_screen.dart';
 
 class AppBottomNav extends StatelessWidget {
   final int currentIndex;
