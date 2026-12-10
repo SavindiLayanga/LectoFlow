@@ -137,7 +137,7 @@ class ClassesScreen extends StatelessWidget {
 
                   Divider(color: AppColors.border),
 
-                  const SizedBox(height: 5),
+                  //const SizedBox(height: 5),
 
                   Row(
                     children: [
@@ -163,15 +163,26 @@ class ClassesScreen extends StatelessWidget {
                                 color: AppColors.textPrimary,
                               ),
                             ),
-                          ]
-                        )
-                      )
-                    ]
-                  )
-                ]
-              )
-            )
-          )
+                          ],
+                        ),
+                      ),
+
+                      TextButton(
+                        onPressed: () {},
+                        child: const Row(
+                          children: [
+                            Text('View Details'),
+                            SizedBox( width: 4),
+                            Icon(Icons.chevron_right, size: 20),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
