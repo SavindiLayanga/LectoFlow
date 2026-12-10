@@ -95,7 +95,7 @@ class DashboardScreen extends StatelessWidget {
 
                   DashboardStatCard(
                     title: 'Attendance',
-                    value: '93%',
+                    value: 'viewModel.attendance',
                     icon: Icons.fact_check_rounded,
                     color: AppColors.attendance,
                   ),
