@@ -105,6 +105,21 @@ class ClassesScreen extends StatelessWidget {
                       ),
 
                       const SizedBox(width: 12),
+
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Class Name',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        )
+                      )
                     ]
                   )
                 ]
