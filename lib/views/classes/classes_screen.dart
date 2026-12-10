@@ -137,7 +137,37 @@ class ClassesScreen extends StatelessWidget {
 
                   Divider(color: AppColors.border),
 
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 5),
+
+                  Row(
+                    children: [
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'No. of Students',
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+
+                            SizedBox(height: 2),
+
+                            Text(
+                              '35 Students',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ]
+                        )
+                      )
+                    ]
+                  )
                 ]
               )
             )
