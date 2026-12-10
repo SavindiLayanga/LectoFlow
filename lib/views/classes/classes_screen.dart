@@ -32,6 +32,7 @@ class ClassesScreen extends StatelessWidget {
 
           const SizedBox(height: 20),
 
+          // add new class button
           SizedBox( 
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -39,7 +40,7 @@ class ClassesScreen extends StatelessWidget {
               icon: const Icon(Icons.add),
               label: const Text('Add New Class'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.classes,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -49,6 +50,21 @@ class ClassesScreen extends StatelessWidget {
             ),
           ),
 
+          const SizedBox(height: 20),
+
+          //search bar
+          TextField(
+            decoration: InputDecoration(
+              hintText: 'Search classes...',
+              prefixIcon: const Icon(Icons.search),
+              filled: true,
+              fillColor: AppColors.surface,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
 
         ],
       ),
