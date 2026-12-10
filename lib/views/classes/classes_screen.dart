@@ -117,6 +117,16 @@ class ClassesScreen extends StatelessWidget {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
+
+                            const SizedBox(height: 3),
+
+                            Text(
+                              'Batch No: 01  | Hall No: A1',
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: AppColors.textSecondary,
+                              )
+                            )
                           ],
                         )
                       )
