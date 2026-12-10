@@ -70,7 +70,7 @@ class DashboardScreen extends StatelessWidget {
                 mainAxisExtent: 150,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                children: const [
+                children:[
 
                   DashboardStatCard(
                     title: 'Total Classes',
