@@ -30,6 +30,8 @@ class ClassesScreen extends StatelessWidget {
             ),
           ),
 
+          const SizedBox(height: 20), // space line between the text and the search bar
+
           Row(
             children: [
               Expanded(
@@ -66,6 +68,48 @@ class ClassesScreen extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          
+          const SizedBox(height: 20),
+          // class card 
+          Card (
+            elevation: 2,
+            color: AppColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: AppColors.border,
+              ),
+            ),
+
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.classes,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Text(
+                          'C1',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(width: 12),
+                    ]
+                  )
+                ]
+              )
+            )
           )
         ],
       ),
