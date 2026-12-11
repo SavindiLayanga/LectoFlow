@@ -1,5 +1,10 @@
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/constants/app_colors.dart';
+import '../../models/class_model.dart';
+import '../../viewmodels/class_viewmodel.dart';
 
 class AddClassScreen extends StatefulWidget {
   const AddClassScreen({super.key});
@@ -17,6 +22,8 @@ class _AddClassScreenState extends State<AddClassScreen> {
   final _batchController = TextEditingController();
   final _hallController = TextEditingController();
 
+  bool _isSaving = false;
+
   // Dummy student list
   List<String> students = [
     'Kamal Perera',
@@ -26,7 +33,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
     'Kasun Bandara',
   ];
 
-  // Individual attendance for each student
   Map<String, String?> attendanceMap = {};
 
   @override
@@ -54,9 +60,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
             fontWeight: FontWeight.w600,
           ),
         ),
-
         const SizedBox(height: 8),
-
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
@@ -85,6 +89,14 @@ class _AddClassScreenState extends State<AddClassScreen> {
             if (value == null || value.trim().isEmpty) {
               return 'Required';
             }
+
+            if (keyboardType == TextInputType.number) {
+              if (int.tryParse(value.trim()) == null ||
+                  int.parse(value.trim()) <= 0) {
+                return 'Enter valid number';
+              }
+            }
+
             return null;
           },
         ),
@@ -119,7 +131,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
                 ),
               ),
             ),
-
             Radio<String>(
               value: 'Present',
               groupValue: attendanceMap[student],
@@ -131,9 +142,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
                 });
               },
             ),
-
             const Text('P'),
-
             Radio<String>(
               value: 'Absent',
               groupValue: attendanceMap[student],
@@ -145,7 +154,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
                 });
               },
             ),
-
             const Text('A'),
           ],
         ),
@@ -153,11 +161,72 @@ class _AddClassScreenState extends State<AddClassScreen> {
     );
   }
 
-  // success message
+  // Save Class to Database
+  Future<void> saveClass() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    final classModel = ClassModel(
+      className: _classNameController.text.trim(),
+      classId: _classIdController.text.trim(),
+      studentsCount: int.parse(
+        _studentsController.text.trim(),
+      ),
+      batchNumber: _batchController.text.trim(),
+      hallNumber: _hallController.text.trim(),
+    );
+
+    try {
+      final success = await context
+          .read<ClassViewModel>()
+          .addClass(classModel);
+
+      if (!mounted) return;
+
+      setState(() {
+        _isSaving = false;
+      });
+
+      if (success) {
+        showSuccessDialog();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.read<ClassViewModel>().errorMessage ??
+                  'Failed to save class.',
+            ),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _isSaving = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error: $e'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
+  // Success message
   void showSuccessDialog() {
     showDialog(
       context: context,
-      builder: (context) {
+      barrierDismissible: false,
+      builder: (dialogContext) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -170,9 +239,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
                 color: Color(0xFF059669),
                 size: 55,
               ),
-
               const SizedBox(height: 15),
-
               const Text(
                 'Class Added Successfully!',
                 textAlign: TextAlign.center,
@@ -181,9 +248,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-
               const SizedBox(height: 8),
-
               const Text(
                 'Your class has been added successfully.',
                 textAlign: TextAlign.center,
@@ -192,13 +257,12 @@ class _AddClassScreenState extends State<AddClassScreen> {
                   fontSize: 13,
                 ),
               ),
-
               const SizedBox(height: 15),
-
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
+                    Navigator.pop(dialogContext);
                     Navigator.pop(context);
                   },
                   style: ElevatedButton.styleFrom(
@@ -222,23 +286,19 @@ class _AddClassScreenState extends State<AddClassScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-
       appBar: AppBar(
         title: const Text('Add New Class'),
         backgroundColor: Colors.white,
         elevation: 0,
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-
         child: Form(
           key: _formKey,
-
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Class Name
+            
               buildField(
                 'Class Name',
                 _classNameController,
@@ -246,7 +306,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
               const SizedBox(height: 20),
 
-              // Class ID and No of Students
               Row(
                 children: [
                   Expanded(
@@ -255,9 +314,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
                       _classIdController,
                     ),
                   ),
-
                   const SizedBox(width: 16),
-
                   Expanded(
                     child: buildField(
                       'No of Students',
@@ -270,7 +327,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
               const SizedBox(height: 20),
 
-              // Batch Number and Hall Number
               Row(
                 children: [
                   Expanded(
@@ -279,9 +335,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
                       _batchController,
                     ),
                   ),
-
                   const SizedBox(width: 16),
-
                   Expanded(
                     child: buildField(
                       'Hall Number',
@@ -293,7 +347,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
               const SizedBox(height: 24),
 
-              // Student List
               const Text(
                 'Student List',
                 style: TextStyle(
@@ -312,9 +365,8 @@ class _AddClassScreenState extends State<AddClassScreen> {
                 ),
               ),
 
-              const SizedBox(height: 12),
-
-              // Student Cards
+              const SizedBox(height: 12
+              
               ...students.map(
                 (student) => buildStudentCard(student),
               ),
@@ -326,11 +378,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: () {
-                    if (_formKey.currentState!.validate()) {
-                      showSuccessDialog();
-                    }
-                  },
+                  onPressed: _isSaving ? null : saveClass,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.classes,
                     foregroundColor: Colors.white,
@@ -338,13 +386,22 @@ class _AddClassScreenState extends State<AddClassScreen> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: const Text(
-                    'Save Class',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  child: _isSaving
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Save Class',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                 ),
               ),
             ],
