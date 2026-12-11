@@ -17,7 +17,7 @@ class ClassViewModel extends ChangeNotifier {
 
     bool get isLoading => _isLoading;
 
-    String? get errprMessage => _errorMessage;
+    String? get errorMessage => _errorMessage;
 
     //load all classes
     Future<void> loadClasses() async {
@@ -33,7 +33,7 @@ class ClassViewModel extends ChangeNotifier {
 
     _isLoading = false;
     notifyListeners();
-
+    }
     //add class
     Future<bool> addClass(ClassModel classModel) async {
         try{
