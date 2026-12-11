@@ -11,7 +11,7 @@ class ClassService {
     }
 
     Future<List<ClassModel>> getAllClasses() async {
-        final classList = await databaseHelper.getClasses();
+        final classList = await _databaseHelper.getClasses();
 
         return classList.map((data){
             return ClassModel.fromMap(data);
