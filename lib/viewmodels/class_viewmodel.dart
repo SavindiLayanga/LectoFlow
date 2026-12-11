@@ -1,0 +1,13 @@
+import 'package:flutter/material.dart';
+import '../models/class_model.dart';
+import '../services/class_service.dart';
+
+class ClassViewModel extends ChangeNotifier {
+    final ClassService _classService = ClassService();
+
+    List<ClassModel> _classes = [];
+
+    bool _isLoading = false;
+
+    String? _errorMessage;
+}
