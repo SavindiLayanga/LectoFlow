@@ -14,5 +14,16 @@ class ClassModel {
         required this.batchNumber,
         required this.hallNumber,
     });
-    
+
+    Map<String, dynamic> toMap() {
+        return {
+            'className': className,
+            'classId': classId,
+            'studentsCount': studentsCount,
+            'batchNumber': batchNumber,
+            'hallNumber': hallNumber,
+        };
+    }
+
+    factory ClassModel
 }
