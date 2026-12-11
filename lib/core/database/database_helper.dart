@@ -69,4 +69,19 @@ class DatabaseHelper {
       orderBy: 'id DESC',
     );
   }
+
+  // Update Class
+  Future<int> updateClass(
+    int id,
+    Map<String, dynamic> data,
+  ) async {
+    final db = await database;
+
+    return await db.update(
+      'classes',
+      data,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
 }
