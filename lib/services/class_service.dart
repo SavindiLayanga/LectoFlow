@@ -18,5 +18,14 @@ class ClassService {
         }).toList();
     }
 
+    Future<int> updateClass(ClassModel classModel) async {
+        return await _databaseHelper.updateClass(
+            classModel.id!,
+            classModel.toMap(),
+        );
+    }
+
+
+
 
 }
