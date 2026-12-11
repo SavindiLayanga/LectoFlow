@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 
@@ -124,7 +123,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
             Radio<String>(
               value: 'Present',
               groupValue: attendanceMap[student],
-              activeColor: AppColors.primary,
+              activeColor: AppColors.success,
               visualDensity: VisualDensity.compact,
               onChanged: (value) {
                 setState(() {
@@ -138,7 +137,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
             Radio<String>(
               value: 'Absent',
               groupValue: attendanceMap[student],
-              activeColor: Colors.red,
+              activeColor: AppColors.error,
               visualDensity: VisualDensity.compact,
               onChanged: (value) {
                 setState(() {
@@ -151,6 +150,71 @@ class _AddClassScreenState extends State<AddClassScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  // success message
+  void showSuccessDialog() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.check_circle,
+                color: Color(0xFF059669),
+                size: 55,
+              ),
+
+              const SizedBox(height: 15),
+
+              const Text(
+                'Class Added Successfully!',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              const Text(
+                'Your class has been added successfully.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.grey,
+                  fontSize: 13,
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.success,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: const Text('OK'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -264,11 +328,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     if (_formKey.currentState!.validate()) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Class details validated!'),
-                        ),
-                      );
+                      showSuccessDialog();
                     }
                   },
                   style: ElevatedButton.styleFrom(
@@ -286,7 +346,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
                     ),
                   ),
                 ),
-              )
+              ),
             ],
           ),
         ),
