@@ -31,4 +31,21 @@ class DatabaseHelper {
       onCreate: _createDatabase,
     );
   }
+
+  // Create Tables
+  Future<void> _createDatabase(
+    Database db,
+    int version,
+  ) async {
+    await db.execute('''
+      CREATE TABLE classes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        className TEXT NOT NULL,
+        classId TEXT NOT NULL,
+        studentsCount INTEGER NOT NULL,
+        batchNumber TEXT NOT NULL,
+        hallNumber TEXT NOT NULL
+      )
+    ''');
+  }
 }
