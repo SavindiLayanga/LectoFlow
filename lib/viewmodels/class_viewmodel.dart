@@ -33,4 +33,22 @@ class ClassViewModel extends ChangeNotifier {
 
     _isLoading = false;
     notifyListeners();
+
+    //add class
+    Future<bool> addClass(ClassModel classModel) async {
+        try{
+            await _classService.addClass(classModel);
+
+            await loadClasses();
+
+            return true;
+        } catch (e) {
+            _errorMessage = e.toString();
+            notifyListeners();
+
+            return false;
+        }
+    }
+
+    
 }
