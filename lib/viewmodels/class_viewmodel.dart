@@ -24,5 +24,13 @@ class ClassViewModel extends ChangeNotifier {
         _isLoading = true;
         _errorMessage = null;
         notifyListeners();
+
+    try{
+        _classes = await _classService.getAllClasses();
+    }catch (e) {
+        _errorMessage = e.toString();
     }
+
+    _isLoading = false;
+    notifyListeners();
 }
