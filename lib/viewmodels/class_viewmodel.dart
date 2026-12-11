@@ -20,20 +20,26 @@ class ClassViewModel extends ChangeNotifier {
     String? get errorMessage => _errorMessage;
 
     //load all classes
+    
     Future<void> loadClasses() async {
-        _isLoading = true;
-        _errorMessage = null;
-        notifyListeners();
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
 
-    try{
+    try {
         _classes = await _classService.getAllClasses();
-    }catch (e) {
+
+        debugPrint('Loaded classes: ${_classes.length}');
+        debugPrint('Class data: ${_classes.map((e) => e.className).toList()}');
+    } catch (e) {
         _errorMessage = e.toString();
+        debugPrint('Load classes error: $e');
     }
 
     _isLoading = false;
     notifyListeners();
     }
+
     //add class
     Future<bool> addClass(ClassModel classModel) async {
         try{
