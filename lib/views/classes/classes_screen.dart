@@ -1,17 +1,58 @@
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/constants/app_colors.dart';
+import '../../models/class_model.dart';
+import '../../viewmodels/class_viewmodel.dart';
 import 'add_class_screen.dart';
 
-class ClassesScreen extends StatelessWidget {
+class ClassesScreen extends StatefulWidget {
   const ClassesScreen({super.key});
 
   @override
+  State<ClassesScreen> createState() => _ClassesScreenState();
+}
+
+class _ClassesScreenState extends State<ClassesScreen> {
+
+  String searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ClassViewModel>().loadClasses();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+
+    final classViewModel = context.watch<ClassViewModel>();
+
+    final filteredClasses = classViewModel.classes.where((classItem) {
+      return classItem.className.toLowerCase().contains(
+            searchQuery.toLowerCase(),
+          ) ||
+          classItem.classId.toLowerCase().contains(
+            searchQuery.toLowerCase(),
+          ) ||
+          classItem.batchNumber.toLowerCase().contains(
+            searchQuery.toLowerCase(),
+          );
+    }).toList();
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+
         children: [
+
+          // Page Title
           const Text(
             'My Classes',
             style: TextStyle(
@@ -31,16 +72,26 @@ class ClassesScreen extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 20), // space line between the text and the search bar
+          const SizedBox(height: 20),
 
+          // Search and Add Button
           Row(
             children: [
+
               Expanded(
                 flex: 2,
+
                 child: TextField(
+                  onChanged: (value) {
+                    setState(() {
+                      searchQuery = value;
+                    });
+                  },
+
                   decoration: InputDecoration(
                     hintText: 'Search classes...',
-                    prefixIcon: Icon(Icons.search),
+                    prefixIcon: const Icon(Icons.search),
+
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -48,26 +99,42 @@ class ClassesScreen extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
 
               Expanded(
                 flex: 1,
+
                 child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
+                  onPressed: () async {
+
+                    await Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const AddClassScreen(),
+                        builder: (context) =>
+                            const AddClassScreen(),
                       ),
                     );
+
+                    if (!mounted) return;
+
+                    context.read<ClassViewModel>().loadClasses();
                   },
-                  
-                  icon: Icon(Icons.add),
-                  label: Text('Add New Class'),
+
+                  icon: const Icon(Icons.add),
+
+                  label: const Text(
+                    'Add New Class',
+                    textAlign: TextAlign.center,
+                  ),
+
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.classes,
                     foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(vertical: 16),
+
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 16,
+                    ),
+
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -76,121 +143,215 @@ class ClassesScreen extends StatelessWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 20),
-          // class card 
-          Card (
-            elevation: 2,
-            color: AppColors.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(
-                color: AppColors.border,
+
+          // Loading Indicator
+          if (classViewModel.isLoading)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.all(30),
+                child: CircularProgressIndicator(),
               ),
-            ),
+            )
 
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.classes,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Text(
-                          'C1',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(width: 12),
-
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Class Name',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-
-                            const SizedBox(height: 3),
-
-                            Text(
-                              'Batch No: 01  | Hall No: A1',
-                              style: TextStyle(
-                                fontSize: 15,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  Divider(color: AppColors.border),
-
-                  //const SizedBox(height: 5),
-
-                  Row(
-                    children: [
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'No. of Students',
-                              style: TextStyle(
-                                fontSize: 15,
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-
-                            SizedBox(height: 2),
-
-                            Text(
-                              '35 Students',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      TextButton(
-                        onPressed: () {},
-                        child: const Row(
-                          children: [
-                            Text('View Details'),
-                            SizedBox( width: 4),
-                            Icon(Icons.chevron_right, size: 20),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+          // Error Message
+          else if (classViewModel.errorMessage != null)
+            Center(
+              child: Text(
+                classViewModel.errorMessage!,
+                style: const TextStyle(color: Colors.red),
               ),
-            ),
-          ),
+            )
+
+          // No Classes Available
+          else if (filteredClasses.isEmpty)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.all(30),
+
+                child: Column(
+                  children: [
+
+                    Icon(
+                      Icons.school_outlined,
+                      size: 50,
+                      color: AppColors.textSecondary,
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    Text(
+                      searchQuery.isEmpty
+                          ? 'No classes added yet.'
+                          : 'No matching classes found.',
+
+                      style: const TextStyle(
+                        fontSize: 15,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+
+          // Display Saved Classes
+          else
+
+            ...filteredClasses.map((classItem) {
+              return buildClassCard(classItem);
+            }),
         ],
+      ),
+    );
+  }
+
+  // Class Card Widget
+  Widget buildClassCard(ClassModel classItem) {
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+
+      elevation: 2,
+
+      color: AppColors.surface,
+
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+
+        side: BorderSide(
+          color: AppColors.border,
+        ),
+      ),
+
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+
+          children: [
+
+            // Class Name and Details
+            Row(
+              children: [
+
+                Container(
+                  padding: const EdgeInsets.all(12),
+
+                  decoration: BoxDecoration(
+                    color: AppColors.classes,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+
+                  child: Text(
+                    classItem.classId,
+
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+
+                    children: [
+
+                      Text(
+                        classItem.className,
+
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+
+                      const SizedBox(height: 3),
+
+                      Text(
+                        'Batch No: ${classItem.batchNumber}  |  Hall No: ${classItem.hallNumber}',
+
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 8),
+
+            Divider(
+              color: AppColors.border,
+            ),
+
+            // Students Count and View Details
+            Row(
+              children: [
+
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+
+                    children: [
+
+                      const Text(
+                        'No. of Students',
+
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+
+                      const SizedBox(height: 2),
+
+                      Text(
+                        '${classItem.studentsCount} Students',
+
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                TextButton(
+                  onPressed: () {
+                    // View Details navigation can be added here.
+                  },
+
+                  child: const Row(
+                    children: [
+
+                      Text('View Details'),
+
+                      SizedBox(width: 4),
+
+                      Icon(
+                        Icons.chevron_right,
+                        size: 20,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
