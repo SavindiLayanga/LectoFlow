@@ -50,5 +50,19 @@ class ClassViewModel extends ChangeNotifier {
         }
     }
 
-    
+    //update class 
+    Future<bool> updateClass(ClassModel classModel) async {
+        try{
+            await _classService.updateClass(classModel);
+
+            await loadClasses();
+
+            return true;
+        } catch (e) {
+            _errorMessage = e.toString();
+            notifyListeners();
+
+            return false;
+        }
+    }
 }
