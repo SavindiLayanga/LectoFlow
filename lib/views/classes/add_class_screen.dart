@@ -10,7 +10,6 @@ class AddClassScreen extends StatefulWidget {
 }
 
 class _AddClassScreenState extends State<AddClassScreen> {
-
   final _formKey = GlobalKey<FormState>();
 
   final _classNameController = TextEditingController();
@@ -19,15 +18,16 @@ class _AddClassScreenState extends State<AddClassScreen> {
   final _batchController = TextEditingController();
   final _hallController = TextEditingController();
 
-// student dummy data 
-  List<String> student = [
+  // Dummy student list
+  List<String> students = [
     'Kamal Perera',
     'Nimal Silva',
-    'Amal Samaranayake',
-    'Sunimal Arachchige',
-    'Kasun Mihiranga',
+    'Amal Fernando',
+    'Sahan Jayasuriya',
+    'Kasun Bandara',
   ];
 
+  // Individual attendance for each student
   Map<String, String?> attendanceMap = {};
 
   @override
@@ -42,9 +42,9 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
   Widget buildField(
     String label,
-    TextEditingController controller,
-    {TextInputType keyboardType = TextInputType.text}
-  ) {
+    TextEditingController controller, {
+    TextInputType keyboardType = TextInputType.text,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -61,24 +61,20 @@ class _AddClassScreenState extends State<AddClassScreen> {
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
-
           decoration: InputDecoration(
             hintText: label,
             filled: true,
             fillColor: Colors.white,
-
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 14,
             ),
-
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: const BorderSide(
                 color: Color(0xFFE2E8F0),
               ),
             ),
-
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
               borderSide: const BorderSide(
@@ -86,7 +82,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
               ),
             ),
           ),
-
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
               return 'Required';
@@ -98,16 +93,64 @@ class _AddClassScreenState extends State<AddClassScreen> {
     );
   }
 
-  Widget buildRow(
-    Widget first,
-    Widget second,
-  ) {
-    return Row(
-        children: [
-            Expanded(child: first),
-            const SizedBox(width: 16),
-            Expanded(child: second),
-        ],
+  Widget buildStudentCard(String student) {
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: const BorderSide(
+          color: Color(0xFFE2E8F0),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: 8,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                student,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+
+            Radio<String>(
+              value: 'Present',
+              groupValue: attendanceMap[student],
+              activeColor: AppColors.primary,
+              visualDensity: VisualDensity.compact,
+              onChanged: (value) {
+                setState(() {
+                  attendanceMap[student] = value;
+                });
+              },
+            ),
+
+            const Text('P'),
+
+            Radio<String>(
+              value: 'Absent',
+              groupValue: attendanceMap[student],
+              activeColor: Colors.red,
+              visualDensity: VisualDensity.compact,
+              onChanged: (value) {
+                setState(() {
+                  attendanceMap[student] = value;
+                });
+              },
+            ),
+
+            const Text('A'),
+          ],
+        ),
+      ),
     );
   }
 
@@ -131,10 +174,15 @@ class _AddClassScreenState extends State<AddClassScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              buildField('Class Name', _classNameController),
+              // Class Name
+              buildField(
+                'Class Name',
+                _classNameController,
+              ),
 
               const SizedBox(height: 20),
 
+              // Class ID and No of Students
               Row(
                 children: [
                   Expanded(
@@ -158,6 +206,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
               const SizedBox(height: 20),
 
+              // Batch Number and Hall Number
               Row(
                 children: [
                   Expanded(
@@ -178,52 +227,37 @@ class _AddClassScreenState extends State<AddClassScreen> {
                 ],
               ),
 
-              const SizedBox( height: 20),
+              const SizedBox(height: 24),
 
-              //attendance
-              const Text( 
-                'Attendance',
+              // Student List
+              const Text(
+                'Student List',
                 style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
 
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
 
-              Row(
-                children: [
-                    Expanded(
-                        child: RadioListTile<String>(
-                            title: const Text('Present'),
-                            value: 'Present',
-                            groupValue: _attendance,
-                            activeColor: AppColors.primary,
-                            contentPadding: EdgeInsets.zero,
-                            onChanged: (value) {
-                                setState(() {
-                                    _attendance = value;
-                                });
-                            },
-                        ),
-                    ),
+              const Text(
+                'Mark attendance for each student',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.grey,
+                ),
+              ),
 
-                    Expanded(
-                        child: RadioListTile<String>(
-                            title: const Text('Absent'),
-                            value: 'Absent',
-                            groupValue: _attendance,
-                            activeColor: AppColors.primary,
-                            contentPadding: EdgeInsets.zero,
-                            onChanged: (value) {
-                                setState(() {
-                                    _attendance = value;
-                                });
-                            },
-                        ),
-                    ),
-                ]
-              )
+              const SizedBox(height: 12),
+
+              // Student Cards
+              ...students.map(
+                (student) => buildStudentCard(student),
+              ),
+
+              const SizedBox(height: 20),
+
+              
             ],
           ),
         ),
