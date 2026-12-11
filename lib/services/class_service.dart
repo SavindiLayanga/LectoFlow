@@ -10,5 +10,13 @@ class ClassService {
         );
     }
 
-    
+    Future<List<ClassModel>> getAllClasses() async {
+        final classList lper.getClasses();
+
+        return classList.map((data){
+            return ClassModel.fromMap(data);
+        }).toList();
+    }
+
+
 }
