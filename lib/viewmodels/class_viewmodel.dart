@@ -65,4 +65,20 @@ class ClassViewModel extends ChangeNotifier {
             return false;
         }
     }
+
+    //delete class 
+    Future<bool> deleteClass(int id) async {
+        try{
+            await _classService.deleteClass(id);
+
+            await loadClasses();
+
+            return true;
+        } catch (e) {
+            _errorMessage = e.toString();
+            notifyListeners();
+
+            return false;
+        }
+    }
 }
