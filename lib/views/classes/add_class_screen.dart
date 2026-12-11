@@ -19,7 +19,16 @@ class _AddClassScreenState extends State<AddClassScreen> {
   final _batchController = TextEditingController();
   final _hallController = TextEditingController();
 
-  String? _attendance;
+// student dummy data 
+  List<String> student = [
+    'Kamal Perera',
+    'Nimal Silva',
+    'Amal Samaranayake',
+    'Sunimal Arachchige',
+    'Kasun Mihiranga',
+  ];
+
+  Map<String, String?> attendanceMap = {};
 
   @override
   void dispose() {
