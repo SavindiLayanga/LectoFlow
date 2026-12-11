@@ -168,6 +168,53 @@ class _AddClassScreenState extends State<AddClassScreen> {
                   ),
                 ],
               ),
+
+              const SizedBox( height: 20),
+
+              //attendance
+              const Text( 
+                'Attendance',
+                style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                ),
+              ),
+
+              const SizedBox(height: 8),
+
+              Row(
+                children: [
+                    Expanded(
+                        child: RadioListTile<String>(
+                            title: const Text('Present'),
+                            value: 'Present',
+                            groupValue: _attendance,
+                            activeColor: AppColors.primary,
+                            contentPadding: EdgeInsets.zero,
+                            onChanged: (value) {
+                                setState(() {
+                                    _attendance = value;
+                                });
+                            },
+                        ),
+                    ),
+
+                    Expanded(
+                        child: RadioListTile<String>(
+                            title: const Text('Absent'),
+                            value: 'Absent',
+                            groupValue: _attendance,
+                            activeColor: AppColors.primary,
+                            contentPadding: EdgeInsets.zero,
+                            onChanged: (value) {
+                                setState(() {
+                                    _attendance = value;
+                                });
+                            },
+                        ),
+                    ),
+                ]
+              )
             ],
           ),
         ),
