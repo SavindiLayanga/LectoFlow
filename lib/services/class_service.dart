@@ -25,7 +25,7 @@ class ClassService {
         );
     }
 
-
-
-
+    Future<int> deleteClass(int id) async {
+        return await _databaseHelper.deleteClass(id);
+    }
 }
