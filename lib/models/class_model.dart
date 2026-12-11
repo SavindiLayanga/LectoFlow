@@ -2,7 +2,7 @@ class ClassModel {
     final int? id;
     final String className;
     final String classId;
-    final int studentCount;
+    final int studentsCount;
     final String batchNumber;
     final String hallNumber;
 
@@ -10,7 +10,7 @@ class ClassModel {
         this.id,
         required this.className,
         required this.classId,
-        required this.studentCount,
+        required this.studentsCount,
         required this.batchNumber,
         required this.hallNumber,
     });
