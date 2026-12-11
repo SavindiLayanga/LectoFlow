@@ -54,8 +54,14 @@ class ClassesScreen extends StatelessWidget {
                 flex: 1,
                 child: ElevatedButton.icon(
                   onPressed: () {
-                    
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AddClassScreen(),
+                      ),
+                    );
                   },
+                  
                   icon: Icon(Icons.add),
                   label: Text('Add New Class'),
                   style: ElevatedButton.styleFrom(

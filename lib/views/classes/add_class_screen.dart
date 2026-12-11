@@ -1,22 +1,162 @@
+
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 
-class AddClassScreen extends StatelessWidget {
+class AddClassScreen extends StatefulWidget {
   const AddClassScreen({super.key});
+
+  @override
+  State<AddClassScreen> createState() => _AddClassScreenState();
+}
+
+class _AddClassScreenState extends State<AddClassScreen> {
+
+  final _formKey = GlobalKey<FormState>();
+
+  final _classNameController = TextEditingController();
+  final _classIdController = TextEditingController();
+  final _studentsController = TextEditingController();
+  final _batchController = TextEditingController();
+  final _hallController = TextEditingController();
+
+  String? _attendance;
+
+  @override
+  void dispose() {
+    _classNameController.dispose();
+    _classIdController.dispose();
+    _studentsController.dispose();
+    _batchController.dispose();
+    _hallController.dispose();
+    super.dispose();
+  }
+
+  Widget buildField(
+    String label,
+    TextEditingController controller,
+    {TextInputType keyboardType = TextInputType.text}
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+
+        const SizedBox(height: 8),
+
+        TextFormField(
+          controller: controller,
+          keyboardType: keyboardType,
+
+          decoration: InputDecoration(
+            hintText: label,
+            filled: true,
+            fillColor: Colors.white,
+
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 14,
+            ),
+
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFFE2E8F0),
+              ),
+            ),
+
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFFE2E8F0),
+              ),
+            ),
+          ),
+
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return 'Required';
+            }
+            return null;
+          },
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.Background,
+      backgroundColor: AppColors.background,
+
       appBar: AppBar(
         title: const Text('Add New Class'),
         backgroundColor: Colors.white,
         elevation: 0,
       ),
-      body: const Center(
-        child: Text(
-          'Add New Class Details',
-          style: TextStyle(fontSize: 18),
+
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+
+        child: Form(
+          key: _formKey,
+
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              buildField('Class Name', _classNameController),
+
+              const SizedBox(height: 20),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: buildField(
+                      'Class ID',
+                      _classIdController,
+                    ),
+                  ),
+
+                  const SizedBox(width: 16),
+
+                  Expanded(
+                    child: buildField(
+                      'No of Students',
+                      _studentsController,
+                      keyboardType: TextInputType.number,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 20),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: buildField(
+                      'Batch Number',
+                      _batchController,
+                    ),
+                  ),
+
+                  const SizedBox(width: 16),
+
+                  Expanded(
+                    child: buildField(
+                      'Hall Number',
+                      _hallController,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
