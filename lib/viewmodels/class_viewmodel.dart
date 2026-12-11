@@ -19,5 +19,10 @@ class ClassViewModel extends ChangeNotifier {
 
     String? get errprMessage => _errorMessage;
 
-    
+    //load all classes
+    Future<void> loadClasses() async {
+        _isLoading = true;
+        _errorMessage = null;
+        notifyListeners();
+    }
 }
