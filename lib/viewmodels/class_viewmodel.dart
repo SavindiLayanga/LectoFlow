@@ -10,4 +10,14 @@ class ClassViewModel extends ChangeNotifier {
     bool _isLoading = false;
 
     String? _errorMessage;
+
+    //-----
+
+    List<ClassModel> get classes => _classes;
+
+    bool get isLoading => _isLoading;
+
+    String? get errprMessage => _errorMessage;
+
+    
 }
