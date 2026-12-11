@@ -30,7 +30,7 @@ class ClassModel {
             id: map['id'] as int?,
             className: map['className'] as String,
             classId: map['classId'] as String,
-            studentCount: map['studentsCount'] as int,
+            studentsCount: map['studentsCount'] as int,
             batchNumber: map['batchNumber'] as String,
             hallNumber: map['hallNumber'] as String,
         );
