@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
 import 'views/dashboard/dashboard_screen.dart';
 import 'views/main_screen.dart';
+import 'package:flutter/foundation.dart';
+import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
