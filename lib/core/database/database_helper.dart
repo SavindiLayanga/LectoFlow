@@ -84,4 +84,15 @@ class DatabaseHelper {
       whereArgs: [id],
     );
   }
+
+  // Delete Class
+  Future<int> deleteClass(int id) async {
+    final db = await database;
+
+    return await db.delete(
+      'classes',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
 }
