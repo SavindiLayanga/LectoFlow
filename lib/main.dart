@@ -12,7 +12,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   //web database setup
-  if(kIsWeb) {
+  if (kIsWeb) {
     databaseFactory = databaseFactoryFfiWeb;
   }
 
@@ -22,13 +22,21 @@ Future<void> main() async {
 class LectoFlowApp extends StatelessWidget {
   const LectoFlowApp({super.key});
 
+  
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'LectoFlow',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      home: const MainScreen(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (context) => ClassViewModel(),
+        ),
+      ],
+      child: MaterialApp(
+        title: 'LectoFlow',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        home: const MainScreen(),
+      ),
     );
   }
 }
