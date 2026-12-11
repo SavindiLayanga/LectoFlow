@@ -89,6 +89,19 @@ class _AddClassScreenState extends State<AddClassScreen> {
     );
   }
 
+  Widget buildRow(
+    Widget first,
+    Widget second,
+  ) {
+    return Row(
+        children: [
+            Expanded(child: first),
+            const SizedBox(width: 16),
+            Expanded(child: second),
+        ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
