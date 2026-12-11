@@ -5,6 +5,8 @@ import 'views/main_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
+import 'package:provider/provider.dart';
+import 'viewmodels/class_viewmodel.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,7 +15,7 @@ Future<void> main() async {
   if(kIsWeb) {
     databaseFactory = databaseFactoryFfiWeb;
   }
-  
+
   runApp(const LectoFlowApp());
 }
 
