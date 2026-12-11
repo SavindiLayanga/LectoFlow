@@ -82,3 +82,4 @@ class ClassViewModel extends ChangeNotifier {
         }
     }
 }
+}
