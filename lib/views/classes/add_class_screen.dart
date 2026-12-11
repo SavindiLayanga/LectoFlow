@@ -365,8 +365,8 @@ class _AddClassScreenState extends State<AddClassScreen> {
                 ),
               ),
 
-              const SizedBox(height: 12
-              
+              const SizedBox(height: 12),
+
               ...students.map(
                 (student) => buildStudentCard(student),
               ),
