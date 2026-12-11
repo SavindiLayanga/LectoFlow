@@ -1,4 +1,4 @@
-import '..core/database/database_helper.dart';
+import '../core/database/database_helper.dart';
 import '../models/class_model.dart';
 
 class ClassService {
