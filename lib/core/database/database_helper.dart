@@ -48,4 +48,15 @@ class DatabaseHelper {
       )
     ''');
   }
+
+  // Insert Class
+  Future<int> insertClass(Map<String, dynamic> data) async {
+    final db = await database;
+
+    return await db.insert(
+      'classes',
+      data,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
 }
