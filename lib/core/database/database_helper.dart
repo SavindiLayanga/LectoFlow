@@ -59,4 +59,14 @@ class DatabaseHelper {
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
   }
+
+  // Get All Classes
+  Future<List<Map<String, dynamic>>> getClasses() async {
+    final db = await database;
+
+    return await db.query(
+      'classes',
+      orderBy: 'id DESC',
+    );
+  }
 }
