@@ -6,6 +6,7 @@ import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
 import '../../viewmodels/class_viewmodel.dart';
 import 'add_class_screen.dart';
+import 'edit_class_screen.dart';
 
 class ClassesScreen extends StatefulWidget {
   const ClassesScreen({super.key});
