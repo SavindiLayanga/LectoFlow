@@ -147,7 +147,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
           const SizedBox(height: 20),
 
-          // Loading Indicator
           if (classViewModel.isLoading)
             const Center(
               child: Padding(
@@ -156,7 +155,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
               ),
             )
 
-          // Error Message
           else if (classViewModel.errorMessage != null)
             Center(
               child: Text(
@@ -165,7 +163,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
               ),
             )
 
-          // No Classes Available
           else if (filteredClasses.isEmpty)
             Center(
               child: Padding(
@@ -197,7 +194,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
               ),
             )
 
-          // Display Saved Classes
           else
 
             ...filteredClasses.map((classItem) {
@@ -208,7 +204,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
     );
   }
 
-  // Class Card Widget
   Widget buildClassCard(ClassModel classItem) {
 
     return Card(
@@ -234,7 +229,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
           children: [
 
-            // Class Name and Details
             Row(
               children: [
 
@@ -296,7 +290,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
               color: AppColors.border,
             ),
 
-            // Students Count and View Details
             Row(
               children: [
 
@@ -332,7 +325,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                 TextButton(
                   onPressed: () {
-                    // View Details navigation can be added here.
                   },
 
                   child: const Row(
