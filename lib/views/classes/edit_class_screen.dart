@@ -28,4 +28,15 @@ class _EditClassScreenState extends State<EditClassScreen> {
   bool _isSaving = false;
   bool _isDeleting = false;
 
+  // Student list
+  List<String> students = [
+    'Kamal Perera',
+    'Nimal Silva',
+    'Amal Fernando',
+    'Sahan Jayasuriya',
+    'Kasun Bandara',
+  ];
+
+   Map<String, String?> attendanceMap = {};
+
 }
