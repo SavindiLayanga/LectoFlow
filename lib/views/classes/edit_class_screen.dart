@@ -446,12 +446,49 @@ class _EditClassScreenState extends State<EditClassScreen> {
                   color: Colors.grey,
                 ),
               ),
-              
+
               const SizedBox(height: 12),
 
               ...students.map(
                 (student) => buildStudentCard(student),
               ),
+
+              const SizedBox(height: 24),
+
+              // Save Changes Button
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: (_isSaving || _isDeleting)
+                      ? null
+                      : updateClass,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.classes,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: _isSaving
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Save Changes',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                ),
+              ),
+
 
             ]
           )
