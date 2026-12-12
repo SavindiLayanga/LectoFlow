@@ -486,6 +486,39 @@ class _EditClassScreenState extends State<EditClassScreen> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+
+                        const SizedBox(height: 12),
+
+              // Delete Class Button
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: OutlinedButton(
+                  onPressed: (_isSaving || _isDeleting)
+                      ? null
+                      : confirmDelete,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.error,
+                    side: const BorderSide(
+                      color: AppColors.error,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: _isDeleting
+                      ? const CircularProgressIndicator()
+                      : const Text(
+                          'Delete Class',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                ),
+              ),
+
+              const SizedBox(height: 20),
                 ),
               ),
 
