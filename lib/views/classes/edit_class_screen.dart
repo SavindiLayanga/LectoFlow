@@ -191,5 +191,14 @@ class _EditClassScreenState extends State<EditClassScreen> {
       ),
     );
   }
+  // Update class
+  Future<void> updateClass() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+    });
 
 }
