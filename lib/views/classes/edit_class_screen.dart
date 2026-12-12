@@ -43,7 +43,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
   void initState() {
     super.initState();
 
-    
     _classNameController = TextEditingController(
       text: widget.classData.className,
     );
@@ -73,6 +72,66 @@ class _EditClassScreenState extends State<EditClassScreen> {
     _batchController.dispose();
     _hallController.dispose();
     super.dispose();
+  }
+
+  // Input field
+  Widget buildField(
+    String label,
+    TextEditingController controller, {
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: controller,
+          keyboardType: keyboardType,
+          decoration: InputDecoration(
+            hintText: label,
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFFE2E8F0),
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFFE2E8F0),
+              ),
+            ),
+          ),
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return 'Required';
+            }
+
+            if (keyboardType == TextInputType.number) {
+              if (int.tryParse(value.trim()) == null ||
+                  int.parse(value.trim()) <= 0) {
+                return 'Enter valid number';
+              }
+            }
+
+            return null;
+          },
+        ),
+      ],
+    );
   }
 
 }
