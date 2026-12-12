@@ -191,6 +191,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
       ),
     );
   }
+  
   // Update class
   Future<void> updateClass() async {
     if (!_formKey.currentState!.validate()) {
@@ -200,5 +201,63 @@ class _EditClassScreenState extends State<EditClassScreen> {
     setState(() {
       _isSaving = true;
     });
+
+    final updatedClass = ClassModel(
+      id: widget.classData.id,
+      className: _classNameController.text.trim(),
+      classId: _classIdController.text.trim(),
+      studentsCount: int.parse(
+        _studentsController.text.trim(),
+      ),
+      batchNumber: _batchController.text.trim(),
+      hallNumber: _hallController.text.trim(),
+    );
+
+    try {
+      final success = await context
+          .read<ClassViewModel>()
+          .updateClass(updatedClass);
+
+      if (!mounted) return;
+
+      setState(() {
+        _isSaving = false;
+      });
+
+      if (success) {
+        Navigator.pop(context);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Class updated successfully!'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.read<ClassViewModel>().errorMessage ??
+                  'Failed to update class.',
+            ),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _isSaving = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error: $e'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
 
 }
