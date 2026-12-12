@@ -426,6 +426,17 @@ class _EditClassScreenState extends State<EditClassScreen> {
                   ),
                 ],
               ),
+              
+              const SizedBox(height: 24),
+
+              const Text(
+                'Student List',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
             ]
           )
         )
