@@ -426,7 +426,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
                   ),
                 ],
               ),
-              
+
               const SizedBox(height: 24),
 
               const Text(
@@ -434,6 +434,16 @@ class _EditClassScreenState extends State<EditClassScreen> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 4),
+
+              const Text(
+                'Mark attendance for each student',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.grey,
                 ),
               ),
 
