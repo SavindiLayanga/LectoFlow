@@ -53,7 +53,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
         children: [
 
-          // Page Title
           const Text(
             'My Classes',
             style: TextStyle(
@@ -75,7 +74,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
           const SizedBox(height: 20),
 
-          // Search and Add Button
           Row(
             children: [
 
@@ -195,7 +193,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
             )
 
           else
-
             ...filteredClasses.map((classItem) {
               return buildClassCard(classItem);
             }),
@@ -228,7 +225,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
 
           children: [
-
             Row(
               children: [
 
@@ -271,7 +267,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                       const SizedBox(height: 3),
 
                       Text(
-                        'Batch No: ${classItem.batchNumber}  |  Hall No: ${classItem.hallNumber}',
+                        'Batch No: ${classItem.batchNumber} | Hall No: ${classItem.hallNumber}',
 
                         style: const TextStyle(
                           fontSize: 14,
@@ -283,6 +279,62 @@ class _ClassesScreenState extends State<ClassesScreen> {
                 ),
               ],
             ),
+
+            const SizedBox(height: 12),
+
+            if (classItem.classDate != null &&
+                classItem.classDate!.isNotEmpty)
+
+              Row(
+                children: [
+
+                  const Icon(
+                    Icons.calendar_month,
+                    size: 18,
+                    color: AppColors.classes,
+                  ),
+
+                  const SizedBox(width: 8),
+
+                  Text(
+                    'Date: ${classItem.classDate}',
+
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+
+            const SizedBox(height: 8),
+
+            if ((classItem.startTime != null &&
+                    classItem.startTime!.isNotEmpty) ||
+                (classItem.endTime != null &&
+                    classItem.endTime!.isNotEmpty))
+
+              Row(
+                children: [
+
+                  const Icon(
+                    Icons.access_time,
+                    size: 18,
+                    color: AppColors.classes,
+                  ),
+
+                  const SizedBox(width: 8),
+
+                  Text(
+                    'Time: ${classItem.startTime ?? '--'} - ${classItem.endTime ?? '--'}',
+
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
 
             const SizedBox(height: 8),
 
@@ -325,6 +377,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                 TextButton(
                   onPressed: () async {
+
                     await Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -342,7 +395,9 @@ class _ClassesScreenState extends State<ClassesScreen> {
                   child: const Row(
                     children: [
                       Text('View Details'),
+
                       SizedBox(width: 4),
+
                       Icon(
                         Icons.chevron_right,
                         size: 20,
