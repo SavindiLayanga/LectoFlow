@@ -324,24 +324,25 @@ class _ClassesScreenState extends State<ClassesScreen> {
                 ),
 
                 TextButton(
-                  onPressed: () {
-                    Navigator.push(
+                  onPressed: () async {
+                    await Navigator.push(
                       context,
                       MaterialPageRoute(
                         builder: (context) => EditClassScreen(
-                          classDate: classItem,
+                          classData: classItem,
                         ),
                       ),
-                    ),
+                    );
+
+                    if (!mounted) return;
+
+                    context.read<ClassViewModel>().loadClasses();
                   },
 
                   child: const Row(
                     children: [
-
                       Text('View Details'),
-
                       SizedBox(width: 4),
-
                       Icon(
                         Icons.chevron_right,
                         size: 20,
