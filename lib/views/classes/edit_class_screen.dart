@@ -191,7 +191,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
       ),
     );
   }
-  
+
   // Update class
   Future<void> updateClass() async {
     if (!_formKey.currentState!.validate()) {
@@ -258,6 +258,46 @@ class _EditClassScreenState extends State<EditClassScreen> {
         ),
       );
     }
+  }
+
+  // Delete confirmation
+  void confirmDelete() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Text('Delete Class?'),
+          content: const Text(
+            'Are you sure you want to delete this class? '
+            'This action cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: _isDeleting
+                  ? null
+                  : () {
+                      Navigator.pop(dialogContext);
+                      deleteClass();
+                    },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.error,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
 }
