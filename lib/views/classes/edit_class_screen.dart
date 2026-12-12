@@ -134,4 +134,62 @@ class _EditClassScreenState extends State<EditClassScreen> {
     );
   }
 
+  // Student card
+  Widget buildStudentCard(String student) {
+    return Card(
+      color: Colors.white,
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 10),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: const BorderSide(
+          color: Color(0xFFE2E8F0),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 10,
+          vertical: 8,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                student,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            Radio<String>(
+              value: 'Present',
+              groupValue: attendanceMap[student],
+              activeColor: AppColors.success,
+              visualDensity: VisualDensity.compact,
+              onChanged: (value) {
+                setState(() {
+                  attendanceMap[student] = value;
+                });
+              },
+            ),
+            const Text('P'),
+            Radio<String>(
+              value: 'Absent',
+              groupValue: attendanceMap[student],
+              activeColor: AppColors.error,
+              visualDensity: VisualDensity.compact,
+              onChanged: (value) {
+                setState(() {
+                  attendanceMap[student] = value;
+                });
+              },
+            ),
+            const Text('A'),
+          ],
+        ),
+      ),
+    );
+  }
+
 }
