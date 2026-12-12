@@ -5,6 +5,9 @@ class ClassModel {
     final int studentsCount;
     final String batchNumber;
     final String hallNumber;
+    final String? classDate;
+    final String? startTime;
+    final String? endTime;
 
     ClassModel({
         this.id,
@@ -13,6 +16,9 @@ class ClassModel {
         required this.studentsCount,
         required this.batchNumber,
         required this.hallNumber,
+        this.classDate,
+        this.startTime,
+        this.endTime,
     });
 
     Map<String, dynamic> toMap() {
@@ -22,6 +28,9 @@ class ClassModel {
             'studentsCount': studentsCount,
             'batchNumber': batchNumber,
             'hallNumber': hallNumber,
+            'classDate': classDate,
+            'startTime': startTime,
+            'endTime': endTime,
         };
     }
 
@@ -33,6 +42,9 @@ class ClassModel {
             studentsCount: map['studentsCount'] as int,
             batchNumber: map['batchNumber'] as String,
             hallNumber: map['hallNumber'] as String,
+            classDate: map['classDate'] as String?,
+            startTime: map['startTime'] as String?,
+            endTime: map['endTime'] as String?,
         );
     }
 }
