@@ -39,4 +39,30 @@ class _EditClassScreenState extends State<EditClassScreen> {
 
    Map<String, String?> attendanceMap = {};
 
+   @override
+  void initState() {
+    super.initState();
+
+    
+    _classNameController = TextEditingController(
+      text: widget.classData.className,
+    );
+
+    _classIdController = TextEditingController(
+      text: widget.classData.classId,
+    );
+
+    _studentsController = TextEditingController(
+      text: widget.classData.studentsCount.toString(),
+    );
+
+    _batchController = TextEditingController(
+      text: widget.classData.batchNumber,
+    );
+
+    _hallController = TextEditingController(
+      text: widget.classData.hallNumber,
+    );
+  }
+
 }
