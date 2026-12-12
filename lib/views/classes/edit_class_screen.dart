@@ -386,9 +386,28 @@ class _EditClassScreenState extends State<EditClassScreen> {
                 'Class Name',
                 _classNameController,
               ),
+
+              const SizedBox(height: 20),
+
+                children: [
+                  Expanded(
+                    child: buildField(
+                      'Class ID',
+                      _classIdController,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: buildField(
+                      'No of Students',
+                      _studentsController,
+                      keyboardType: TextInputType.number,
+                    ),
+                  ),
+                ],
+              ),
             ]
           )
-        )
         )
     )
   }
