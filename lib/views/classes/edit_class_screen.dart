@@ -364,4 +364,33 @@ class _EditClassScreenState extends State<EditClassScreen> {
     }
   }
 
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        backgroundColor: AppColors.background,
+
+        appBar: AppBar(
+            title: const Text('Edit Class'),
+            backgroundColor: Colors.white,
+            elevation: 0,
+        ),
+
+        body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              buildField(
+                'Class Name',
+                _classNameController,
+              ),
+            ]
+          )
+        )
+        )
+    )
+  }
+
 }
