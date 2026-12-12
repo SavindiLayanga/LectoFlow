@@ -446,6 +446,12 @@ class _EditClassScreenState extends State<EditClassScreen> {
                   color: Colors.grey,
                 ),
               ),
+              
+              const SizedBox(height: 12),
+
+              ...students.map(
+                (student) => buildStudentCard(student),
+              ),
 
             ]
           )
