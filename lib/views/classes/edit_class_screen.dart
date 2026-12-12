@@ -406,6 +406,26 @@ class _EditClassScreenState extends State<EditClassScreen> {
                   ),
                 ],
               ),
+
+              const SizedBox(height: 20),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: buildField(
+                      'Batch Number',
+                      _batchController,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: buildField(
+                      'Hall Number',
+                      _hallController,
+                    ),
+                  ),
+                ],
+              ),
             ]
           )
         )
