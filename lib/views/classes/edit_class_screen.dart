@@ -65,4 +65,14 @@ class _EditClassScreenState extends State<EditClassScreen> {
     );
   }
 
+  @override
+  void dispose() {
+    _classNameController.dispose();
+    _classIdController.dispose();
+    _studentsController.dispose();
+    _batchController.dispose();
+    _hallController.dispose();
+    super.dispose();
+  }
+
 }
