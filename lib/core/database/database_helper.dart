@@ -45,7 +45,10 @@ class DatabaseHelper {
         classId TEXT NOT NULL,
         studentsCount INTEGER NOT NULL,
         batchNumber TEXT NOT NULL,
-        hallNumber TEXT NOT NULL
+        hallNumber TEXT NOT NULL,
+        classDate TEXT,
+        startTime TEXT,
+        endTime TEXT
       )
     ''');
   }
