@@ -1,0 +1,15 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../core/constants/app_colors.dart';
+import '../../models/class_model.drt';
+import '../../viewmodels/class_viewmodel.dart';
+
+class EditClassScreen extends StatefulWidget {
+    final ClassModel classDate;
+
+    const EditClassScreen({
+        super.key,
+        required this.classDate,
+    });
+
+}
