@@ -12,4 +12,20 @@ class EditClassScreen extends StatefulWidget {
         required this.classDate,
     });
 
+    @override
+    State<EditClassScreen> createState() => _EditClassScreenState();
+}
+
+class _EditClassScreenState extends State<EditClassScreen> {
+    final _formKey = GlobalKey<FormState>();
+
+  late TextEditingController _classNameController;
+  late TextEditingController _classIdController;
+  late TextEditingController _studentsController;
+  late TextEditingController _batchController;
+  late TextEditingController _hallController;
+
+  bool _isSaving = false;
+  bool _isDeleting = false;
+
 }
