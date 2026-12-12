@@ -53,6 +53,27 @@ class DatabaseHelper {
     ''');
   }
 
+   // Upgrade Database
+  Future<void> _upgradeDatabase(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await db.execute(
+        'ALTER TABLE classes ADD COLUMN classDate TEXT',
+      );
+
+      await db.execute(
+        'ALTER TABLE classes ADD COLUMN startTime TEXT',
+      );
+
+      await db.execute(
+        'ALTER TABLE classes ADD COLUMN endTime TEXT',
+      );
+    }
+  }
+
   // Insert Class
   Future<int> insertClass(Map<String, dynamic> data) async {
     final db = await database;
