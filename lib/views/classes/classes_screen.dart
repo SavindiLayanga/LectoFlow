@@ -325,6 +325,14 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                 TextButton(
                   onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => EditClassScreen(
+                          classDate: classItem,
+                        ),
+                      ),
+                    ),
                   },
 
                   child: const Row(
