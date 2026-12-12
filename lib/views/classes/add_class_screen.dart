@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
@@ -24,7 +25,10 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
   bool _isSaving = false;
 
-  // Dummy student list
+  DateTime? _selectedDate;
+  TimeOfDay? _startTime;
+  TimeOfDay? _endTime;
+
   List<String> students = [
     'Kamal Perera',
     'Nimal Silva',
@@ -104,6 +108,114 @@ class _AddClassScreenState extends State<AddClassScreen> {
     );
   }
 
+  Widget buildPickerField(
+    String label,
+    String value,
+    IconData icon,
+    VoidCallback onTap,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 14,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(
+                color: const Color(0xFFE2E8F0),
+              ),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  icon,
+                  color: AppColors.textSecondary,
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    value,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: value == 'Select $label'
+                          ? Colors.grey
+                          : AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> selectDate() async {
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2100),
+    );
+
+    if (pickedDate != null) {
+      setState(() {
+        _selectedDate = pickedDate;
+      });
+    }
+  }
+
+  Future<void> selectStartTime() async {
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: _startTime ?? TimeOfDay.now(),
+    );
+
+    if (pickedTime != null) {
+      setState(() {
+        _startTime = pickedTime;
+      });
+    }
+  }
+
+  Future<void> selectEndTime() async {
+    final pickedTime = await showTimePicker(
+      context: context,
+      initialTime: _endTime ?? TimeOfDay.now(),
+    );
+
+    if (pickedTime != null) {
+      setState(() {
+        _endTime = pickedTime;
+      });
+    }
+  }
+
+  String formatTimeForDatabase(TimeOfDay time) {
+    final hour = time.hour.toString().padLeft(2, '0');
+    final minute = time.minute.toString().padLeft(2, '0');
+
+    return '$hour:$minute';
+  }
+
   Widget buildStudentCard(String student) {
     return Card(
       color: Colors.white,
@@ -161,9 +273,34 @@ class _AddClassScreenState extends State<AddClassScreen> {
     );
   }
 
-  // Save Class to Database
   Future<void> saveClass() async {
     if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    if (_selectedDate == null ||
+        _startTime == null ||
+        _endTime == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select class date and time.'),
+        ),
+      );
+      return;
+    }
+
+    final startMinutes =
+        _startTime!.hour * 60 + _startTime!.minute;
+
+    final endMinutes =
+        _endTime!.hour * 60 + _endTime!.minute;
+
+    if (endMinutes <= startMinutes) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('End time must be after start time.'),
+        ),
+      );
       return;
     }
 
@@ -179,6 +316,9 @@ class _AddClassScreenState extends State<AddClassScreen> {
       ),
       batchNumber: _batchController.text.trim(),
       hallNumber: _hallController.text.trim(),
+      classDate: DateFormat('yyyy-MM-dd').format(_selectedDate!),
+      startTime: formatTimeForDatabase(_startTime!),
+      endTime: formatTimeForDatabase(_endTime!),
     );
 
     try {
@@ -298,7 +438,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-            
               buildField(
                 'Class Name',
                 _classNameController,
@@ -348,6 +487,56 @@ class _AddClassScreenState extends State<AddClassScreen> {
               const SizedBox(height: 24),
 
               const Text(
+                'Class Schedule',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              buildPickerField(
+                'Class Date',
+                _selectedDate == null
+                    ? 'Select Class Date'
+                    : DateFormat('dd MMM yyyy')
+                        .format(_selectedDate!),
+                Icons.calendar_today,
+                selectDate,
+              ),
+
+              const SizedBox(height: 16),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: buildPickerField(
+                      'Start Time',
+                      _startTime == null
+                          ? 'Select Start Time'
+                          : _startTime!.format(context),
+                      Icons.access_time,
+                      selectStartTime,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: buildPickerField(
+                      'End Time',
+                      _endTime == null
+                          ? 'Select End Time'
+                          : _endTime!.format(context),
+                      Icons.access_time,
+                      selectEndTime,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 24),
+
+              const Text(
                 'Student List',
                 style: TextStyle(
                   fontSize: 18,
@@ -373,7 +562,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
               const SizedBox(height: 20),
 
-              // Save Button
               SizedBox(
                 width: double.infinity,
                 height: 50,
