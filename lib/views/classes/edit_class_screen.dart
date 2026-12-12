@@ -1,23 +1,25 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/constants/app_colors.dart';
-import '../../models/class_model.drt';
+import '../../models/class_model.dart';
 import '../../viewmodels/class_viewmodel.dart';
 
 class EditClassScreen extends StatefulWidget {
-    final ClassModel classDate;
+  final ClassModel classData;
 
-    const EditClassScreen({
-        super.key,
-        required this.classDate,
-    });
+  const EditClassScreen({
+    super.key,
+    required this.classData,
+  });
 
-    @override
-    State<EditClassScreen> createState() => _EditClassScreenState();
+  @override
+  State<EditClassScreen> createState() => _EditClassScreenState();
 }
 
 class _EditClassScreenState extends State<EditClassScreen> {
-    final _formKey = GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>();
 
   late TextEditingController _classNameController;
   late TextEditingController _classIdController;
@@ -28,7 +30,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
   bool _isSaving = false;
   bool _isDeleting = false;
 
-  // Student list
   List<String> students = [
     'Kamal Perera',
     'Nimal Silva',
@@ -37,9 +38,9 @@ class _EditClassScreenState extends State<EditClassScreen> {
     'Kasun Bandara',
   ];
 
-   Map<String, String?> attendanceMap = {};
+  Map<String, String?> attendanceMap = {};
 
-   @override
+  @override
   void initState() {
     super.initState();
 
@@ -74,7 +75,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
     super.dispose();
   }
 
-  // Input field
   Widget buildField(
     String label,
     TextEditingController controller, {
@@ -260,7 +260,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
     }
   }
 
-  // Delete confirmation
+  // Delete
   void confirmDelete() {
     showDialog(
       context: context,
@@ -367,15 +367,15 @@ class _EditClassScreenState extends State<EditClassScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: AppColors.background,
+      backgroundColor: AppColors.background,
 
-        appBar: AppBar(
-            title: const Text('Edit Class'),
-            backgroundColor: Colors.white,
-            elevation: 0,
-        ),
+      appBar: AppBar(
+        title: const Text('Edit Class'),
+        backgroundColor: Colors.white,
+        elevation: 0,
+      ),
 
-        body: SingleChildScrollView(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
@@ -389,6 +389,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
 
               const SizedBox(height: 20),
 
+              Row(
                 children: [
                   Expanded(
                     child: buildField(
@@ -455,7 +456,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
 
               const SizedBox(height: 24),
 
-              // Save Changes Button
+              // Save Button
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -486,10 +487,12 @@ class _EditClassScreenState extends State<EditClassScreen> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
+                ),
+              ),
 
-                        const SizedBox(height: 12),
+              const SizedBox(height: 12),
 
-              // Delete Class Button
+              // Delete Button
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -519,14 +522,10 @@ class _EditClassScreenState extends State<EditClassScreen> {
               ),
 
               const SizedBox(height: 20),
-                ),
-              ),
-
-
-            ]
-          )
-        )
-    )
+            ],
+          ),
+        ),
+      ),
+    );
   }
-
 }
