@@ -4,6 +4,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const classRoutes = require('./routes/class_routes');
 
 const app = express();
 
@@ -14,6 +15,8 @@ app.use(express.json());
 app.get('/', (req, res) => {
     res.send('LectoFlow Backend is running!');
 });
+
+app.use('/api/classes', classRoutes);
 
 // Connect MongoDB
 async function startServer() {
