@@ -28,14 +28,22 @@ const getClassById = async (req, res) => {
     }
 };
 
-// Add new class
-const addClass = async (req, res) => {
+// Update class
+const updateClass = async (req, res) => {
     try {
-        const newClass = new Class(req.body);
+        const updatedClass = await Class.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true, runValidators: true }
+        );
 
-        const savedClass = await newClass.save();
+        if (!updatedClass) {
+            return res.status(404).json({
+                message: 'Class not found'
+            });
+        }
 
-        res.status(201).json(savedClass);
+        res.status(200).json(updatedClass);
     } catch (error) {
         res.status(400).json({ message: error.message });
     }
