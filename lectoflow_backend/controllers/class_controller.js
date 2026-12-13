@@ -1,10 +1,10 @@
+
 const Class = require('../models/class_model');
 
 // Get all classes
 const getAllClasses = async (req, res) => {
     try {
         const classes = await Class.find();
-
         res.status(200).json(classes);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -25,6 +25,18 @@ const getClassById = async (req, res) => {
         res.status(200).json(classData);
     } catch (error) {
         res.status(500).json({ message: error.message });
+    }
+};
+
+// Add new class
+const addClass = async (req, res) => {
+    try {
+        const newClass = new Class(req.body);
+        const savedClass = await newClass.save();
+
+        res.status(201).json(savedClass);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
     }
 };
 
@@ -68,6 +80,7 @@ const deleteClass = async (req, res) => {
     }
 };
 
+// Export functions
 module.exports = {
     getAllClasses,
     getClassById,
