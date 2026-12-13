@@ -19,4 +19,7 @@ router.get('/:id', getClassById);
 // Add new class
 router.post('/', addClass);
 
+// Update class
+router.put('/:id', updateClass);
+
 module.exports = router;
