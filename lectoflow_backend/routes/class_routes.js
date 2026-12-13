@@ -22,4 +22,7 @@ router.post('/', addClass);
 // Update class
 router.put('/:id', updateClass);
 
+// Delete class
+router.delete('/:id', deleteClass);
+
 module.exports = router;
