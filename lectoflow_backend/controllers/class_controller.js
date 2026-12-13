@@ -27,3 +27,16 @@ const getClassById = async (req, res) => {
         res.status(500).json({ message: error.message });
     }
 };
+
+// Add new class
+const addClass = async (req, res) => {
+    try {
+        const newClass = new Class(req.body);
+
+        const savedClass = await newClass.save();
+
+        res.status(201).json(savedClass);
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+};
