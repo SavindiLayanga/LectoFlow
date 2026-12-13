@@ -10,4 +10,7 @@ const {
     deleteClass
 } = require('../controllers/class_controller');
 
+// Get all classes
+router.get('/', getAllClasses);
+
 module.exports = router;
