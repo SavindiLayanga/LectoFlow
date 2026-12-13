@@ -13,4 +13,7 @@ const {
 // Get all classes
 router.get('/', getAllClasses);
 
+// Get one class
+router.get('/:id', getClassById);
+
 module.exports = router;
