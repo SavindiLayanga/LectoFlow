@@ -1,10 +1,9 @@
-
 const Student = require('../models/student_model');
 
 // Get all students
 const getAllStudents = async (req, res) => {
     try {
-        const students = await Student.find().populate('classId');
+        const students = await Student.find();
 
         res.status(200).json(students);
     } catch (error) {
@@ -15,7 +14,7 @@ const getAllStudents = async (req, res) => {
 // Get one student
 const getStudentById = async (req, res) => {
     try {
-        const student = await Student.findById(req.params.id).populate('classId');
+        const student = await Student.findById(req.params.id);
 
         if (!student) {
             return res.status(404).json({
