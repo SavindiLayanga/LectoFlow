@@ -5,13 +5,13 @@ const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
 const classRoutes = require('./routes/class_routes');
+const studentRoutes = require('./routes/student_routes');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-// Test backend
 app.get('/', (req, res) => {
     res.send('LectoFlow Backend is running!');
 });
