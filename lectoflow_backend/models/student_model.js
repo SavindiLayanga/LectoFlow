@@ -21,15 +21,6 @@ const studentSchema = new mongoose.Schema({
     address: {
         type: String,
         required: true
-    },
-    classId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Class',
-        required: true
-    },
-    batchNumber: {
-        type: String,
-        required: true
     }
 });
 
