@@ -1,4 +1,3 @@
-
 const Enrollment = require('../models/enrollment_model');
 const Student = require('../models/student_model');
 const Class = require('../models/class_model');
