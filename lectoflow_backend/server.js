@@ -19,6 +19,7 @@ app.get('/', (req, res) => {
 
 app.use('/api/classes', classRoutes);
 app.use('/api/students', studentRoutes);
+app.use('/api/enrollments', enrollmentRoutes);
 
 // Connect MongoDB
 async function startServer() {
