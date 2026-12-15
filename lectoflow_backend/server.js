@@ -7,6 +7,7 @@ const mongoose = require('mongoose');
 const classRoutes = require('./routes/class_routes');
 const studentRoutes = require('./routes/student_routes');
 const enrollmentRoutes = require('./routes/enrollment_routes');
+const attendanceRoutes = require('../routes/attendance_routes');
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.get('/', (req, res) => {
 app.use('/api/classes', classRoutes);
 app.use('/api/students', studentRoutes);
 app.use('/api/enrollments', enrollmentRoutes);
+app.use('/api/attendance', attendanceRoutes);
 
 // Connect MongoDB
 async function startServer() {
