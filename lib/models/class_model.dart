@@ -1,5 +1,6 @@
 class ClassModel {
     final int? id;
+    final String? mongoId;
     final String className;
     final String classId;
     final int studentsCount;
@@ -12,6 +13,7 @@ class ClassModel {
 
     ClassModel({
         this.id,
+        this.mongoId,
         required this.className,
         required this.classId,
         required this.studentsCount,
