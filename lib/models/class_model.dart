@@ -8,7 +8,7 @@ class ClassModel {
     final String? classDate;
     final String? startTime;
     final String? endTime;
-    final bood isCancelled;
+    final bool isCancelled;
 
     ClassModel({
         this.id,
@@ -20,7 +20,7 @@ class ClassModel {
         this.classDate,
         this.startTime,
         this.endTime,
-        this.isCancelld = false,
+        this.isCancelled = false,
     });
 
     Map<String, dynamic> toMap() {
@@ -49,7 +49,7 @@ class ClassModel {
             startTime: map['startTime'] as String?,
             endTime: map['endTime'] as String?,
             isCancelled: map['isCancelled'] == 1 ||
-                map['isCancelles'] == true,
+                map['isCancelled'] == true,
         );
     }
 }
