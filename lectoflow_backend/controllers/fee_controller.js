@@ -16,6 +16,67 @@ const getAllFees = async (req, res) => {
     }
 };
 
+// Generate fee from attendance
+const generateFee = async (req, res) => {
+    try {
+        const { studentId, classId, date } = req.body;
+
+        if (!studentId || !classId || !date) {
+            return res.status(400).json({
+                message: 'Student ID, Class ID and date are required'
+            });
+        }
+
+        const attendance = await Attendance.findOne({
+            studentId,
+            classId,
+            date: {
+                $gte: new Date(date),
+                $lt: new Date(new Date(date).setDate(new Date(date).getDate() + 1))
+            }
+        });
+
+        if (!attendance) {
+            return res.status(404).json({
+                message: 'Attendance not found'
+            });
+        }
+
+        if (attendance.status !== 'Present') {
+            return res.status(400).json({
+                message: 'Fee cannot be generated for absent student'
+            });
+        }
+
+        const classData = await Class.findById(classId);
+
+        if (!classData) {
+            return res.status(404).json({
+                message: 'Class not found'
+            });
+        }
+
+        const newFee = new Fee({
+            studentId,
+            classId,
+            date: new Date(date),
+            amount: classData.dailyFee
+        });
+
+        const savedFee = await newFee.save();
+
+        res.status(201).json(savedFee);
+
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(400).json({
+                message: 'Fee already generated for this student'
+            });
+        }
+
+        res.status(500).json({ message: error.message });
+    }
+};
 
 module.exports = {
     getAllFees,
