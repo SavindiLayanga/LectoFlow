@@ -1,4 +1,3 @@
-
 require('dotenv').config();
 
 const express = require('express');
@@ -7,7 +6,7 @@ const mongoose = require('mongoose');
 const classRoutes = require('./routes/class_routes');
 const studentRoutes = require('./routes/student_routes');
 const enrollmentRoutes = require('./routes/enrollment_routes');
-const attendanceRoutes = require('../routes/attendance_routes');
+const attendanceRoutes = require('./routes/attendance_routes');
 
 const app = express();
 
