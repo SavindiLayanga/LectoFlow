@@ -33,7 +33,12 @@ const classSchema = new mongoose.Schema({
     endTime: {
         type: String,
         required: true
-    }
+    },
+    dailyFee: {
+    type: Number,
+    required: true,
+    default: 0
+    },
 });
 
 const Class = mongoose.model('Class', classSchema);
