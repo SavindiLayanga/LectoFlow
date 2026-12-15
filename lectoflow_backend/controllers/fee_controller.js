@@ -16,7 +16,7 @@ const getAllFees = async (req, res) => {
     }
 };
 
-// Generate fee from attendance
+// generate fee from attendance
 const generateFee = async (req, res) => {
     try {
         const { studentId, classId, date } = req.body;
@@ -75,6 +75,28 @@ const generateFee = async (req, res) => {
         }
 
         res.status(500).json({ message: error.message });
+    }
+};
+
+// update fee payment status
+const updateFeeStatus = async (req, res) => {
+    try {
+        const updatedFee = await Fee.findByIdAndUpdate(
+            req.params.id,
+            { status: req.body.status },
+            { new: true, runValidators: true }
+        );
+
+        if (!updatedFee) {
+            return res.status(404).json({
+                message: 'Fee not found'
+            });
+        }
+
+        res.status(200).json(updatedFee);
+
+    } catch (error) {
+        res.status(400).json({ message: error.message });
     }
 };
 
