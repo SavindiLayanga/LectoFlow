@@ -27,12 +27,16 @@ const generateFee = async (req, res) => {
             });
         }
 
+        const attendanceDate = new Date(`${date}T00:00:00+05:30`);
+        const nextDate = new Date(attendanceDate);
+        nextDate.setDate(nextDate.getDate() + 1);
+
         const attendance = await Attendance.findOne({
             studentId,
             classId,
             date: {
-                $gte: new Date(date),
-                $lt: new Date(new Date(date).setDate(new Date(date).getDate() + 1))
+                $gte: attendanceDate,
+                $lt: nextDate
             }
         });
 
