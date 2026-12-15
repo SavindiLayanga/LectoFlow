@@ -54,4 +54,19 @@ class ClassModel {
                 map['isCancelled'] == true,
         );
     }
+
+    factory ClassModel.fromJson(Map<String, dynamic> json) {
+        return ClassModel(
+            mongoId: json['_id'] as String?,
+            className: json['className'] as String,
+            classId: json['classId'] as String,
+            studentsCount: json['studentsCount'] as int,
+            batchNumber: json['batchNumber'] as String,
+            hallNumber: json['hallNumber'] as String,
+            classDate: json['classDate'] as String?,
+            startTime: json['startTime'] as String?,
+            endTime: json['endTime'] as String?,
+            isCancelled: json['isCancelled'] == true,
+        );
+    }
 }
