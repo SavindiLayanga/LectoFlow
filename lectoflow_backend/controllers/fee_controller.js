@@ -100,6 +100,22 @@ const updateFeeStatus = async (req, res) => {
     }
 };
 
+// get fees by student
+const getFeesByStudent = async (req, res) => {
+    try {
+        const fees = await Fee.find({
+            studentId: req.params.studentId
+        })
+            .populate('classId')
+            .sort({ date: -1 });
+
+        res.status(200).json(fees);
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 module.exports = {
     getAllFees,
     generateFee,
