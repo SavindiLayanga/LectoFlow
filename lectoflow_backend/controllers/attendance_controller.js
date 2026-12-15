@@ -50,6 +50,34 @@ const markAttendance = async (req, res) => {
     }
 };
 
+// Get attendance by class and date
+const getAttendanceByClassAndDate = async (req, res) => {
+    try {
+        const { classId, date } = req.query;
+
+        const attendanceDate = new Date(date);
+        attendanceDate.setHours(0, 0, 0, 0);
+
+        const nextDate = new Date(attendanceDate);
+        nextDate.setDate(nextDate.getDate() + 1);
+
+        const attendance = await Attendance.find({
+            classId,
+            date: {
+                $gte: attendanceDate,
+                $lt: nextDate
+            }
+        }).populate('studentId', 'studentName studentId');
+
+        res.status(200).json(attendance);
+
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
 module.exports = {
     markAttendance,
     getAttendanceByClassAndDate,
