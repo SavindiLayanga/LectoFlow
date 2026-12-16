@@ -45,6 +45,24 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     super.dispose();
   }
 
+  //save student and enroll classes
+  Future<void> saveStudent() async {
+    if (!_formKey.currentState!.validate()) {
+        return;
+    }
+
+    if(selectedClasses.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text('Please select at least one class.'),
+            ),
+        );
+        return;
+    }
+
+    
+  }
+
   Widget buildTextField({
     required String label,
     required String hint,
