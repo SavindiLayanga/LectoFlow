@@ -60,7 +60,30 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         return;
     }
 
-    
+    //check mongodb class id
+    for (var classModel in selectedClasses) {
+        if (classModel.mongoId == null ||
+            classModel.mongoId!.isEmpty ) {
+         ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+                content: Text(
+                    '${classModel.className} has no MongoDB ID. '
+                    'Please sync this class first.',
+                ),
+            ),
+         );
+         return;
+        }
+    }
+    setState((){
+        isSaving = true;
+    });
+
+    try {
+
+    }
+
+
   }
 
   Widget buildTextField({
