@@ -24,6 +24,8 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
 
   final List<ClassModel> selectedClasses = [];
 
+  bool isSaving = false;
+
   @override
   void initState() {
     super.initState();
@@ -218,7 +220,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
 
                       return CheckboxListTile(
                         value: isSelected,
-                        activeColor: AppColors.classes,
+                        activeColor: AppColors.students,
                         controlAffinity: ListTileControlAffinity.leading,
                         title: Text(classModel.className),
                         subtitle: Text(
@@ -268,7 +270,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   icon: const Icon(Icons.save),
                   label: const Text('Save Student'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.classes,
+                    backgroundColor: AppColors.students,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
