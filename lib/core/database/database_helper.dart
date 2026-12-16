@@ -73,6 +73,11 @@ class DatabaseHelper {
         'ALTER TABLE classes ADD COLUMN endTime TEXT',
       );
     }
+    if (oldVersion < 3) {
+      await db.execute(
+        'ALTER TABLE Classes ADD COLUMN isCancelled INTEGER DEFAULT 0'
+      );
+    }
   }
 
   // Insert Class
