@@ -66,7 +66,9 @@ class ClassModel {
             classDate: json['classDate'] as String?,
             startTime: json['startTime'] as String?,
             endTime: json['endTime'] as String?,
-            isCancelled: json['isCancelled'] == true,
+            isCancelled: json['isCancelled'] == true ||
+                json['isCancelled'] == 1 ||
+                json['isCancelled'] == 'true',
         );
     }
 }
