@@ -27,6 +27,7 @@ class ClassModel {
 
     Map<String, dynamic> toMap() {
         return {
+            'mongoId': mongoId,
             'className': className,
             'classId': classId,
             'studentsCount': studentsCount,
