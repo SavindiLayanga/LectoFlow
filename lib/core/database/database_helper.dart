@@ -41,6 +41,7 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE classes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        mongoId TEXT,
         className TEXT NOT NULL,
         classId TEXT NOT NULL,
         studentsCount INTEGER NOT NULL,
