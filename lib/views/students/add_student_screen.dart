@@ -38,7 +38,7 @@ class _StudentsScreenState extends State<StudentsScreen> {
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const AddStudentScreen(),
+        builder: (context) => AddStudentScreen(),
       ),
     );
 
