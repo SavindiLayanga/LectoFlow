@@ -23,6 +23,16 @@ class StudentsScreen extends StatelessWidget {
             ),
           ),
 
+          const SizedBox(height: 8),
+
+          const Text(
+            'Manage your students and their information.',
+            style: TextStyle(
+              fontSize: 14,
+              color: AppColors.textSecondary,
+            ),
+          ),
+
         ],
       ),
     );
