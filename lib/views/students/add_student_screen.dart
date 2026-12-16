@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../core/services/api_service.dart';
+import '../../services/api_service.dart';
 import '../../models/class_model.dart';
 import '../../viewmodels/class_viewmodel.dart';
 
@@ -45,62 +45,69 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     emailController.dispose();
     phoneController.dispose();
     addressController.dispose();
+
     super.dispose();
   }
 
-  //save student and enroll classes
+  // Save Student and Enroll Classes
   Future<void> saveStudent() async {
     if (!_formKey.currentState!.validate()) {
-        return;
+      return;
     }
 
-    if(selectedClasses.isEmpty) {
+    if (selectedClasses.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select at least one class.'),
+        ),
+      );
+      return;
+    }
+
+    // Check MongoDB Class IDs
+    for (var classModel in selectedClasses) {
+      if (classModel.mongoId == null ||
+          classModel.mongoId!.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-                content: Text('Please select at least one class.'),
+          SnackBar(
+            content: Text(
+              '${classModel.className} has no MongoDB ID. '
+              'Please sync this class first.',
             ),
+          ),
         );
         return;
+      }
     }
 
-    //check mongodb class id
-    for (var classModel in selectedClasses) {
-        if (classModel.mongoId == null ||
-            classModel.mongoId!.isEmpty ) {
-         ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-                content: Text(
-                    '${classModel.className} has no MongoDB ID. '
-                    'Please sync this class first.',
-                ),
-            ),
-         );
-         return;
-        }
-    }
-    setState((){
-        isSaving = true;
+    setState(() {
+      isSaving = true;
     });
 
     try {
-        final studentResponse = await _apiService.post(
-            '/api/students',
-            {
-                'studentName': nameController.text.trim(),
-                'studentId': idController.text.trim(),
-                'email': emailController.text.trim(),
-                'phoneNumber': phoneController.text.trim(),
-                'address': addressController.text.trim(),
-            },
+      // 1. Save Student to MongoDB
+      final studentResponse = await _apiService.post(
+        '/api/students',
+        {
+          'studentName': nameController.text.trim(),
+          'studentId': idController.text.trim(),
+          'email': emailController.text.trim(),
+          'phoneNumber': phoneController.text.trim(),
+          'address': addressController.text.trim(),
+        },
+      );
+
+      // 2. Get MongoDB Student ID
+      final studentMongoId = studentResponse['_id'];
+
+      if (studentMongoId == null) {
+        throw Exception(
+          'Student ID was not returned by the server.',
         );
+      }
 
-        final studentMongoId = studentResponse['_id'];
-
-        if (studentMongoId == null ) {
-            throw Exception('Student ID was not returned by the server.');
-        }
-
-        for (var classModel in selectedClasses) {
+      // 3. Create Enrollment records
+      for (var classModel in selectedClasses) {
         await _apiService.post(
           '/api/enrollments',
           {
@@ -119,6 +126,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         ),
       );
 
+      // Return to Students Screen
       Navigator.pop(context, true);
 
     } catch (e) {
@@ -139,6 +147,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     }
   }
 
+  // Text Field
   Widget buildTextField({
     required String label,
     required String hint,
@@ -156,7 +165,9 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
             color: AppColors.textPrimary,
           ),
         ),
+
         const SizedBox(height: 8),
+
         TextFormField(
           controller: controller,
           maxLines: maxLines,
@@ -165,6 +176,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
             if (value == null || value.trim().isEmpty) {
               return 'Please enter $label';
             }
+
             return null;
           },
           decoration: InputDecoration(
@@ -188,18 +200,23 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
+
       appBar: AppBar(
         title: const Text('Add New Student'),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
       ),
+
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
+
         child: Form(
           key: _formKey,
+
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+
             children: [
               const Text(
                 'Student Information',
@@ -290,6 +307,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 const Center(
                   child: CircularProgressIndicator(),
                 )
+
               else if (availableClasses.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(16),
@@ -300,12 +318,16 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                     ),
                   ),
                 )
+
               else
                 Container(
                   decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300),
+                    border: Border.all(
+                      color: Colors.grey.shade300,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                   ),
+
                   child: Column(
                     children: availableClasses.map((classModel) {
                       final isSelected = selectedClasses.any(
@@ -315,22 +337,29 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                       return CheckboxListTile(
                         value: isSelected,
                         activeColor: AppColors.students,
-                        controlAffinity: ListTileControlAffinity.leading,
+                        controlAffinity:
+                            ListTileControlAffinity.leading,
+
                         title: Text(classModel.className),
+
                         subtitle: Text(
                           'Class ID: ${classModel.classId}',
                         ),
-                        onChanged: (value) {
-                          setState(() {
-                            if (value == true) {
-                              selectedClasses.add(classModel);
-                            } else {
-                              selectedClasses.removeWhere(
-                                (item) => item.id == classModel.id,
-                              );
-                            }
-                          });
-                        },
+
+                        onChanged: isSaving
+                            ? null
+                            : (value) {
+                                setState(() {
+                                  if (value == true) {
+                                    selectedClasses.add(classModel);
+                                  } else {
+                                    selectedClasses.removeWhere(
+                                      (item) =>
+                                          item.id == classModel.id,
+                                    );
+                                  }
+                                });
+                              },
                       );
                     }).toList(),
                   ),
@@ -340,29 +369,25 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
 
               SizedBox(
                 width: double.infinity,
+
                 child: ElevatedButton.icon(
-                  onPressed: () {
-                    if (!_formKey.currentState!.validate()) {
-                      return;
-                    }
+                  onPressed: isSaving ? null : saveStudent,
 
-                    if (selectedClasses.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Please select at least one class.'),
-                        ),
-                      );
-                      return;
-                    }
+                  icon: isSaving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.save),
 
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Student form is ready.'),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.save),
-                  label: const Text('Save Student'),
+                  label: Text(
+                    isSaving ? 'Saving...' : 'Save Student',
+                  ),
+
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.students,
                     foregroundColor: Colors.white,

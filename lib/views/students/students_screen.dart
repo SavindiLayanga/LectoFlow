@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+
 import '../../core/constants/app_colors.dart';
 import 'add_student_screen.dart';
 
@@ -57,18 +59,18 @@ class StudentsScreen extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const AddStudentScreen(),
+                        builder: (context) =>
+                            const AddStudentScreen(),
                       ),
                     );
                   },
-                  
                   icon: const Icon(Icons.add),
                   label: const Text(
                     'Add New Student',
                     textAlign: TextAlign.center,
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.classes,
+                    backgroundColor: AppColors.students,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(

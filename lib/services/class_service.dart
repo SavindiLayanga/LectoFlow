@@ -1,4 +1,6 @@
 
+import 'package:flutter/foundation.dart';
+
 import '../core/database/database_helper.dart';
 import '../models/class_model.dart';
 import 'api_service.dart';
@@ -29,21 +31,22 @@ class ClassService {
   }
 
   Future<List<ClassModel>> getAllClasses() async {
-    List<ClassModel> classList = await _getLocalClasses();
+    final classList = await _getLocalClasses();
 
     try {
       final response = await _apiService.get('/api/classes');
 
       final List<dynamic> mongoClasses = response;
 
-      for (var localClass in classList) {
+      for (final localClass in classList) {
         if (localClass.mongoId != null &&
             localClass.mongoId!.isNotEmpty) {
           continue;
         }
 
         final matchingClasses = mongoClasses.where((item) {
-          return item['classId'] == localClass.classId;
+          return item['classId'].toString().trim() ==
+              localClass.classId.trim();
         }).toList();
 
         String? mongoId;
@@ -51,10 +54,12 @@ class ClassService {
         if (matchingClasses.isNotEmpty) {
           mongoId = matchingClasses.first['_id']?.toString();
         } else {
-          
           if (localClass.classDate == null ||
               localClass.startTime == null ||
               localClass.endTime == null) {
+            debugPrint(
+              'Cannot sync ${localClass.className}: date/time missing',
+            );
             continue;
           }
 
@@ -64,23 +69,22 @@ class ClassService {
           );
 
           mongoId = newResponse['_id']?.toString();
-
-          if (mongoId != null) {
-            mongoClasses.add(newResponse);
-          }
         }
 
         if (mongoId != null && localClass.id != null) {
-          await _databaseHelper.updateClass(
+          final result = await _databaseHelper.updateClass(
             localClass.id!,
-            {
-              'mongoId': mongoId,
-            },
+            {'mongoId': mongoId},
+          );
+
+          debugPrint(
+            'Synced ${localClass.className}: $mongoId, updated rows: $result',
           );
         }
       }
     } catch (e) {
-      print('Class sync error: $e');
+      debugPrint('Class sync failed: $e');
+      rethrow;
     }
 
     return await _getLocalClasses();
