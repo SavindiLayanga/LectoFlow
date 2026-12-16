@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/services/api_service.dart';
 import '../../models/class_model.dart';
 import '../../viewmodels/class_viewmodel.dart';
 
@@ -15,6 +16,8 @@ class AddStudentScreen extends StatefulWidget {
 
 class _AddStudentScreenState extends State<AddStudentScreen> {
   final _formKey = GlobalKey<FormState>();
+
+  final ApiService _apiService = ApiService();
 
   final TextEditingController nameController = TextEditingController();
   final TextEditingController idController = TextEditingController();
@@ -94,14 +97,46 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         final studentMongoId = studentResponse['_id'];
 
         if (studentMongoId == null ) {
-            trow Exception('Student ID was not returned by the server.');
+            throw Exception('Student ID was not returned by the server.');
         }
 
-        
+        for (var classModel in selectedClasses) {
+        await _apiService.post(
+          '/api/enrollments',
+          {
+            'studentId': studentMongoId,
+            'classId': classModel.mongoId,
+          },
+        );
+      }
 
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Student saved successfully!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      Navigator.pop(context, true);
+
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error saving student: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSaving = false;
+        });
+      }
     }
-
-
   }
 
   Widget buildTextField({
