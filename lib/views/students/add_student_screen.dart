@@ -80,6 +80,24 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     });
 
     try {
+        final studentResponse = await _apiService.post(
+            '/api/students',
+            {
+                'studentName': nameController.text.trim(),
+                'studentId': idController.text.trim(),
+                'email': emailController.text.trim(),
+                'phoneNumber': phoneController.text.trim(),
+                'address': addressController.text.trim(),
+            },
+        );
+
+        final studentMongoId = studentResponse['_id'];
+
+        if (studentMongoId == null ) {
+            trow Exception('Student ID was not returned by the server.');
+        }
+
+        
 
     }
 
