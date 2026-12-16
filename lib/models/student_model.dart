@@ -25,4 +25,14 @@ class StudentModel{
             address: json['address'] as String,
         );
     }
+
+    Map<String, dynamic> toJson() {
+        return {
+            'studentName': studentName,
+            'studentId': studentId,
+            'email': email,
+            'phoneNumber': phoneNumber,
+            'address': address,
+        };
+    }
 }
