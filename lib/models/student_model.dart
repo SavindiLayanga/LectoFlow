@@ -14,4 +14,15 @@ class StudentModel{
         required this.phoneNumber,
         required this.address,
     });
+
+    factory StudenModel.fromJson(Map<String, synamic> json) {
+        return StudentModel(
+            mongoId: json['_id'] as String?,
+            studentName: json['studentName'] as String,
+            studentId: json['studentId'] as String,
+            email: json['email'] as String,
+            phoneNumber: json['phoneNumber'] as String,
+            address: json['address'] as String,
+        );
+    }
 }
