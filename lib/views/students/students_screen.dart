@@ -60,7 +60,7 @@ class StudentsScreen extends StatelessWidget {
                       context,
                       MaterialPageRoute(
                         builder: (context) =>
-                            const AddStudentScreen(),
+                            AddStudentScreen(),
                       ),
                     );
                   },
