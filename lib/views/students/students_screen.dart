@@ -12,8 +12,8 @@ class StudentsScreen extends StatelessWidget {
 
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
 
+        children: [
           const Text(
             'Students',
             style: TextStyle(
@@ -30,6 +30,19 @@ class StudentsScreen extends StatelessWidget {
             style: TextStyle(
               fontSize: 14,
               color: AppColors.textSecondary,
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          TextField(
+            decoration: InputDecoration(
+              hintText: 'Search students...',
+              prefixIcon: const Icon(Icons.search),
+
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           ),
 
