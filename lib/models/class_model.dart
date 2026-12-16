@@ -43,6 +43,7 @@ class ClassModel {
     factory ClassModel.fromMap(Map<String, dynamic> map) {
         return ClassModel(
             id: map['id'] as int?,
+            mongoId: map['mongoId'] as String?,
             className: map['className'] as String,
             classId: map['classId'] as String,
             studentsCount: map['studentsCount'] as int,
