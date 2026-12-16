@@ -27,7 +27,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 4,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
@@ -41,7 +41,6 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE classes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        mongoId TEXT,
         className TEXT NOT NULL,
         classId TEXT NOT NULL,
         studentsCount INTEGER NOT NULL,
@@ -50,7 +49,9 @@ class DatabaseHelper {
         classDate TEXT,
         startTime TEXT,
         endTime TEXT,
-        isCancelled INTEGER DEFAULT 0
+        isCancelled INTEGER DEFAULT 0,
+        mongoId TEXT,
+        dailyFee REAL DEFAULT 0
       )
     ''');
   }
@@ -74,13 +75,16 @@ class DatabaseHelper {
         'ALTER TABLE classes ADD COLUMN endTime TEXT',
       );
     }
+
     if (oldVersion < 3) {
       await db.execute(
-        'ALTER TABLE Classes ADD COLUMN isCancelled INTEGER DEFAULT 0'
-      );
-
-      await db.execute(
         'ALTER TABLE classes ADD COLUMN mongoId TEXT',
+      );
+    }
+
+    if (oldVersion < 4) {
+      await db.execute(
+        'ALTER TABLE classes ADD COLUMN dailyFee REAL DEFAULT 0',
       );
     }
   }
