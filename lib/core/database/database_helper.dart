@@ -78,6 +78,10 @@ class DatabaseHelper {
       await db.execute(
         'ALTER TABLE Classes ADD COLUMN isCancelled INTEGER DEFAULT 0'
       );
+
+      await db.execute(
+        'ALTER TABLE classes ADD COLUMN mongoId TEXT',
+      );
     }
   }
 
