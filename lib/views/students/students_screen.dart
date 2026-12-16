@@ -2,10 +2,59 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../models/student_model.dart';
+import '../../services/student_service.dart';
 import 'add_student_screen.dart';
 
 class StudentsScreen extends StatefulWidget {
   const StudentsScreen({super.key});
+
+  @override
+  State<StudentsScreen> createState() => _StudentsScreenState();
+}
+
+class _StudentsScreenState extends State<StudentsScreen> {
+  final StudentService _studentService = StudentService();
+
+  final TextEditingController searchController =
+      TextEditingController();
+
+  late Future<List<StudentModel>> studentsFuture;
+
+  String searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    loadStudents();
+  }
+
+  void loadStudents() {
+    studentsFuture = _studentService.getAllStudents();
+  }
+
+  Future<void> addNewStudent() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const AddStudentScreen(),
+      ),
+    );
+
+    if (!mounted) return;
+
+    if (result == true) {
+      setState(() {
+        loadStudents();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +89,12 @@ class StudentsScreen extends StatefulWidget {
               Expanded(
                 flex: 2,
                 child: TextField(
+                  controller: searchController,
+                  onChanged: (value) {
+                    setState(() {
+                      searchQuery = value.toLowerCase();
+                    });
+                  },
                   decoration: InputDecoration(
                     hintText: 'Search students...',
                     prefixIcon: const Icon(Icons.search),
@@ -55,15 +110,7 @@ class StudentsScreen extends StatefulWidget {
               Expanded(
                 flex: 1,
                 child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) =>
-                            AddStudentScreen(),
-                      ),
-                    );
-                  },
+                  onPressed: addNewStudent,
                   icon: const Icon(Icons.add),
                   label: const Text(
                     'Add New Student',
@@ -82,40 +129,141 @@ class StudentsScreen extends StatefulWidget {
             ],
           ),
 
-          const SizedBox(height: 60),
+          const SizedBox(height: 24),
 
-          Center(
-            child: Column(
-              children: [
-                Icon(
-                  Icons.people_outline,
-                  size: 70,
-                  color: AppColors.textSecondary.withOpacity(0.5),
-                ),
-
-                const SizedBox(height: 16),
-
-                const Text(
-                  'No Students Found',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
+          FutureBuilder<List<StudentModel>>(
+            future: studentsFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState ==
+                  ConnectionState.waiting) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(40),
+                    child: CircularProgressIndicator(),
                   ),
-                ),
+                );
+              }
 
-                const SizedBox(height: 8),
-
-                const Text(
-                  "You haven't added any students yet.",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: AppColors.textSecondary,
+              if (snapshot.hasError) {
+                return Center(
+                  child: Column(
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 50,
+                        color: Colors.red,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text('Failed to load students.'),
+                      TextButton(
+                        onPressed: () {
+                          setState(() {
+                            loadStudents();
+                          });
+                        },
+                        child: const Text('Retry'),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
+                );
+              }
+
+              final students = snapshot.data ?? [];
+
+              final filteredStudents = students.where((student) {
+                return student.studentName
+                        .toLowerCase()
+                        .contains(searchQuery) ||
+                    student.studentId
+                        .toLowerCase()
+                        .contains(searchQuery);
+              }).toList();
+
+              if (filteredStudents.isEmpty) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(40),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.people_outline,
+                          size: 70,
+                          color: AppColors.textSecondary
+                              .withOpacity(0.5),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        Text(
+                          students.isEmpty
+                              ? 'No Students Found'
+                              : 'No Matching Students',
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        const Text(
+                          'Students will appear here.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+
+              return Column(
+                children: filteredStudents.map((student) {
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.all(12),
+
+                      leading: CircleAvatar(
+                        backgroundColor:
+                            AppColors.students.withOpacity(0.15),
+                        child: const Icon(
+                          Icons.person,
+                          color: AppColors.students,
+                        ),
+                      ),
+
+                      title: Text(
+                        student.studentName,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Student ID: ${student.studentId}'),
+                            const SizedBox(height: 4),
+                            Text(student.phoneNumber),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              );
+            },
           ),
         ],
       ),
