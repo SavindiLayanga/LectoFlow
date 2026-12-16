@@ -48,7 +48,8 @@ class DatabaseHelper {
         hallNumber TEXT NOT NULL,
         classDate TEXT,
         startTime TEXT,
-        endTime TEXT
+        endTime TEXT,
+        isCancelled INTEGER DEFAULT 0
       )
     ''');
   }
