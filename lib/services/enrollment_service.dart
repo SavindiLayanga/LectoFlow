@@ -24,4 +24,23 @@ class EnrollmentService {
       rethrow;
     }
   }
+
+  Future<List<dynamic>> getEnrollmentsByStudent(
+    String studentMongoId,
+  ) async {
+    try {
+      final response = await _apiService.get(
+        '/api/enrollments/student/$studentMongoId',
+      );
+
+      if (response is List) {
+        return response;
+      }
+
+      throw Exception('Invalid enrollment response');
+    } catch (e) {
+      debugPrint('Error loading student classes: $e');
+      rethrow;
+    }
+  }  
 }
