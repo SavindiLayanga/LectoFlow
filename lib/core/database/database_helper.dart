@@ -1,3 +1,4 @@
+
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
@@ -20,7 +21,6 @@ class DatabaseHelper {
     return _database!;
   }
 
-   // Initialize Database
   Future<Database> _initDatabase() async {
     final databasePath = await getDatabasesPath();
     final path = join(databasePath, 'lectoflow.db');
@@ -33,7 +33,6 @@ class DatabaseHelper {
     );
   }
 
-  // Create Tables
   Future<void> _createDatabase(
     Database db,
     int version,
@@ -44,7 +43,7 @@ class DatabaseHelper {
         className TEXT NOT NULL,
         classId TEXT NOT NULL,
         studentsCount INTEGER NOT NULL,
-        grade TEXT NOT NULL,
+        grade TEXT NOT NULL DEFAULT '',
         hallNumber TEXT NOT NULL,
         classDate TEXT,
         startTime TEXT,
@@ -56,12 +55,26 @@ class DatabaseHelper {
     ''');
   }
 
-   // Upgrade Database
+  Future<bool> _columnExists(
+    Database db,
+    String columnName,
+  ) async {
+    final result = await db.rawQuery(
+      'PRAGMA table_info(classes)',
+    );
+
+    return result.any(
+      (column) => column['name'] == columnName,
+    );
+  }
+
+  // Upgrade Database
   Future<void> _upgradeDatabase(
     Database db,
     int oldVersion,
     int newVersion,
   ) async {
+
     if (oldVersion < 2) {
       await db.execute(
         'ALTER TABLE classes ADD COLUMN classDate TEXT',
@@ -88,19 +101,13 @@ class DatabaseHelper {
       );
     }
 
-    if (oldVersion < 5) {
+    if (!await _columnExists(db, 'grade')) {
       await db.execute(
-        'ALTER TABLE classes ADD COLUMN grade TEXT NOT NULL DEFAULT',
-      );
-    }
-    if (oldVersion < 6) {
-      await db.execute(
-        'ALTER TABLE classes ADD COLUMN grade TEXT BOT NULL DEFAULT',
+        "ALTER TABLE classes ADD COLUMN grade TEXT NOT NULL DEFAULT ''",
       );
     }
   }
 
-  // Insert Class
   Future<int> insertClass(Map<String, dynamic> data) async {
     final db = await database;
 
