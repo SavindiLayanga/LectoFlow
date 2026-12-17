@@ -1,10 +1,10 @@
-
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
 
 import 'edit_class_screen.dart';
+import 'add_session_screen.dart';
 
 class ClassDetailsScreen extends StatefulWidget {
   final ClassModel classData;
