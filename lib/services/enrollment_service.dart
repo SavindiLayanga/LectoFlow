@@ -1,3 +1,4 @@
+
 import 'package:flutter/foundation.dart';
 import 'api_service.dart';
 
@@ -12,15 +13,15 @@ class EnrollmentService {
         '/api/enrollments/class/$classMongoId',
       );
 
-      debugPrint('Enrollment API response: $response');
+      debugPrint('Class Enrollments: $response');
 
       if (response is List) {
         return response;
       }
 
-      throw Exception('Invalid enrollment response: $response');
+      throw Exception('Invalid enrollment response');
     } catch (e) {
-      debugPrint('Enrollment API error: $e');
+      debugPrint('Error loading class students: $e');
       rethrow;
     }
   }
@@ -33,6 +34,8 @@ class EnrollmentService {
         '/api/enrollments/student/$studentMongoId',
       );
 
+      debugPrint('Student Enrollments: $response');
+
       if (response is List) {
         return response;
       }
@@ -42,5 +45,5 @@ class EnrollmentService {
       debugPrint('Error loading student classes: $e');
       rethrow;
     }
-  }  
+  }
 }

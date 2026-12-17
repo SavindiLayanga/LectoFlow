@@ -59,6 +59,8 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
   }
 
   void loadEnrolledClasses() {
+    debugPrint('LOAD ENROLLED CLASSES STARTED');
+    
     final mongoId = widget.studentData.mongoId;
 
     if (mongoId == null || mongoId.isEmpty) {
