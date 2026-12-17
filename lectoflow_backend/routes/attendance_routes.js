@@ -10,7 +10,7 @@ const {
 // Mark attendance
 router.post('/', markAttendance);
 
-// Get attendance by class and date
+// Get attendance by session
 router.get('/class', getAttendanceByClassAndDate);
 
 // Get attendance by student
