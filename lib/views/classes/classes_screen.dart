@@ -40,7 +40,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
           classItem.classId.toLowerCase().contains(
             searchQuery.toLowerCase(),
           ) ||
-          classItem.batchNumber.toLowerCase().contains(
+          classItem.grade.toLowerCase().contains(
             searchQuery.toLowerCase(),
           );
     }).toList();
@@ -267,7 +267,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                       const SizedBox(height: 3),
 
                       Text(
-                        'Batch No: ${classItem.batchNumber} | Hall No: ${classItem.hallNumber}',
+                        'Grade: ${classItem.grade} | Hall No: ${classItem.hallNumber}',
 
                         style: const TextStyle(
                           fontSize: 14,
