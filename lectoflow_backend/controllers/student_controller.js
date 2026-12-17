@@ -1,4 +1,6 @@
+
 const Student = require('../models/student_model');
+const Counter = require('../models/counter_model');
 
 // Get all students
 const getAllStudents = async (req, res) => {
@@ -28,10 +30,46 @@ const getStudentById = async (req, res) => {
     }
 };
 
+// Generate Student ID
+const generateStudentId = async () => {
+    const existingStudents = await Student.find({
+        studentId: /^ST\d+$/
+    }).select('studentId');
+
+    let maxSequence = 0;
+
+    existingStudents.forEach((student) => {
+        const number = parseInt(student.studentId.substring(2), 10);
+
+        if (number > maxSequence) {
+            maxSequence = number;
+        }
+    });
+
+    await Counter.findOneAndUpdate(
+        { _id: 'studentId' },
+        { $max: { sequence: maxSequence } },
+        { upsert: true, new: true }
+    );
+
+    const counter = await Counter.findOneAndUpdate(
+        { _id: 'studentId' },
+        { $inc: { sequence: 1 } },
+        { new: true }
+    );
+
+    return `ST${String(counter.sequence).padStart(4, '0')}`;
+};
+
 // Add new student
 const addStudent = async (req, res) => {
     try {
-        const newStudent = new Student(req.body);
+        const studentId = await generateStudentId();
+
+        const newStudent = new Student({
+            ...req.body,
+            studentId
+        });
 
         const savedStudent = await newStudent.save();
 
@@ -44,9 +82,11 @@ const addStudent = async (req, res) => {
 // Update student
 const updateStudent = async (req, res) => {
     try {
+        const { studentId, ...updateData } = req.body;
+
         const updatedStudent = await Student.findByIdAndUpdate(
             req.params.id,
-            req.body,
+            updateData,
             { new: true, runValidators: true }
         );
 
