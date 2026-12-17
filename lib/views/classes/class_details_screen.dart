@@ -179,32 +179,35 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
 
             // Add Session Button
             SizedBox(
-              width: double.infinity,
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                    onPressed: () async {
+                    final result = await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => AddSessionScreen(
+                             classData: classData,
+                            ),
+                        ),
+                    );
 
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Add Session feature coming next.',
-                      ),
-                    ),
-                  );
-                },
+                    if (result == true && mounted) {
+                        setState(() {});
+                    }
+                 },
 
                 icon: const Icon(Icons.add),
-
                 label: const Text('Add Session'),
 
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.classes,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.all(15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                    backgroundColor: AppColors.classes,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.all(15),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                    ),
                 ),
-              ),
+            ),
             ),
 
           ],
