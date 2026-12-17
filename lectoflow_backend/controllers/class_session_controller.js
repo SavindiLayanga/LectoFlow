@@ -27,8 +27,35 @@ const getSessionsByClass = async (req, res) => {
     }
 };
 
+const getTodaySessions = async (req, res) => {
+    try {
+        const today = new Date();
+        const startDate = new Date(today);
+        startDate.setHours(0, 0, 0, 0);
+
+        const endDate = new Date(startDate);
+        endDate.setDate(endDate.getDate() + 1);
+
+        const sessions = await ClassSession.find({
+            sessionDate: {
+                $gte: startDate,
+                $lt: endDate
+            }
+        })
+            .populate('classId')
+            .sort({ startTime: 1 });
+
+        res.status(200).json(sessions);
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+
 //export functions
 module.exports = {
     getAllSessions,
     getSessionsByClass,
+    getTodaySessions,
 };
