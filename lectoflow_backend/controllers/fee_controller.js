@@ -77,6 +77,12 @@ const generateFee = async (req, res) => {
             });
         }
 
+        if (classData.dailyFee <= 0) {
+            return res.status(400).json({
+                message: 'Daily fee is not configured for this class'
+            });
+        }
+
         // Convert session date to Sri Lanka midnight
         const feeDate = new Date(
             `${session.date}T00:00:00+05:30`
