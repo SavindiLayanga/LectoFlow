@@ -5,6 +5,7 @@ import '../../core/constants/app_colors.dart';
 import '../../models/student_model.dart';
 import '../../services/student_service.dart';
 import 'add_student_screen.dart';
+import 'edit_student_screen.dart';
 
 class StudentsScreen extends StatefulWidget {
   const StudentsScreen({super.key});
