@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
+import '../../services/session_service.dart';
 
-import 'edit_class_screen.dart';
 import 'add_session_screen.dart';
+import 'edit_class_screen.dart';
 
 class ClassDetailsScreen extends StatefulWidget {
   final ClassModel classData;
@@ -20,6 +21,84 @@ class ClassDetailsScreen extends StatefulWidget {
 }
 
 class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
+  final SessionService _sessionService = SessionService();
+
+  late Future<List<dynamic>> _sessionsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSessions();
+  }
+
+  void _loadSessions() {
+    final mongoId = widget.classData.mongoId;
+
+    if (mongoId == null || mongoId.isEmpty) {
+      _sessionsFuture = Future.error(
+        Exception('Class MongoDB ID not found'),
+      );
+      return;
+    }
+
+    _sessionsFuture =
+        _sessionService.getSessionsByClass(mongoId);
+  }
+
+  Future<void> _openAddSession() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddSessionScreen(
+          classData: widget.classData,
+        ),
+      ),
+    );
+
+    if (result == true && mounted) {
+      setState(() {
+        _loadSessions();
+      });
+    }
+  }
+
+  String _formatDate(String? date) {
+    if (date == null || date.isEmpty) return 'Date unavailable';
+
+    final parts = date.split('-');
+
+    if (parts.length != 3) return date;
+
+    return '${parts[2]}/${parts[1]}/${parts[0]}';
+  }
+
+  String _formatTime(String? time) {
+    if (time == null || time.isEmpty) return '--:--';
+
+    try {
+      final parts = time.split(':');
+      final hour = int.parse(parts[0]);
+      final minute = int.parse(parts[1]);
+
+      final period = hour >= 12 ? 'PM' : 'AM';
+      final displayHour = hour % 12 == 0 ? 12 : hour % 12;
+
+      return '${displayHour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')} $period';
+    } catch (_) {
+      return time;
+    }
+  }
+
+  Color _statusColor(String status) {
+    switch (status) {
+      case 'Completed':
+        return Colors.green;
+      case 'Cancelled':
+        return Colors.red;
+      default:
+        return Colors.orange;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,20 +106,16 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-
       appBar: AppBar(
         title: const Text('Class Details'),
         backgroundColor: AppColors.classes,
         foregroundColor: Colors.white,
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             // Permanent Class Details
             Card(
               color: AppColors.surface,
@@ -48,14 +123,11 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
-
               child: Padding(
                 padding: const EdgeInsets.all(16),
-
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     Text(
                       classData.className,
                       style: const TextStyle(
@@ -64,77 +136,56 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                         color: AppColors.textPrimary,
                       ),
                     ),
-
                     const SizedBox(height: 16),
 
-                    buildDetail(
-                      'Class ID',
-                      classData.classId,
-                    ),
-
-                    buildDetail(
-                      'Grade',
-                      classData.grade,
-                    ),
-
-                    buildDetail(
+                    _buildDetail('Class ID', classData.classId),
+                    _buildDetail('Grade', classData.grade),
+                    _buildDetail(
                       'Hall Number',
                       classData.hallNumber,
                     ),
 
                     const SizedBox(height: 8),
 
-                    // Small Edit Button - Right Side
                     Align(
                       alignment: Alignment.centerRight,
-
                       child: OutlinedButton.icon(
                         onPressed: () async {
-
                           await Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => EditClassScreen(
+                              builder: (context) =>
+                                  EditClassScreen(
                                 classData: classData,
                               ),
                             ),
                           );
 
                           if (!mounted) return;
-
                           Navigator.pop(context, true);
                         },
-
                         icon: const Icon(
                           Icons.edit_outlined,
                           size: 16,
                         ),
-
                         label: const Text('Edit Class'),
-
                         style: OutlinedButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: AppColors.classes,
-
                           side: BorderSide(
                             color: AppColors.classes,
                             width: 1,
                           ),
-
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 8,
                           ),
-
                           minimumSize: Size.zero,
-
                           tapTargetSize:
                               MaterialTapTargetSize.shrinkWrap,
-
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
-
                           textStyle: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -142,7 +193,6 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                         ),
                       ),
                     ),
-
                   ],
                 ),
               ),
@@ -150,7 +200,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
 
             const SizedBox(height: 24),
 
-            // Sessions Section
+            // Class Sessions Heading
             const Text(
               'Class Sessions',
               style: TextStyle(
@@ -162,70 +212,190 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
 
             const SizedBox(height: 12),
 
-            const Center(
-              child: Padding(
-                padding: EdgeInsets.all(20),
+            // Sessions List
+            FutureBuilder<List<dynamic>>(
+              future: _sessionsFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState ==
+                    ConnectionState.waiting) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(20),
+                      child: CircularProgressIndicator(),
+                    ),
+                  );
+                }
 
-                child: Text(
-                  'Sessions will appear here.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
+                if (snapshot.hasError) {
+                  return Card(
+                    color: AppColors.surface,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        children: [
+                          const Text(
+                            'Unable to load sessions.',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                          TextButton.icon(
+                            onPressed: () {
+                              setState(() {
+                                _loadSessions();
+                              });
+                            },
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Try Again'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                final sessions = snapshot.data ?? [];
+
+                if (sessions.isEmpty) {
+                  return Card(
+                    color: AppColors.surface,
+                    child: const Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Center(
+                        child: Text(
+                          'No sessions added yet.',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }
+
+                return Column(
+                  children: List.generate(
+                    sessions.length,
+                    (index) {
+                      final session = sessions[index];
+
+                      final date =
+                          session['date']?.toString();
+
+                      final startTime =
+                          session['startTime']?.toString();
+
+                      final endTime =
+                          session['endTime']?.toString();
+
+                      final status =
+                          session['status']?.toString() ??
+                              'Upcoming';
+
+                      return Card(
+                        color: AppColors.surface,
+                        elevation: 2,
+                        margin: const EdgeInsets.only(bottom: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Session ${index + 1}',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  Container(
+                                    padding:
+                                        const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: _statusColor(status)
+                                          .withOpacity(0.12),
+                                      borderRadius:
+                                          BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      status,
+                                      style: TextStyle(
+                                        color: _statusColor(status),
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              const Divider(height: 24),
+
+                              _sessionInfo(
+                                Icons.calendar_month,
+                                'Date',
+                                _formatDate(date),
+                              ),
+
+                              const SizedBox(height: 10),
+
+                              _sessionInfo(
+                                Icons.access_time,
+                                'Time',
+                                '${_formatTime(startTime)} - ${_formatTime(endTime)}',
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+
+            const SizedBox(height: 12),
+
+            // Add Session Button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _openAddSession,
+                icon: const Icon(Icons.add),
+                label: const Text('Add Session'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.classes,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.all(15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
             ),
-
-            const SizedBox(height: 16),
-
-            // Add Session Button
-            SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                    onPressed: () async {
-                    final result = await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => AddSessionScreen(
-                             classData: classData,
-                            ),
-                        ),
-                    );
-
-                    if (result == true && mounted) {
-                        setState(() {});
-                    }
-                 },
-
-                icon: const Icon(Icons.add),
-                label: const Text('Add Session'),
-
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.classes,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.all(15),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                    ),
-                ),
-            ),
-            ),
-
           ],
         ),
       ),
     );
   }
 
-  Widget buildDetail(String title, String value) {
+  Widget _buildDetail(String title, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-
       child: Row(
         children: [
-
           SizedBox(
             width: 110,
-
             child: Text(
               title,
               style: const TextStyle(
@@ -233,7 +403,6 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
               ),
             ),
           ),
-
           Expanded(
             child: Text(
               value,
@@ -243,9 +412,40 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
               ),
             ),
           ),
-
         ],
       ),
+    );
+  }
+
+  Widget _sessionInfo(
+    IconData icon,
+    String title,
+    String value,
+  ) {
+    return Row(
+      children: [
+        Icon(
+          icon,
+          size: 19,
+          color: AppColors.classes,
+        ),
+        const SizedBox(width: 10),
+        Text(
+          '$title: ',
+          style: const TextStyle(
+            color: AppColors.textSecondary,
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
