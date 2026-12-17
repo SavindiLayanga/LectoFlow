@@ -201,46 +201,54 @@ class _ClassesScreenState extends State<ClassesScreen> {
     );
   }
 
-Widget buildStatusBadge(ClassModel classItem) {
-  final status = classItem.classStatus;
+  Widget buildStatusBadge(ClassModel classItem) {
 
-  Color statusColor;
+    final status = classItem.classStatus;
 
-  switch (status) {
-    case 'Upcoming':
-      statusColor = Colors.blue;
-      break;
-    case 'Ongoing':
-      statusColor = Colors.green;
-      break;
-    case 'Completed':
-      statusColor = Colors.grey;
-      break;
-    case 'Cancelled':
-      statusColor = Colors.red;
-      break;
-    default:
-      statusColor = Colors.orange;
-  }
+    Color statusColor;
 
-  return Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: 12,
-      vertical: 6,
-    ),
-    decoration: BoxDecoration(
-      color: statusColor.withOpacity(0.1),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Text(
-      status,
-      style: TextStyle(
-        color: statusColor,
-        fontSize: 12,
-        fontWeight: FontWeight.bold,
+    switch (status) {
+      case 'Upcoming':
+        statusColor = Colors.blue;
+        break;
+
+      case 'Ongoing':
+        statusColor = Colors.green;
+        break;
+
+      case 'Completed':
+        statusColor = Colors.grey;
+        break;
+
+      case 'Cancelled':
+        statusColor = Colors.red;
+        break;
+
+      default:
+        statusColor = Colors.orange;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 12,
+        vertical: 6,
       ),
-    ),
-  );
+
+      decoration: BoxDecoration(
+        color: statusColor.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+      ),
+
+      child: Text(
+        status,
+        style: TextStyle(
+          color: statusColor,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
 
   Widget buildClassCard(ClassModel classItem) {
 
@@ -266,6 +274,7 @@ Widget buildStatusBadge(ClassModel classItem) {
           crossAxisAlignment: CrossAxisAlignment.start,
 
           children: [
+
             Row(
               children: [
 
@@ -315,6 +324,10 @@ Widget buildStatusBadge(ClassModel classItem) {
                           color: AppColors.textSecondary,
                         ),
                       ),
+
+                      const SizedBox(height: 6),
+
+                      buildStatusBadge(classItem),
                     ],
                   ),
                 ),
