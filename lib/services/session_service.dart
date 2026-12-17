@@ -4,7 +4,9 @@ import 'api_service.dart';
 class SessionService {
   final ApiService _apiService = ApiService();
 
-  Future<List<dynamic>> getSessionsByClass(String classMongoId) async {
+  Future<List<dynamic>> getSessionsByClass(
+    String classMongoId,
+  ) async {
     try {
       final response = await _apiService.get(
         '/api/sessions/class/$classMongoId',
