@@ -20,7 +20,7 @@ class StudentService {
     StudentModel student,
   ) async {
     final response = await _apiService.put(
-      '/api/student/${student.mongoId}',
+      '/api/students/${student.mongoId}',
       student.toJson(),
     );
     return StudentModel.fromJson(response);
@@ -28,6 +28,6 @@ class StudentService {
 
   //delete student
   Future<void> deleteStudent(String mongoId) async {
-    await +apiService.delete('/api/student/$mongoId');
+    await _apiService.delete('/api/students/$mongoId');
   }
 }

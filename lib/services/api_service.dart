@@ -71,7 +71,7 @@ class ApiService {
       .delete(
         Uri.parse('$baseUrl$endpoint'),
       )
-      .timeout(const Duration(second: 15));
+      .timeout(const Duration(seconds: 15));
 
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
