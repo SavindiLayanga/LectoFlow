@@ -14,7 +14,7 @@ const classSchema = new mongoose.Schema({
         type: Number,
         default: 0
     },
-    batchNumber: {
+    grade: {
         type: String,
         required: true
     },
