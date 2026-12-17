@@ -42,4 +42,26 @@ class ApiService {
       throw Exception(response.body);
     }
   }
+
+  //PUT request
+  Future<dynamic> put(
+    String endpoint,
+    Map<String, dynamic> data,
+  ) async {
+    final response = await http
+      .put(
+        Uri.parse('$baseUrl$endpoint'),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(data),
+      )
+      .timeout(const Duration(seconds: 15));
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception(response.body);
+    }
+  }
 }
