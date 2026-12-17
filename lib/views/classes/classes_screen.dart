@@ -201,6 +201,47 @@ class _ClassesScreenState extends State<ClassesScreen> {
     );
   }
 
+Widget buildStatusBadge(ClassModel classItem) {
+  final status = classItem.classStatus;
+
+  Color statusColor;
+
+  switch (status) {
+    case 'Upcoming':
+      statusColor = Colors.blue;
+      break;
+    case 'Ongoing':
+      statusColor = Colors.green;
+      break;
+    case 'Completed':
+      statusColor = Colors.grey;
+      break;
+    case 'Cancelled':
+      statusColor = Colors.red;
+      break;
+    default:
+      statusColor = Colors.orange;
+  }
+
+  return Container(
+    padding: const EdgeInsets.symmetric(
+      horizontal: 12,
+      vertical: 6,
+    ),
+    decoration: BoxDecoration(
+      color: statusColor.withOpacity(0.1),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      status,
+      style: TextStyle(
+        color: statusColor,
+        fontSize: 12,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+  );
+
   Widget buildClassCard(ClassModel classItem) {
 
     return Card(
