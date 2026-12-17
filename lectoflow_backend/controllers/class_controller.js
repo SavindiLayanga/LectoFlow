@@ -1,5 +1,8 @@
-
 const Class = require('../models/class_model');
+const ClassSession = require('../models/class_session_model');
+const Enrollment = require('../models/enrollment_model');
+const Attendance = require('../models/attendance_model');
+const Fee = require('../models/fee_model');
 
 // Get all classes
 const getAllClasses = async (req, res) => {
