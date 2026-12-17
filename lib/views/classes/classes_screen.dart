@@ -82,9 +82,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
               color: AppColors.textPrimary,
             ),
           ),
-
           const SizedBox(height: 8),
-
           const Text(
             'Here are the classes you are currently teaching.',
             style: TextStyle(
@@ -92,9 +90,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
               color: AppColors.textSecondary,
             ),
           ),
-
           const SizedBox(height: 20),
-
           Row(
             children: [
               Expanded(
@@ -114,9 +110,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                   ),
                 ),
               ),
-
               const SizedBox(width: 12),
-
               Expanded(
                 flex: 1,
                 child: ElevatedButton.icon(
@@ -151,9 +145,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
               ),
             ],
           ),
-
           const SizedBox(height: 20),
-
           if (classViewModel.isLoading)
             const Center(
               child: Padding(
@@ -161,7 +153,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
                 child: CircularProgressIndicator(),
               ),
             )
-
           else if (classViewModel.errorMessage != null)
             Center(
               child: Text(
@@ -169,7 +160,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
                 style: const TextStyle(color: Colors.red),
               ),
             )
-
           else if (filteredClasses.isEmpty)
             Center(
               child: Padding(
@@ -181,9 +171,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                       size: 50,
                       color: AppColors.textSecondary,
                     ),
-
                     const SizedBox(height: 12),
-
                     Text(
                       searchQuery.isEmpty
                           ? 'No classes added yet.'
@@ -197,7 +185,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
                 ),
               ),
             )
-
           else
             ...filteredClasses.map((classItem) {
               return buildClassCard(classItem);
@@ -207,7 +194,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
     );
   }
 
-  // Class status badge
   Widget buildStatusBadge(ClassModel classItem) {
     final status = classItem.classStatus;
 
@@ -217,19 +203,15 @@ class _ClassesScreenState extends State<ClassesScreen> {
       case 'Upcoming':
         statusColor = Colors.blue;
         break;
-
       case 'Ongoing':
         statusColor = Colors.green;
         break;
-
       case 'Completed':
         statusColor = Colors.grey;
         break;
-
       case 'Cancelled':
         statusColor = Colors.red;
         break;
-
       default:
         statusColor = Colors.orange;
     }
@@ -286,9 +268,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                     ),
                   ),
                 ),
-
                 const SizedBox(width: 12),
-
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -306,15 +286,11 @@ class _ClassesScreenState extends State<ClassesScreen> {
                               ),
                             ),
                           ),
-
                           const SizedBox(width: 8),
-
                           buildStatusBadge(classItem),
                         ],
                       ),
-
                       const SizedBox(height: 3),
-
                       Text(
                         'Grade: ${classItem.grade} | Hall No: ${classItem.hallNumber}',
                         style: const TextStyle(
@@ -327,9 +303,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                 ),
               ],
             ),
-
             const SizedBox(height: 12),
-
             if (classItem.classDate != null &&
                 classItem.classDate!.isNotEmpty)
               Row(
@@ -339,9 +313,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                     size: 18,
                     color: AppColors.classes,
                   ),
-
                   const SizedBox(width: 8),
-
                   Text(
                     'Date: ${classItem.classDate}',
                     style: const TextStyle(
@@ -351,9 +323,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                   ),
                 ],
               ),
-
             const SizedBox(height: 8),
-
             if ((classItem.startTime != null &&
                     classItem.startTime!.isNotEmpty) ||
                 (classItem.endTime != null &&
@@ -365,9 +335,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                     size: 18,
                     color: AppColors.classes,
                   ),
-
                   const SizedBox(width: 8),
-
                   Text(
                     'Time: ${classItem.startTime ?? '--'} - ${classItem.endTime ?? '--'}',
                     style: const TextStyle(
@@ -377,13 +345,10 @@ class _ClassesScreenState extends State<ClassesScreen> {
                   ),
                 ],
               ),
-
             const SizedBox(height: 8),
-
             Divider(
               color: AppColors.border,
             ),
-
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -398,23 +363,21 @@ class _ClassesScreenState extends State<ClassesScreen> {
                           color: AppColors.textSecondary,
                         ),
                       ),
-
                       const SizedBox(height: 6),
-
                       FutureBuilder<List<dynamic>>(
                         future: getClassEnrollments(classItem.mongoId),
                         builder: (context, snapshot) {
                           if (snapshot.connectionState ==
                               ConnectionState.waiting) {
                             return const Text(
-                              'Loading students...',
+                              'Loading...',
                               style: TextStyle(fontSize: 12),
                             );
                           }
 
                           if (snapshot.hasError) {
                             return const Text(
-                              'Unable to load students',
+                              'Unable to load count',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: Colors.red,
@@ -424,77 +387,19 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                           final enrollments = snapshot.data ?? [];
 
-                          final studentNames =
-                              enrollments.map((enrollment) {
-                            final student = enrollment['studentId'];
-
-                            if (student is Map) {
-                              return student['studentName']?.toString() ??
-                                  '';
-                            }
-
-                            return '';
-                          }).where((name) => name.isNotEmpty).toList();
-
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${enrollments.length} Students',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-
-                              const SizedBox(height: 6),
-
-                              if (studentNames.isEmpty)
-                                const Text(
-                                  'No students enrolled yet.',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                )
-                              else
-                                ...studentNames.map(
-                                  (name) => Padding(
-                                    padding: const EdgeInsets.only(
-                                      bottom: 4,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Icon(
-                                          Icons.person_outline,
-                                          size: 16,
-                                          color: AppColors.classes,
-                                        ),
-
-                                        const SizedBox(width: 5),
-
-                                        Expanded(
-                                          child: Text(
-                                            name,
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              color: AppColors.textPrimary,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                            ],
+                          return Text(
+                            '${enrollments.length} Students',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textPrimary,
+                            ),
                           );
                         },
                       ),
                     ],
                   ),
                 ),
-
                 TextButton(
                   onPressed: () async {
                     await Navigator.push(
@@ -513,9 +418,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                   child: const Row(
                     children: [
                       Text('View Details'),
-
                       SizedBox(width: 4),
-
                       Icon(
                         Icons.chevron_right,
                         size: 20,
