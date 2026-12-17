@@ -381,20 +381,10 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
 
                 final classData = Map<String, dynamic>.from(classValue);
 
-                final className =
-                    classData['className']?.toString() ?? 'Unnamed Class';
-
-                final classId =
-                    classData['classId']?.toString() ?? 'N/A';
-
-                final batchNumber =
-                    classData['batchNumber']?.toString() ?? 'N/A';
-
-                final hallNumber =
-                    classData['hallNumber']?.toString() ?? 'N/A';
-
-                final status =
-                    enrollment['status']?.toString() ?? 'Unknown';
+                final className = classData['className']?.toString() ?? 'Unnamed Class';
+                final classId = classData['classId']?.toString() ?? 'N/A';
+                final grade = classData['grade']?.toString() ?? 'N/A';
+                final status = enrollment['status']?.toString() ?? 'Unknown';
 
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
