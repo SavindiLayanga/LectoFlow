@@ -27,7 +27,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 4,
+      version: 5,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
@@ -44,7 +44,7 @@ class DatabaseHelper {
         className TEXT NOT NULL,
         classId TEXT NOT NULL,
         studentsCount INTEGER NOT NULL,
-        batchNumber TEXT NOT NULL,
+        grade TEXT NOT NULL,
         hallNumber TEXT NOT NULL,
         classDate TEXT,
         startTime TEXT,
@@ -85,6 +85,12 @@ class DatabaseHelper {
     if (oldVersion < 4) {
       await db.execute(
         'ALTER TABLE classes ADD COLUMN dailyFee REAL DEFAULT 0',
+      );
+    }
+
+    if (oldVersion < 5) {
+      await db.execute(
+        'ALTER TABLE classes ADD COLUMN grade TEXT NOT NULL DEFAULT',
       );
     }
   }
