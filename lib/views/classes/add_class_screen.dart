@@ -524,10 +524,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: buildField(
-                      'Batch Number',
-                      _batchController,
-                    ),
+                    child: buildGradeDropdown(),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
