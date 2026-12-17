@@ -15,9 +15,9 @@ const feeSchema = new mongoose.Schema({
     sessionId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'ClassSession',
-        required: false
+        required: true
     },
-    
+
     date: {
         type: Date,
         required: true
