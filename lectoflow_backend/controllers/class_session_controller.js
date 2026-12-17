@@ -14,7 +14,21 @@ const getAllSessions = async (req, res) => {
     }
 };
 
+const getSessionsByClass = async (req, res) => {
+    try {
+        const sessions = await ClassSession.find({
+            classId: req.params.classId
+        }).sort({ sessionDate: 1 });
+
+        res.status(200).json(sessions);
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 //export functions
 module.exports = {
     getAllSessions,
+    getSessionsByClass,
 };
