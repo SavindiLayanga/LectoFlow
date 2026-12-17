@@ -1,6 +1,4 @@
-
 import 'package:flutter/material.dart';
-
 import '../../core/constants/app_colors.dart';
 import '../../models/student_model.dart';
 import '../../services/student_service.dart';
@@ -39,6 +37,25 @@ class _StudentsScreenState extends State<StudentsScreen> {
       context,
       MaterialPageRoute(
         builder: (context) => const AddStudentScreen(),
+      ),
+    );
+
+    if (!mounted) return;
+
+    if (result == true) {
+      setState(() {
+        loadStudents();
+      });
+    }
+  }
+
+  Future<void> editStudent(StudentModel student) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditStudentScreen(
+          studentData: student,
+        ),
       ),
     );
 
@@ -232,6 +249,10 @@ class _StudentsScreenState extends State<StudentsScreen> {
                     child: ListTile(
                       contentPadding: const EdgeInsets.all(12),
 
+                      onTap: () {
+                        editStudent(student);
+                      },
+
                       leading: CircleAvatar(
                         backgroundColor:
                             AppColors.students.withOpacity(0.15),
@@ -259,6 +280,11 @@ class _StudentsScreenState extends State<StudentsScreen> {
                             Text(student.phoneNumber),
                           ],
                         ),
+                      ),
+
+                      trailing: const Icon(
+                        Icons.arrow_forward_ios,
+                        size: 16,
                       ),
                     ),
                   );
