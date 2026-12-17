@@ -22,18 +22,6 @@ const classSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    classDate: {
-        type: String,
-        required: true
-    },
-    startTime: {
-        type: String,
-        required: true
-    },
-    endTime: {
-        type: String,
-        required: true
-    },
     dailyFee: {
         type: Number,
         required: true,
