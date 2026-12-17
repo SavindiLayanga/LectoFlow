@@ -51,7 +51,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     super.dispose();
   }
 
-  // Save Student and Enroll Classes
   Future<void> saveStudent() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -66,7 +65,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       return;
     }
 
-    // Check MongoDB Class IDs
     for (var classModel in selectedClasses) {
       if (classModel.mongoId == null ||
           classModel.mongoId!.isEmpty) {
@@ -87,7 +85,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     });
 
     try {
-      // 1. Save Student to MongoDB
       final studentResponse = await _apiService.post(
         '/api/students',
         {
@@ -99,7 +96,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         },
       );
 
-      // 2. Get MongoDB Student ID
       final studentMongoId = studentResponse['_id'];
 
       if (studentMongoId == null) {
@@ -108,7 +104,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         );
       }
 
-      // 3. Create Enrollment records
       for (var classModel in selectedClasses) {
         await _apiService.post(
           '/api/enrollments',
@@ -128,7 +123,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         ),
       );
 
-      // Return to Students Screen
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
@@ -148,13 +142,13 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     }
   }
 
-  // Text Field
   Widget buildTextField({
     required String label,
     required String hint,
     required TextEditingController controller,
     int maxLines = 1,
     TextInputType keyboardType = TextInputType.text,
+    String? Function(String?)? validator,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -173,13 +167,14 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
           controller: controller,
           maxLines: maxLines,
           keyboardType: keyboardType,
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return 'Please enter $label';
-            }
+          validator: validator ??
+              (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Please enter $label';
+                }
 
-            return null;
-          },
+                return null;
+              },
           decoration: InputDecoration(
             hintText: hint,
             border: OutlineInputBorder(
@@ -270,6 +265,19 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 hint: 'Enter phone number',
                 controller: phoneController,
                 keyboardType: TextInputType.phone,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter Phone Number';
+                  }
+
+                  final phoneRegex = RegExp(r'^07[0-9]{8}$');
+
+                  if (!phoneRegex.hasMatch(value.trim())) {
+                    return 'Enter a valid 10-digit mobile number';
+                  }
+
+                  return null;
+                },
               ),
 
               const SizedBox(height: 18),
