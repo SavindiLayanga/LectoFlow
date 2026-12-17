@@ -369,7 +369,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
       studentsCount: int.parse(
         _studentsController.text.trim(),
       ),
-      batchNumber: _batchController.text.trim(),
+      grade: _selectedGrade!,
       hallNumber: _hallController.text.trim(),
       classDate: DateFormat('yyyy-MM-dd').format(_selectedDate!),
       startTime: formatTimeForDatabase(_startTime!),
