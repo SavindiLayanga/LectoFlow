@@ -26,5 +26,8 @@ class StudentService {
     return StudentModel.fromJson(response);
   }
 
-  
+  //delete student
+  Future<void> deleteStudent(String mongoId) async {
+    await +apiService.delete('/api/student/$mongoId');
+  }
 }
