@@ -1,16 +1,41 @@
+
 const Attendance = require('../models/attendance_model');
 const Enrollment = require('../models/enrollment_model');
+const ClassSession = require('../models/class_session_model');
 
 // Mark attendance
 const markAttendance = async (req, res) => {
     try {
-        const { studentId, classId, date, status } = req.body;
+        const { studentId, sessionId, status } = req.body;
 
-        if (!studentId || !classId || !date || !status) {
+        if (!studentId || !sessionId || !status) {
             return res.status(400).json({
-                message: 'All fields are required'
+                message: 'Student ID, Session ID and status are required'
             });
         }
+
+        if (!['Present', 'Absent'].includes(status)) {
+            return res.status(400).json({
+                message: 'Invalid attendance status'
+            });
+        }
+
+        // Find session
+        const session = await ClassSession.findById(sessionId);
+
+        if (!session) {
+            return res.status(404).json({
+                message: 'Class session not found'
+            });
+        }
+
+        if (session.status === 'Cancelled') {
+            return res.status(400).json({
+                message: 'Cannot mark attendance for a cancelled session'
+            });
+        }
+
+        const classId = session.classId;
 
         // Check student enrollment
         const enrollment = await Enrollment.findOne({
@@ -25,12 +50,15 @@ const markAttendance = async (req, res) => {
             });
         }
 
-        const attendanceDate = new Date(date);
-        attendanceDate.setHours(0, 0, 0, 0);
+        // Convert session date to Sri Lanka midnight
+        const attendanceDate = new Date(
+            `${session.date}T00:00:00+05:30`
+        );
 
         const attendance = await Attendance.create({
             studentId,
             classId,
+            sessionId,
             date: attendanceDate,
             status
         });
@@ -40,7 +68,7 @@ const markAttendance = async (req, res) => {
     } catch (error) {
         if (error.code === 11000) {
             return res.status(400).json({
-                message: 'Attendance already marked for this student'
+                message: 'Attendance already marked for this session'
             });
         }
 
@@ -50,24 +78,22 @@ const markAttendance = async (req, res) => {
     }
 };
 
-// Get attendance by class and date
+// Get attendance by session
 const getAttendanceByClassAndDate = async (req, res) => {
     try {
-        const { classId, date } = req.query;
+        const { sessionId } = req.query;
 
-        const attendanceDate = new Date(date);
-        attendanceDate.setHours(0, 0, 0, 0);
-
-        const nextDate = new Date(attendanceDate);
-        nextDate.setDate(nextDate.getDate() + 1);
+        if (!sessionId) {
+            return res.status(400).json({
+                message: 'Session ID is required'
+            });
+        }
 
         const attendance = await Attendance.find({
-            classId,
-            date: {
-                $gte: attendanceDate,
-                $lt: nextDate
-            }
-        }).populate('studentId', 'studentName studentId');
+            sessionId
+        })
+        .populate('studentId', 'studentName studentId')
+        .populate('classId', 'className classId');
 
         res.status(200).json(attendance);
 
@@ -85,6 +111,7 @@ const getAttendanceByStudent = async (req, res) => {
             studentId: req.params.studentId
         })
         .populate('classId', 'className classId')
+        .populate('sessionId')
         .sort({ date: -1 });
 
         res.status(200).json(attendance);
