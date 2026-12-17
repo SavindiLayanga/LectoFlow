@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const Attendance = require('../models/attendance_model');
 const Fee = require('../models/fee_model');
 const ClassSession = require('../models/class_session_model');
+const Class = require('../models/class_model');
 
 async function migrateAttendanceAndFees() {
     try {
@@ -13,7 +14,16 @@ async function migrateAttendanceAndFees() {
         console.log('MongoDB connected successfully!');
 
         // Find the old Software Engineering session
+       const softwareEngineeringClass = await mongoose.model('Class').findOne({
+            classId: 'SE001'
+        });
+
+        if (!softwareEngineeringClass) {
+            throw new Error('Software Engineering class not found!');
+        }
+
         const session = await ClassSession.findOne({
+            classId: softwareEngineeringClass._id,
             date: '2026-12-15'
         });
 
