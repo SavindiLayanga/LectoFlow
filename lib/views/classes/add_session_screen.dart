@@ -32,7 +32,6 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
   @override
   void initState() {
     super.initState();
-
     _enrollmentFuture = _loadEnrollments();
   }
 
@@ -46,7 +45,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
     return _enrollmentService.getEnrollmentsByClass(mongoId);
   }
 
-  Future<void> _selectDate() async {
+  Future<void> _pickDate() async {
     final selected = await showDatePicker(
       context: context,
       initialDate: _selectedDate ?? DateTime.now(),
@@ -55,35 +54,29 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
     );
 
     if (selected != null) {
-      setState(() {
-        _selectedDate = selected;
-      });
+      setState(() => _selectedDate = selected);
     }
   }
 
-  Future<void> _selectStartTime() async {
+  Future<void> _pickStartTime() async {
     final selected = await showTimePicker(
       context: context,
       initialTime: _startTime ?? TimeOfDay.now(),
     );
 
     if (selected != null) {
-      setState(() {
-        _startTime = selected;
-      });
+      setState(() => _startTime = selected);
     }
   }
 
-  Future<void> _selectEndTime() async {
+  Future<void> _pickEndTime() async {
     final selected = await showTimePicker(
       context: context,
       initialTime: _endTime ?? TimeOfDay.now(),
     );
 
     if (selected != null) {
-      setState(() {
-        _endTime = selected;
-      });
+      setState(() => _endTime = selected);
     }
   }
 
@@ -95,15 +88,13 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
     return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
   }
 
-  String _displayDate(String? date) {
+  String _formatDisplayDate(String? date) {
     if (date == null || date.isEmpty) return 'Not scheduled';
 
-    try {
-      final parts = date.split('-');
-      return '${parts[2]}/${parts[1]}/${parts[0]}';
-    } catch (_) {
-      return date;
-    }
+    final parts = date.split('-');
+    if (parts.length != 3) return date;
+
+    return '${parts[2]}/${parts[1]}/${parts[0]}';
   }
 
   Future<void> _saveSession() async {
@@ -112,7 +103,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
         _endTime == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Please select date and session times'),
+          content: Text('Please select date, start time and end time'),
         ),
       );
       return;
@@ -120,7 +111,6 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
 
     final startMinutes =
         _startTime!.hour * 60 + _startTime!.minute;
-
     final endMinutes =
         _endTime!.hour * 60 + _endTime!.minute;
 
@@ -144,9 +134,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
       return;
     }
 
-    setState(() {
-      _isSaving = true;
-    });
+    setState(() => _isSaving = true);
 
     try {
       await _sessionService.addSession(
@@ -177,9 +165,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
       );
     } finally {
       if (mounted) {
-        setState(() {
-          _isSaving = false;
-        });
+        setState(() => _isSaving = false);
       }
     }
   }
@@ -195,63 +181,52 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
         backgroundColor: AppColors.classes,
         foregroundColor: Colors.white,
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
-            // Class Details
-            _buildSectionTitle('Class Details'),
-
-            _buildCard(
-              children: [
-                Text(
-                  classData.className,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
+            _sectionTitle('Class Details'),
+            _card([
+              Text(
+                classData.className,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
                 ),
-                const SizedBox(height: 16),
+              ),
+              const SizedBox(height: 16),
+              _detail('Class ID', classData.classId),
+              _detail('Grade', classData.grade),
+              _detail('Hall Number', classData.hallNumber),
+              _detail(
+                'Number of Students',
+                classData.studentsCount.toString(),
+              ),
+            ]),
 
-                _buildDetail('Class ID', classData.classId),
-                _buildDetail('Grade', classData.grade),
-                _buildDetail('Hall Number', classData.hallNumber),
-                _buildDetail(
-                  'Number of Students',
-                  classData.studentsCount.toString(),
-                ),
-              ],
-            ),
+            const SizedBox(height: 22),
 
-            const SizedBox(height: 24),
+            _sectionTitle('Current Schedule Details'),
+            _card([
+              _detail(
+                'Date',
+                _formatDisplayDate(classData.classDate),
+              ),
+              _detail(
+                'Start Time',
+                classData.startTime ?? 'Not scheduled',
+              ),
+              _detail(
+                'End Time',
+                classData.endTime ?? 'Not scheduled',
+              ),
+            ]),
 
-            _buildSectionTitle('Current Class Schedule'),
+            const SizedBox(height: 22),
 
-            _buildCard(
-              children: [
-                _buildDetail(
-                  'Date',
-                  _displayDate(classData.classDate),
-                ),
-                _buildDetail(
-                  'Start Time',
-                  classData.startTime ?? 'Not scheduled',
-                ),
-                _buildDetail(
-                  'End Time',
-                  classData.endTime ?? 'Not scheduled',
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 24),
-
-            _buildSectionTitle('Enrolled Students'),
-
+            _sectionTitle('Enrolled Students'),
             FutureBuilder<List<dynamic>>(
               future: _enrollmentFuture,
               builder: (context, snapshot) {
@@ -266,121 +241,104 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
                 }
 
                 if (snapshot.hasError) {
-                  return _buildCard(
-                    children: [
-                      const Text(
-                        'Failed to load enrolled students.',
-                        style: TextStyle(color: Colors.red),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          setState(() {
-                            _enrollmentFuture = _loadEnrollments();
-                          });
-                        },
-                        child: const Text('Try Again'),
-                      ),
-                    ],
-                  );
+                  return _card([
+                    const Text(
+                      'Failed to load enrolled students.',
+                      style: TextStyle(color: Colors.red),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        setState(() {
+                          _enrollmentFuture = _loadEnrollments();
+                        });
+                      },
+                      child: const Text('Try Again'),
+                    ),
+                  ]);
                 }
 
                 final enrollments = snapshot.data ?? [];
 
                 if (enrollments.isEmpty) {
-                  return _buildCard(
-                    children: const [
-                      Text('No students enrolled in this class.'),
-                    ],
-                  );
+                  return _card([
+                    const Text('No students enrolled in this class.'),
+                  ]);
                 }
 
-                return _buildCard(
-                  children: [
-                    ...List.generate(enrollments.length, (index) {
-                      final enrollment = enrollments[index];
+                return _card([
+                  ...List.generate(enrollments.length, (index) {
+                    final enrollment = enrollments[index];
+                    final student = enrollment['studentId'];
 
-                      final student = enrollment['studentId'];
+                    final name = student is Map
+                        ? student['studentName']?.toString() ??
+                            'Unknown Student'
+                        : 'Unknown Student';
 
-                      final studentName =
-                          student is Map
-                              ? student['studentName']?.toString() ??
-                                  'Unknown Student'
-                              : 'Unknown Student';
+                    final studentId = student is Map
+                        ? student['studentId']?.toString() ?? ''
+                        : '';
 
-                      final studentId =
-                          student is Map
-                              ? student['studentId']?.toString() ?? ''
-                              : '';
-
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: CircleAvatar(
-                          backgroundColor: AppColors.classes
-                              .withOpacity(0.12),
-                          child: Text(
-                            '${index + 1}',
-                            style: const TextStyle(
-                              color: AppColors.classes,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        title: Text(
-                          studentName,
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: CircleAvatar(
+                        backgroundColor:
+                            AppColors.classes.withOpacity(0.12),
+                        child: Text(
+                          '${index + 1}',
                           style: const TextStyle(
-                            fontWeight: FontWeight.w600,
+                            color: AppColors.classes,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                        subtitle: Text('Student ID: $studentId'),
-                      );
-                    }),
-                  ],
-                );
+                      ),
+                      title: Text(
+                        name,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: Text('Student ID: $studentId'),
+                    );
+                  }),
+                ]);
               },
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 22),
 
-            _buildSectionTitle('New Session Schedule'),
-
-            _buildCard(
-              children: [
-                _buildPickerTile(
-                  title: 'Session Date',
-                  value: _selectedDate == null
-                      ? 'Select Date'
-                      : _formatDate(_selectedDate!),
-                  icon: Icons.calendar_month,
-                  onTap: _selectDate,
-                ),
-
-                const Divider(),
-
-                _buildPickerTile(
-                  title: 'Start Time',
-                  value: _startTime == null
-                      ? 'Select Start Time'
-                      : _formatTime(_startTime!),
-                  icon: Icons.access_time,
-                  onTap: _selectStartTime,
-                ),
-
-                const Divider(),
-
-                _buildPickerTile(
-                  title: 'End Time',
-                  value: _endTime == null
-                      ? 'Select End Time'
-                      : _formatTime(_endTime!),
-                  icon: Icons.access_time_filled,
-                  onTap: _selectEndTime,
-                ),
-              ],
-            ),
+            _sectionTitle('New Session Schedule'),
+            _card([
+              _pickerTile(
+                title: 'Session Date',
+                value: _selectedDate == null
+                    ? 'Select Date'
+                    : _formatDate(_selectedDate!),
+                icon: Icons.calendar_month,
+                onTap: _pickDate,
+              ),
+              const Divider(),
+              _pickerTile(
+                title: 'Start Time',
+                value: _startTime == null
+                    ? 'Select Start Time'
+                    : _formatTime(_startTime!),
+                icon: Icons.access_time,
+                onTap: _pickStartTime,
+              ),
+              const Divider(),
+              _pickerTile(
+                title: 'End Time',
+                value: _endTime == null
+                    ? 'Select End Time'
+                    : _formatTime(_endTime!),
+                icon: Icons.access_time_filled,
+                onTap: _pickEndTime,
+              ),
+            ]),
 
             const SizedBox(height: 24),
 
-            // Save Button
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -408,15 +366,13 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
                 ),
               ),
             ),
-
-            const SizedBox(height: 20),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSectionTitle(String title) {
+  Widget _sectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Text(
@@ -430,7 +386,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
     );
   }
 
-  Widget _buildCard({required List<Widget> children}) {
+  Widget _card(List<Widget> children) {
     return Card(
       color: AppColors.surface,
       elevation: 2,
@@ -447,7 +403,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
     );
   }
 
-  Widget _buildDetail(String title, String value) {
+  Widget _detail(String title, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -476,7 +432,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
     );
   }
 
-  Widget _buildPickerTile({
+  Widget _pickerTile({
     required String title,
     required String value,
     required IconData icon,
@@ -484,10 +440,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
   }) {
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(
-        icon,
-        color: AppColors.classes,
-      ),
+      leading: Icon(icon, color: AppColors.classes),
       title: Text(title),
       subtitle: Text(
         value,
@@ -496,7 +449,10 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
           color: AppColors.textPrimary,
         ),
       ),
-      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+      trailing: const Icon(
+        Icons.arrow_forward_ios,
+        size: 16,
+      ),
       onTap: onTap,
     );
   }
