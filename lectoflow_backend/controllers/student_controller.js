@@ -1,6 +1,8 @@
-
 const Student = require('../models/student_model');
 const Counter = require('../models/counter_model');
+const Enrollment = require('../models/enrollment_model');
+const Attendance = require('../models/attendance_model');
+const Fee = require('../models/fee_model');
 
 // Get all students
 const getAllStudents = async (req, res) => {
