@@ -30,13 +30,21 @@ const getEnrollmentsByStudent = async (req, res) => {
 };
 
 // Get enrollments by class
+
 const getEnrollmentsByClass = async (req, res) => {
     try {
         const enrollments = await Enrollment.find({
-            classId: req.params.classId
-        }).populate('studentId');
+            classId: req.params.classId,
+            status: 'Active'
+        })
+            .populate('studentId', 'studentName studentId')
+            .sort({ enrollmentDate: 1 });
 
-        res.status(200).json(enrollments);
+        const validEnrollments = enrollments.filter(
+            enrollment => enrollment.studentId !== null
+        );
+
+        res.status(200).json(validEnrollments);
     } catch (error) {
         res.status(500).json({
             message: error.message
