@@ -57,14 +57,14 @@ const addEnrollment = async (req, res) => {
     try {
         const { studentId, classId } = req.body;
 
-        const student = await Student.findById(studentId);
-        const classData = await Class.findById(classId);
-
         if (!studentId || !classId) {
             return res.status(400).json({
                 message: 'Student ID and Class ID are required'
             });
         }
+
+        const student = await Student.findById(studentId);
+        const classData = await Class.findById(classId);
 
         if (!student) {
             return res.status(404).json({
