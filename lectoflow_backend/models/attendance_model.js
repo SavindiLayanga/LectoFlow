@@ -14,6 +14,12 @@ const attendanceSchema = new mongoose.Schema({
         required: true
     },
 
+    sessionId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'ClassSession',
+        required: false
+    },
+
     date: {
         type: Date,
         required: true
