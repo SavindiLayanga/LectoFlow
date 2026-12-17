@@ -86,10 +86,32 @@ const addSession = async (req, res) => {
     }
 };
 
+const updateSession = async (req, res) => {
+    try {
+        const updatedSession = await ClassSession.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true, runValidators: true }
+        );
+
+        if (!updatedSession) {
+            return res.status(404).json({
+                message: 'Session not found'
+            });
+        }
+
+        res.status(200).json(updatedSession);
+
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+};
+
 //export functions
 module.exports = {
     getAllSessions,
     getSessionsByClass,
     getTodaySessions,
     addSession,
+    updateSession,
 };
