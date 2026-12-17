@@ -102,6 +102,7 @@ const deleteClass = async (req, res) => {
 module.exports = {
     getAllClasses,
     getClassById,
+    getClassByClassId,
     addClass,
     updateClass,
     deleteClass
