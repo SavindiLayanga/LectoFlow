@@ -50,7 +50,7 @@ async function migrateClassSessions() {
             // Create new session
             const newSession = new ClassSession({
                 classId: classData._id,
-                sessionDate: sessionDate,
+                date: sessionDate,
                 startTime: classData.startTime,
                 endTime: classData.endTime,
                 status: 'Upcoming'
