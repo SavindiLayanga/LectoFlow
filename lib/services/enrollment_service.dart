@@ -46,4 +46,24 @@ class EnrollmentService {
       rethrow;
     }
   }
+
+  Future<void> addEnrollment(
+    String studentMongoId,
+    String classMongoId,
+  ) async {
+    try {
+      await _apiService.post(
+        '/api/enrollments',
+        {
+          'studentId': studentMongoId,
+          'classId': classMongoId,
+        },
+      );
+
+      debugPrint('Enrollment added successfully');
+    } catch (e) {
+      debugPrint('Error adding enrollment: $e');
+      rethrow;
+    }
+  }
 }
