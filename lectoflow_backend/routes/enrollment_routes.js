@@ -1,3 +1,4 @@
+
 const express = require('express');
 
 const router = express.Router();
@@ -5,6 +6,7 @@ const router = express.Router();
 const {
     getAllEnrollments,
     getEnrollmentsByStudent,
+    getEnrollmentsByClass,
     addEnrollment,
     updateEnrollment,
     deleteEnrollment
@@ -15,6 +17,9 @@ router.get('/', getAllEnrollments);
 
 // Get enrollments by student
 router.get('/student/:studentId', getEnrollmentsByStudent);
+
+// Get enrollments by class
+router.get('/class/:classId', getEnrollmentsByClass);
 
 // Add new enrollment
 router.post('/', addEnrollment);

@@ -1,8 +1,9 @@
+
 const Enrollment = require('../models/enrollment_model');
 const Student = require('../models/student_model');
 const Class = require('../models/class_model');
 
-// Get all
+// Get all enrollments
 const getAllEnrollments = async (req, res) => {
     try {
         const enrollments = await Enrollment.find()
@@ -28,7 +29,20 @@ const getEnrollmentsByStudent = async (req, res) => {
     }
 };
 
-// Add new 
+// Get enrollments by class
+const getEnrollmentsByClass = async (req, res) => {
+    try {
+        const enrollments = await Enrollment.find({
+            classId: req.params.classId
+        }).populate('studentId');
+
+        res.status(200).json(enrollments);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// Add new enrollment
 const addEnrollment = async (req, res) => {
     try {
         const { studentId, classId } = req.body;
@@ -67,7 +81,7 @@ const addEnrollment = async (req, res) => {
     }
 };
 
-// Update
+// Update enrollment
 const updateEnrollment = async (req, res) => {
     try {
         const updatedEnrollment = await Enrollment.findByIdAndUpdate(
@@ -88,7 +102,7 @@ const updateEnrollment = async (req, res) => {
     }
 };
 
-// Delete
+// Delete enrollment
 const deleteEnrollment = async (req, res) => {
     try {
         const deletedEnrollment = await Enrollment.findByIdAndDelete(
@@ -112,6 +126,7 @@ const deleteEnrollment = async (req, res) => {
 module.exports = {
     getAllEnrollments,
     getEnrollmentsByStudent,
+    getEnrollmentsByClass,
     addEnrollment,
     updateEnrollment,
     deleteEnrollment
