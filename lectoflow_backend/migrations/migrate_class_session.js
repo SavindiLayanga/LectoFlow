@@ -36,7 +36,7 @@ async function migrateClassSessions() {
             // Check whether session already exists
             const existingSession = await ClassSession.findOne({
                 classId: classData._id,
-                sessionDate: sessionDate
+                date: sessionDate
             });
 
             if (existingSession) {
