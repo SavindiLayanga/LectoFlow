@@ -14,7 +14,7 @@ async function migrateAttendanceAndFees() {
         console.log('MongoDB connected successfully!');
 
         // Find the old Software Engineering session
-       const softwareEngineeringClass = await mongoose.model('Class').findOne({
+       const softwareEngineeringClass = await Class.findOne({
             classId: 'SE001'
         });
 
