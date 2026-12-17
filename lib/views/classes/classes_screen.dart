@@ -16,7 +16,6 @@ class ClassesScreen extends StatefulWidget {
 }
 
 class _ClassesScreenState extends State<ClassesScreen> {
-
   String searchQuery = '';
 
   @override
@@ -30,7 +29,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     final classViewModel = context.watch<ClassViewModel>();
 
     final filteredClasses = classViewModel.classes.where((classItem) {
@@ -47,12 +45,9 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
-
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-
         children: [
-
           const Text(
             'My Classes',
             style: TextStyle(
@@ -76,21 +71,17 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
           Row(
             children: [
-
               Expanded(
                 flex: 2,
-
                 child: TextField(
                   onChanged: (value) {
                     setState(() {
                       searchQuery = value;
                     });
                   },
-
                   decoration: InputDecoration(
                     hintText: 'Search classes...',
                     prefixIcon: const Icon(Icons.search),
-
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -102,15 +93,12 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
               Expanded(
                 flex: 1,
-
                 child: ElevatedButton.icon(
                   onPressed: () async {
-
                     await Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) =>
-                            const AddClassScreen(),
+                        builder: (context) => const AddClassScreen(),
                       ),
                     );
 
@@ -118,22 +106,17 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                     context.read<ClassViewModel>().loadClasses();
                   },
-
                   icon: const Icon(Icons.add),
-
                   label: const Text(
                     'Add New Class',
                     textAlign: TextAlign.center,
                   ),
-
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.classes,
                     foregroundColor: Colors.white,
-
                     padding: const EdgeInsets.symmetric(
                       vertical: 16,
                     ),
-
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -165,10 +148,8 @@ class _ClassesScreenState extends State<ClassesScreen> {
             Center(
               child: Padding(
                 padding: const EdgeInsets.all(30),
-
                 child: Column(
                   children: [
-
                     Icon(
                       Icons.school_outlined,
                       size: 50,
@@ -181,7 +162,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
                       searchQuery.isEmpty
                           ? 'No classes added yet.'
                           : 'No matching classes found.',
-
                       style: const TextStyle(
                         fontSize: 15,
                         color: AppColors.textSecondary,
@@ -202,7 +182,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
   }
 
   Widget buildStatusBadge(ClassModel classItem) {
-
     final status = classItem.classStatus;
 
     Color statusColor;
@@ -233,12 +212,10 @@ class _ClassesScreenState extends State<ClassesScreen> {
         horizontal: 12,
         vertical: 6,
       ),
-
       decoration: BoxDecoration(
         color: statusColor.withOpacity(0.1),
         borderRadius: BorderRadius.circular(20),
       ),
-
       child: Text(
         status,
         style: TextStyle(
@@ -251,44 +228,31 @@ class _ClassesScreenState extends State<ClassesScreen> {
   }
 
   Widget buildClassCard(ClassModel classItem) {
-
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
-
       elevation: 2,
-
       color: AppColors.surface,
-
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-
         side: BorderSide(
           color: AppColors.border,
         ),
       ),
-
       child: Padding(
         padding: const EdgeInsets.all(16),
-
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-
           children: [
-
             Row(
               children: [
-
                 Container(
                   padding: const EdgeInsets.all(12),
-
                   decoration: BoxDecoration(
                     color: AppColors.classes,
                     borderRadius: BorderRadius.circular(10),
                   ),
-
                   child: Text(
                     classItem.classId,
-
                     style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.bold,
@@ -301,33 +265,36 @@ class _ClassesScreenState extends State<ClassesScreen> {
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-
                     children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              classItem.className,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
 
-                      Text(
-                        classItem.className,
+                          const SizedBox(width: 8),
 
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
+                          buildStatusBadge(classItem),
+                        ],
                       ),
 
                       const SizedBox(height: 3),
 
                       Text(
                         'Grade: ${classItem.grade} | Hall No: ${classItem.hallNumber}',
-
                         style: const TextStyle(
                           fontSize: 14,
                           color: AppColors.textSecondary,
                         ),
                       ),
-
-                      const SizedBox(height: 6),
-
-                      buildStatusBadge(classItem),
                     ],
                   ),
                 ),
@@ -338,10 +305,8 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
             if (classItem.classDate != null &&
                 classItem.classDate!.isNotEmpty)
-
               Row(
                 children: [
-
                   const Icon(
                     Icons.calendar_month,
                     size: 18,
@@ -352,7 +317,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                   Text(
                     'Date: ${classItem.classDate}',
-
                     style: const TextStyle(
                       fontSize: 14,
                       color: AppColors.textSecondary,
@@ -367,10 +331,8 @@ class _ClassesScreenState extends State<ClassesScreen> {
                     classItem.startTime!.isNotEmpty) ||
                 (classItem.endTime != null &&
                     classItem.endTime!.isNotEmpty))
-
               Row(
                 children: [
-
                   const Icon(
                     Icons.access_time,
                     size: 18,
@@ -381,7 +343,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                   Text(
                     'Time: ${classItem.startTime ?? '--'} - ${classItem.endTime ?? '--'}',
-
                     style: const TextStyle(
                       fontSize: 14,
                       color: AppColors.textSecondary,
@@ -398,16 +359,12 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
             Row(
               children: [
-
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-
                     children: [
-
                       const Text(
                         'No. of Students',
-
                         style: TextStyle(
                           fontSize: 15,
                           color: AppColors.textSecondary,
@@ -418,7 +375,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                       Text(
                         '${classItem.studentsCount} Students',
-
                         style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
@@ -431,7 +387,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                 TextButton(
                   onPressed: () async {
-
                     await Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -445,7 +400,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                     context.read<ClassViewModel>().loadClasses();
                   },
-
                   child: const Row(
                     children: [
                       Text('View Details'),
