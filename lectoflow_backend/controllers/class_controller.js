@@ -11,7 +11,7 @@ const getAllClasses = async (req, res) => {
     }
 };
 
-// Get one class
+// Get one class by mongoID
 const getClassById = async (req, res) => {
     try {
         const classData = await Class.findById(req.params.id);
@@ -22,6 +22,24 @@ const getClassById = async (req, res) => {
             });
         }
 
+        res.status(200).json(classData);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+//get one class by class id
+const getClassByClassId = async (req, res) => {
+    try {
+        const classData = await Class.findOne({
+            classId: req.params.classId
+        });
+
+        if (!classData) {
+            return res.status(404).json({
+                message: 'Class not found'
+            });
+        }
         res.status(200).json(classData);
     } catch (error) {
         res.status(500).json({ message: error.message });
