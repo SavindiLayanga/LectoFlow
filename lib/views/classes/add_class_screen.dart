@@ -171,6 +171,58 @@ class _AddClassScreenState extends State<AddClassScreen> {
     );
   }
 
+  Widget buildGradeDropdown(){
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Grade',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+
+        const SizedBox(height: 8),
+
+        DropdownButtonFormFeild<string>(
+          value: _selectedGrade,
+          hint: const Text('Select Grade'),
+          isExpanded: true,
+          decoration: InputDecoration(
+            filled: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(10),
+            borderSide: const BorderSide(
+              color: Color(0xFFE2E8F0),
+            ),
+          ), 
+          items: grade.map((grade){
+            return DropdownMenuItem<String>(
+              value: grade,
+              child: Text(grade),
+            );
+          }).toList(),
+          onChanged: (value) {
+            setState((){
+              _selectedGrade = value;
+            });
+          },
+          validator: (value {
+            if (value == null value.isEmpty) {
+              return 'Please select grade';
+            }
+            return null;
+          },
+        ),
+      ],
+    );
+  }
+
   Future<void> selectDate() async {
     final pickedDate = await showDatePicker(
       context: context,
