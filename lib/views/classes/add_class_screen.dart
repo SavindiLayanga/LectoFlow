@@ -20,12 +20,14 @@ class _AddClassScreenState extends State<AddClassScreen> {
   final _classNameController = TextEditingController();
   final _classIdController = TextEditingController();
   final _studentsController = TextEditingController();
-  String? _selectGrade;
-  final List<String> grade = List.generate(
+  final _hallController = TextEditingController();
+
+  String? _selectedGrade;
+
+  final List<String> grades = List.generate(
     13,
     (index) => 'Grade ${index + 1}',
   );
-  final _hallController = TextEditingController();
 
   bool _isSaving = false;
 
@@ -171,7 +173,8 @@ class _AddClassScreenState extends State<AddClassScreen> {
     );
   }
 
-  Widget buildGradeDropdown(){
+  // Grade Dropdown
+  Widget buildGradeDropdown() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -182,38 +185,44 @@ class _AddClassScreenState extends State<AddClassScreen> {
             fontWeight: FontWeight.w600,
           ),
         ),
-
         const SizedBox(height: 8),
-
-        DropdownButtonFormFeild<string>(
+        DropdownButtonFormField<String>(
           value: _selectedGrade,
           hint: const Text('Select Grade'),
           isExpanded: true,
           decoration: InputDecoration(
             filled: true,
+            fillColor: Colors.white,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 14,
             ),
             border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(
-              color: Color(0xFFE2E8F0),
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFFE2E8F0),
+              ),
             ),
-          ), 
-          items: grade.map((grade){
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFFE2E8F0),
+              ),
+            ),
+          ),
+          items: grades.map((grade) {
             return DropdownMenuItem<String>(
               value: grade,
               child: Text(grade),
             );
           }).toList(),
           onChanged: (value) {
-            setState((){
+            setState(() {
               _selectedGrade = value;
             });
           },
-          validator: (value {
-            if (value == null value.isEmpty) {
+          validator: (value) {
+            if (value == null || value.isEmpty) {
               return 'Please select grade';
             }
             return null;
