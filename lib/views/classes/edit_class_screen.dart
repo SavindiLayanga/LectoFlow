@@ -25,8 +25,14 @@ class _EditClassScreenState extends State<EditClassScreen> {
   late TextEditingController _classNameController;
   late TextEditingController _classIdController;
   late TextEditingController _studentsController;
-  late TextEditingController _batchController;
   late TextEditingController _hallController;
+
+  String? _selectedGrade;
+
+  final List<String> grades = List.generate(
+    13,
+    (index) => 'Grade ${index + 1}',
+  );
 
   bool _isSaving = false;
   bool _isDeleting = false;
@@ -61,13 +67,13 @@ class _EditClassScreenState extends State<EditClassScreen> {
       text: widget.classData.studentsCount.toString(),
     );
 
-    _batchController = TextEditingController(
-      text: widget.classData.batchNumber,
-    );
-
     _hallController = TextEditingController(
       text: widget.classData.hallNumber,
     );
+
+    if (grades.contains(widget.classData.grade)) {
+      _selectedGrade = widget.classData.grade;
+    }
 
     if (widget.classData.classDate != null) {
       _selectedDate = DateTime.tryParse(
@@ -89,7 +95,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
     _classNameController.dispose();
     _classIdController.dispose();
     _studentsController.dispose();
-    _batchController.dispose();
     _hallController.dispose();
     super.dispose();
   }
@@ -171,6 +176,64 @@ class _EditClassScreenState extends State<EditClassScreen> {
               }
             }
 
+            return null;
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget buildGradeDropdown() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Grade',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          value: _selectedGrade,
+          hint: const Text('Select Grade'),
+          isExpanded: true,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFFE2E8F0),
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(
+                color: Color(0xFFE2E8F0),
+              ),
+            ),
+          ),
+          items: grades.map((grade) {
+            return DropdownMenuItem<String>(
+              value: grade,
+              child: Text(grade),
+            );
+          }).toList(),
+          onChanged: (value) {
+            setState(() {
+              _selectedGrade = value;
+            });
+          },
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return 'Please select grade';
+            }
             return null;
           },
         ),
@@ -379,16 +442,18 @@ class _EditClassScreenState extends State<EditClassScreen> {
 
     final updatedClass = ClassModel(
       id: widget.classData.id,
+      mongoId: widget.classData.mongoId,
       className: _classNameController.text.trim(),
       classId: _classIdController.text.trim(),
       studentsCount: int.parse(
         _studentsController.text.trim(),
       ),
-      batchNumber: _batchController.text.trim(),
+      grade: _selectedGrade!,
       hallNumber: _hallController.text.trim(),
       classDate: DateFormat('yyyy-MM-dd').format(_selectedDate!),
       startTime: formatTimeForDatabase(_startTime!),
       endTime: formatTimeForDatabase(_endTime!),
+      dailyFee: widget.classData.dailyFee,
     );
 
     try {
@@ -544,13 +609,11 @@ class _EditClassScreenState extends State<EditClassScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-
       appBar: AppBar(
         title: const Text('Edit Class'),
         backgroundColor: Colors.white,
         elevation: 0,
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Form(
@@ -589,10 +652,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: buildField(
-                      'Batch Number',
-                      _batchController,
-                    ),
+                    child: buildGradeDropdown(),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
