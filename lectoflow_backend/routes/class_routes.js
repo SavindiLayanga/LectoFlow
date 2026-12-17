@@ -5,24 +5,28 @@ const router = express.Router();
 const {
     getAllClasses,
     getClassById,
+    getClassByClassId,
     addClass,
     updateClass,
     deleteClass
 } = require('../controllers/class_controller');
 
-// Get all classes
+// get all classes
 router.get('/', getAllClasses);
 
-// Get one class
+// get class bu class id
+router.get('/id/:classId', getClassByClassId);
+
+// get one class by mongodb id
 router.get('/:id', getClassById);
 
-// Add new class
+// add new class
 router.post('/', addClass);
 
-// Update class
+// update class
 router.put('/:id', updateClass);
 
-// Delete class
+// delete class
 router.delete('/:id', deleteClass);
 
 module.exports = router;
