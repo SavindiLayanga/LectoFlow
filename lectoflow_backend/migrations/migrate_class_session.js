@@ -10,7 +10,7 @@ async function migrateClassSessions() {
 
         console.log('MongoDB connected successfully!');
 
-        const classes = await Class.find();
+        const classes = await Class.find().lean();
 
         let migratedCount = 0;
         let skippedCount = 0;
