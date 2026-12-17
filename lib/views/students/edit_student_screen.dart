@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../models/student_model.dart';
 import '../../services/student_service.dart';
+import '../../services/enrollment_service.dart';
 
 class EditStudentScreen extends StatefulWidget {
   final StudentModel studentData;
@@ -22,12 +23,15 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
   final _formKey = GlobalKey<FormState>();
 
   final StudentService _studentService = StudentService();
+  final EnrollmentService _enrollmentService = EnrollmentService();
 
   late TextEditingController nameController;
   late TextEditingController idController;
   late TextEditingController emailController;
   late TextEditingController phoneController;
   late TextEditingController addressController;
+
+  late Future<List<dynamic>> enrolledClassesFuture;
 
   bool isSaving = false;
   bool isDeleting = false;
@@ -50,6 +54,22 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
 
     addressController =
         TextEditingController(text: widget.studentData.address);
+
+    loadEnrolledClasses();
+  }
+
+  void loadEnrolledClasses() {
+    final mongoId = widget.studentData.mongoId;
+
+    if (mongoId == null || mongoId.isEmpty) {
+      enrolledClassesFuture = Future.error(
+        Exception('Student MongoDB ID not found.'),
+      );
+      return;
+    }
+
+    enrolledClassesFuture =
+        _enrollmentService.getEnrollmentsByStudent(mongoId);
   }
 
   @override
@@ -63,7 +83,6 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     super.dispose();
   }
 
-  // Update Student
   Future<void> updateStudent() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -124,7 +143,6 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     }
   }
 
-  // Confirm Delete
   Future<void> confirmDelete() async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -160,7 +178,6 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     }
   }
 
-  // Delete Student
   Future<void> deleteStudent() async {
     final mongoId = widget.studentData.mongoId;
 
@@ -209,7 +226,6 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     }
   }
 
-  // Text Field
   Widget buildTextField({
     required String label,
     required String hint,
@@ -243,6 +259,234 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
             ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget buildEnrolledClasses() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Enrolled Classes',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Classes enrolled by this student.',
+          style: TextStyle(
+            fontSize: 14,
+            color: AppColors.textSecondary,
+          ),
+        ),
+        const SizedBox(height: 16),
+        FutureBuilder<List<dynamic>>(
+          future: enrolledClassesFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: CircularProgressIndicator(),
+                ),
+              );
+            }
+
+            if (snapshot.hasError) {
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        color: Colors.red,
+                        size: 35,
+                      ),
+                      const SizedBox(height: 8),
+                      const Text('Failed to load enrolled classes.'),
+                      TextButton(
+                        onPressed: () {
+                          setState(() {
+                            loadEnrolledClasses();
+                          });
+                        },
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+
+            final enrollments = snapshot.data ?? [];
+
+            if (enrollments.isEmpty) {
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Center(
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.class_outlined,
+                          size: 45,
+                          color: AppColors.textSecondary.withOpacity(0.6),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'No Enrolled Classes',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        const Text(
+                          'This student is not enrolled in any classes.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
+
+            return Column(
+              children: enrollments.map((enrollment) {
+                if (enrollment is! Map) {
+                  return const SizedBox.shrink();
+                }
+
+                final classValue = enrollment['classId'];
+
+                if (classValue is! Map) {
+                  return const Card(
+                    child: ListTile(
+                      leading: Icon(Icons.warning_amber),
+                      title: Text('Class information unavailable'),
+                    ),
+                  );
+                }
+
+                final classData = Map<String, dynamic>.from(classValue);
+
+                final className =
+                    classData['className']?.toString() ?? 'Unnamed Class';
+
+                final classId =
+                    classData['classId']?.toString() ?? 'N/A';
+
+                final batchNumber =
+                    classData['batchNumber']?.toString() ?? 'N/A';
+
+                final hallNumber =
+                    classData['hallNumber']?.toString() ?? 'N/A';
+
+                final status =
+                    enrollment['status']?.toString() ?? 'Unknown';
+
+                return Card(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              backgroundColor:
+                                  AppColors.students.withOpacity(0.15),
+                              child: const Icon(
+                                Icons.class_,
+                                color: AppColors.students,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                className,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: status == 'Active'
+                                    ? Colors.green.withOpacity(0.12)
+                                    : Colors.orange.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                status,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: status == 'Active'
+                                      ? Colors.green
+                                      : Colors.orange,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Divider(height: 24),
+                        buildClassDetail('Class ID', classId),
+                        const SizedBox(height: 8),
+                        buildClassDetail('Batch Number', batchNumber),
+                        const SizedBox(height: 8),
+                        buildClassDetail('Hall Number', hallNumber),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget buildClassDetail(String label, String value) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textPrimary,
           ),
         ),
       ],
@@ -283,21 +527,18 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-
               buildTextField(
                 label: 'Student Name',
                 hint: 'Enter student name',
                 controller: nameController,
               ),
               const SizedBox(height: 18),
-
               buildTextField(
                 label: 'Student ID',
                 hint: 'Enter student ID',
                 controller: idController,
               ),
               const SizedBox(height: 18),
-
               buildTextField(
                 label: 'Email',
                 hint: 'Enter email address',
@@ -305,7 +546,6 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 18),
-
               buildTextField(
                 label: 'Phone Number',
                 hint: 'Enter phone number',
@@ -313,13 +553,16 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                 keyboardType: TextInputType.phone,
               ),
               const SizedBox(height: 18),
-
               buildTextField(
                 label: 'Address',
                 hint: 'Enter student address',
                 controller: addressController,
                 maxLines: 3,
               ),
+              const SizedBox(height: 28),
+
+              buildEnrolledClasses(),
+
               const SizedBox(height: 28),
 
               SizedBox(
@@ -350,9 +593,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 12),
-
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
