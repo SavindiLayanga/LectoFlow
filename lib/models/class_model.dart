@@ -129,7 +129,9 @@ class ClassModel {
             int.parse(endParts[1]),
           );
 
-          final (now.isBefore(classStart)) {
+          final now = DateTime.now();
+
+          if (now.isBefore(classStart)) {
             return 'Upcoming';
           } else if (now.isBefore(classEnd)) {
             return 'Ongoing';
