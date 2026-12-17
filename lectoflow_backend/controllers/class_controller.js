@@ -85,19 +85,40 @@ const updateClass = async (req, res) => {
 // Delete class
 const deleteClass = async (req, res) => {
     try {
-        const deletedClass = await Class.findByIdAndDelete(req.params.id);
+        const classId = req.params.id;
 
-        if (!deletedClass) {
+        const classData = await Class.findById(classId);
+
+        if (!classData) {
             return res.status(404).json({
                 message: 'Class not found'
             });
         }
 
+        const [sessions, enrollments, attendance, fees] =
+            await Promise.all([
+                ClassSession.exists({ classId }),
+                Enrollment.exists({ classId }),
+                Attendance.exists({ classId }),
+                Fee.exists({ classId })
+            ]);
+
+        if (sessions || enrollments || attendance || fees) {
+            return res.status(400).json({
+                message: 'Cannot delete this class because related records exist'
+            });
+        }
+
+        await Class.findByIdAndDelete(classId);
+
         res.status(200).json({
             message: 'Class deleted successfully'
         });
+
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({
+            message: error.message
+        });
     }
 };
 
