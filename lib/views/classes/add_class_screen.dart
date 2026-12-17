@@ -20,7 +20,11 @@ class _AddClassScreenState extends State<AddClassScreen> {
   final _classNameController = TextEditingController();
   final _classIdController = TextEditingController();
   final _studentsController = TextEditingController();
-  final _batchController = TextEditingController();
+  String? _selectGrade;
+  final List<String> grade = List.generate(
+    13,
+    (index) => 'Grade ${index + 1}',
+  );
   final _hallController = TextEditingController();
 
   bool _isSaving = false;
