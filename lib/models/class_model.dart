@@ -93,6 +93,54 @@ class ClassModel {
     );
   }
 
+  String get classStatus {
+    if (isCancelled) {
+      return 'Cancelled';
+    }
+
+    if (classDate == null ||
+        classDate!.isEmpty ||
+        startTime == null ||
+        startTime!.isEmpty ||
+        endTime == null ||
+        endTime!.isEmpty) {
+          return 'Not Scheduled';
+
+        }
+
+        try {
+          final dateParts = classDate!.split('-');
+          final startParts = startTime!.split(':');
+          final endParts = endTime!.split(':');
+
+          final classStart = DateTime(
+            int.parse(dateParts[0]),
+            int.parse(dateParts[1]),
+            int.parse(dateParts[2]),
+            int.parse(startParts[0]),
+            int.parse(startParts[1]),
+          );
+
+          final classEnd = DateTime(
+            int.parse(dateParts[0]),
+            int.parse(dateParts[1]),
+            int.parse(dateParts[2]),
+            int.parse(endParts[0]),
+            int.parse(endParts[1]),
+          );
+
+          final (now.isBefore(classStart)) {
+            return 'Upcoming';
+          } else if (now.isBefore(classEnd)) {
+            return 'Ongoing';
+          } else {
+            return 'Completed';
+          }
+        } catch (e) {
+          return 'Not Scheduled';
+        }
+  }
+
   ClassModel copyWith({
     String? mongoId,
     double? dailyFee,
