@@ -405,7 +405,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                     await Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => EditClassScreen(
+                        builder: (context) => ClassDetailsScreen(
                           classData: classItem,
                         ),
                       ),
