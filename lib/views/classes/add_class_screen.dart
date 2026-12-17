@@ -19,7 +19,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
   final _classNameController = TextEditingController();
   final _classIdController = TextEditingController();
-  final _studentsController = TextEditingController();
   final _hallController = TextEditingController();
 
   String? _selectedGrade;
@@ -35,21 +34,10 @@ class _AddClassScreenState extends State<AddClassScreen> {
   TimeOfDay? _startTime;
   TimeOfDay? _endTime;
 
-  List<String> students = [
-    'Kamal Perera',
-    'Nimal Silva',
-    'Amal Fernando',
-    'Sahan Jayasuriya',
-    'Kasun Bandara',
-  ];
-
-  Map<String, String?> attendanceMap = {};
-
   @override
   void dispose() {
     _classNameController.dispose();
     _classIdController.dispose();
-    _studentsController.dispose();
     _hallController.dispose();
     super.dispose();
   }
@@ -69,7 +57,9 @@ class _AddClassScreenState extends State<AddClassScreen> {
             fontWeight: FontWeight.w600,
           ),
         ),
+
         const SizedBox(height: 8),
+
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
@@ -99,13 +89,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
               return 'Required';
             }
 
-            if (keyboardType == TextInputType.number) {
-              if (int.tryParse(value.trim()) == null ||
-                  int.parse(value.trim()) <= 0) {
-                return 'Enter valid number';
-              }
-            }
-
             return null;
           },
         ),
@@ -129,7 +112,9 @@ class _AddClassScreenState extends State<AddClassScreen> {
             fontWeight: FontWeight.w600,
           ),
         ),
+
         const SizedBox(height: 8),
+
         InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(10),
@@ -153,7 +138,9 @@ class _AddClassScreenState extends State<AddClassScreen> {
                   color: AppColors.textSecondary,
                   size: 20,
                 ),
+
                 const SizedBox(width: 8),
+
                 Expanded(
                   child: Text(
                     value,
@@ -173,7 +160,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
     );
   }
 
-  // Grade Dropdown
   Widget buildGradeDropdown() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,7 +171,9 @@ class _AddClassScreenState extends State<AddClassScreen> {
             fontWeight: FontWeight.w600,
           ),
         ),
+
         const SizedBox(height: 8),
+
         DropdownButtonFormField<String>(
           value: _selectedGrade,
           hint: const Text('Select Grade'),
@@ -225,6 +213,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
             if (value == null || value.isEmpty) {
               return 'Please select grade';
             }
+
             return null;
           },
         ),
@@ -280,63 +269,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
     return '$hour:$minute';
   }
 
-  Widget buildStudentCard(String student) {
-    return Card(
-      color: Colors.white,
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: const BorderSide(
-          color: Color(0xFFE2E8F0),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 10,
-          vertical: 8,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                student,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-            Radio<String>(
-              value: 'Present',
-              groupValue: attendanceMap[student],
-              activeColor: AppColors.success,
-              visualDensity: VisualDensity.compact,
-              onChanged: (value) {
-                setState(() {
-                  attendanceMap[student] = value;
-                });
-              },
-            ),
-            const Text('P'),
-            Radio<String>(
-              value: 'Absent',
-              groupValue: attendanceMap[student],
-              activeColor: AppColors.error,
-              visualDensity: VisualDensity.compact,
-              onChanged: (value) {
-                setState(() {
-                  attendanceMap[student] = value;
-                });
-              },
-            ),
-            const Text('A'),
-          ],
-        ),
-      ),
-    );
-  }
-
   Future<void> saveClass() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -350,6 +282,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
           content: Text('Please select class date and time.'),
         ),
       );
+
       return;
     }
 
@@ -365,6 +298,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
           content: Text('End time must be after start time.'),
         ),
       );
+
       return;
     }
 
@@ -375,9 +309,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
     final classModel = ClassModel(
       className: _classNameController.text.trim(),
       classId: _classIdController.text.trim(),
-      studentsCount: int.parse(
-        _studentsController.text.trim(),
-      ),
+      studentsCount: 0,
       grade: _selectedGrade!,
       hallNumber: _hallController.text.trim(),
       classDate: DateFormat('yyyy-MM-dd').format(_selectedDate!),
@@ -425,7 +357,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
     }
   }
 
-  // Success message
+  // Success Dialog
   void showSuccessDialog() {
     showDialog(
       context: context,
@@ -443,7 +375,9 @@ class _AddClassScreenState extends State<AddClassScreen> {
                 color: Color(0xFF059669),
                 size: 55,
               ),
+
               const SizedBox(height: 15),
+
               const Text(
                 'Class Added Successfully!',
                 textAlign: TextAlign.center,
@@ -452,7 +386,9 @@ class _AddClassScreenState extends State<AddClassScreen> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+
               const SizedBox(height: 8),
+
               const Text(
                 'Your class has been added successfully.',
                 textAlign: TextAlign.center,
@@ -461,7 +397,9 @@ class _AddClassScreenState extends State<AddClassScreen> {
                   fontSize: 13,
                 ),
               ),
+
               const SizedBox(height: 15),
+
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -486,6 +424,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
     );
   }
 
+  // Main UI
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -509,23 +448,9 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
               const SizedBox(height: 20),
 
-              Row(
-                children: [
-                  Expanded(
-                    child: buildField(
-                      'Class ID',
-                      _classIdController,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: buildField(
-                      'No of Students',
-                      _studentsController,
-                      keyboardType: TextInputType.number,
-                    ),
-                  ),
-                ],
+              buildField(
+                'Class ID',
+                _classIdController,
               ),
 
               const SizedBox(height: 20),
@@ -535,7 +460,9 @@ class _AddClassScreenState extends State<AddClassScreen> {
                   Expanded(
                     child: buildGradeDropdown(),
                   ),
+
                   const SizedBox(width: 16),
+
                   Expanded(
                     child: buildField(
                       'Hall Number',
@@ -581,7 +508,9 @@ class _AddClassScreenState extends State<AddClassScreen> {
                       selectStartTime,
                     ),
                   ),
+
                   const SizedBox(width: 16),
+
                   Expanded(
                     child: buildPickerField(
                       'End Time',
@@ -596,32 +525,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
               ),
 
               const SizedBox(height: 24),
-
-              const Text(
-                'Student List',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 4),
-
-              const Text(
-                'Mark attendance for each student',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey,
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              ...students.map(
-                (student) => buildStudentCard(student),
-              ),
-
-              const SizedBox(height: 20),
 
               SizedBox(
                 width: double.infinity,
