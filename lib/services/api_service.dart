@@ -64,4 +64,19 @@ class ApiService {
       throw Exception(response.body);
     }
   }
+
+  // DELETE request
+  Future<dynamic> delete(String endpoint) async {
+    final response = await http
+      .delete(
+        Uri.parse('$baseUrl$endpoint'),
+      )
+      .timeout(const Duration(second: 15));
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception(response.body);
+    }
+  }
 }
