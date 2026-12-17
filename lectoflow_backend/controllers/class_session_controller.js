@@ -52,10 +52,44 @@ const getTodaySessions = async (req, res) => {
     }
 };
 
+const addSession = async (req, res) => {
+    try {
+        const { classId, sessionDate, startTime, endTime } = req.body;
+
+        if (!classId || !sessionDate || !startTime || !endTime) {
+            return res.status(400).json({
+                message: 'All fields are required'
+            });
+        }
+
+        const classData = await Class.findById(classId);
+
+        if (!classData) {
+            return res.status(404).json({
+                message: 'Class not found'
+            });
+        }
+
+        const newSession = new ClassSession({
+            classId,
+            sessionDate,
+            startTime,
+            endTime
+        });
+
+        const savedSession = await newSession.save();
+
+        res.status(201).json(savedSession);
+
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+};
 
 //export functions
 module.exports = {
     getAllSessions,
     getSessionsByClass,
     getTodaySessions,
+    addSession,
 };
