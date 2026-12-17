@@ -89,7 +89,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
         '/api/students',
         {
           'studentName': nameController.text.trim(),
-          'studentId': idController.text.trim(),
           'email': emailController.text.trim(),
           'phoneNumber': phoneController.text.trim(),
           'address': addressController.text.trim(),
@@ -97,12 +96,15 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       );
 
       final studentMongoId = studentResponse['_id'];
+      final generatedStudentId = studentResponse['studentId'];
 
-      if (studentMongoId == null) {
+      if (studentMongoId == null || generatedStudentId == null) {
         throw Exception(
-          'Student ID was not returned by the server.',
+          'Student details were not returned by the server.',
         );
       }
+
+      idController.text = generatedStudentId.toString();
 
       for (var classModel in selectedClasses) {
         await _apiService.post(
@@ -117,8 +119,10 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Student saved successfully!'),
+        SnackBar(
+          content: Text(
+            'Student saved successfully! ID: $generatedStudentId',
+          ),
           backgroundColor: Colors.green,
         ),
       );
@@ -149,6 +153,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     int maxLines = 1,
     TextInputType keyboardType = TextInputType.text,
     String? Function(String?)? validator,
+    bool readOnly = false,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,13 +165,12 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
             color: AppColors.textPrimary,
           ),
         ),
-
         const SizedBox(height: 8),
-
         TextFormField(
           controller: controller,
           maxLines: maxLines,
           keyboardType: keyboardType,
+          readOnly: readOnly,
           validator: validator ??
               (value) {
                 if (value == null || value.trim().isEmpty) {
@@ -196,23 +200,18 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-
       appBar: AppBar(
         title: const Text('Add New Student'),
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-
         child: Form(
           key: _formKey,
-
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-
             children: [
               const Text(
                 'Student Information',
@@ -222,9 +221,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   color: AppColors.textPrimary,
                 ),
               ),
-
               const SizedBox(height: 8),
-
               const Text(
                 'Enter student details and select classes.',
                 style: TextStyle(
@@ -232,25 +229,21 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   color: AppColors.textSecondary,
                 ),
               ),
-
               const SizedBox(height: 24),
-
               buildTextField(
                 label: 'Student Name',
                 hint: 'Enter student name',
                 controller: nameController,
               ),
-
               const SizedBox(height: 18),
-
               buildTextField(
                 label: 'Student ID',
-                hint: 'Enter student ID',
+                hint: 'Generated automatically when saved',
                 controller: idController,
+                readOnly: true,
+                validator: (_) => null,
               ),
-
               const SizedBox(height: 18),
-
               buildTextField(
                 label: 'Email',
                 hint: 'Enter email address',
@@ -272,9 +265,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   return null;
                 },
               ),
-
               const SizedBox(height: 18),
-
               buildTextField(
                 label: 'Phone Number',
                 hint: 'Enter phone number',
@@ -294,18 +285,14 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   return null;
                 },
               ),
-
               const SizedBox(height: 18),
-
               buildTextField(
                 label: 'Address',
                 hint: 'Enter student address',
                 controller: addressController,
                 maxLines: 3,
               ),
-
               const SizedBox(height: 24),
-
               const Text(
                 'Select Classes',
                 style: TextStyle(
@@ -314,9 +301,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   color: AppColors.textPrimary,
                 ),
               ),
-
               const SizedBox(height: 8),
-
               const Text(
                 'You can select more than one class.',
                 style: TextStyle(
@@ -324,9 +309,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                   color: AppColors.textSecondary,
                 ),
               ),
-
               const SizedBox(height: 12),
-
               if (classViewModel.isLoading)
                 const Center(
                   child: CircularProgressIndicator(),
@@ -349,7 +332,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                     ),
                     borderRadius: BorderRadius.circular(12),
                   ),
-
                   child: Column(
                     children: availableClasses.map((classModel) {
                       final isSelected = selectedClasses.any(
@@ -361,13 +343,10 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                         activeColor: AppColors.students,
                         controlAffinity:
                             ListTileControlAffinity.leading,
-
                         title: Text(classModel.className),
-
                         subtitle: Text(
                           'Class ID: ${classModel.classId}',
                         ),
-
                         onChanged: isSaving
                             ? null
                             : (value) {
@@ -386,15 +365,11 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                     }).toList(),
                   ),
                 ),
-
               const SizedBox(height: 28),
-
               SizedBox(
                 width: double.infinity,
-
                 child: ElevatedButton.icon(
                   onPressed: isSaving ? null : saveStudent,
-
                   icon: isSaving
                       ? const SizedBox(
                           width: 18,
@@ -405,11 +380,9 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                           ),
                         )
                       : const Icon(Icons.save),
-
                   label: Text(
                     isSaving ? 'Saving...' : 'Save Student',
                   ),
-
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.students,
                     foregroundColor: Colors.white,
