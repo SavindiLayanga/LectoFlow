@@ -256,6 +256,21 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                 hint: 'Enter email address',
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter Email';
+                  }
+
+                  final emailRegex = RegExp(
+                    r'^[\w.+-]+@[\w-]+\.[\w.-]{2,}$',
+                  );
+
+                  if (!emailRegex.hasMatch(value.trim())) {
+                    return 'Please enter a valid email address';
+                  }
+
+                  return null;
+                },
               ),
 
               const SizedBox(height: 18),
