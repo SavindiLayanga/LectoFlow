@@ -6,8 +6,8 @@ const classSessionSchema = new mongoose.Schema({
         ref: 'Class',
         required: true
     },
-    sessionDate: {
-        type: Date,
+    date: {
+        type: String,
         required: true
     },
     startTime: {
@@ -23,10 +23,11 @@ const classSessionSchema = new mongoose.Schema({
         enum: ['Upcoming', 'Completed', 'Cancelled'],
         default: 'Upcoming'
     }
-}, {
-    timestamps: true
 });
 
-const ClassSession = mongoose.model('ClassSession', classSessionSchema);
+const ClassSession = mongoose.model(
+    'ClassSession',
+    classSessionSchema
+);
 
 module.exports = ClassSession;
