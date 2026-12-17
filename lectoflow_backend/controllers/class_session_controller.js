@@ -107,6 +107,27 @@ const updateSession = async (req, res) => {
     }
 };
 
+const deleteSession = async (req, res) => {
+    try {
+        const deletedSession = await ClassSession.findByIdAndDelete(
+            req.params.id
+        );
+
+        if (!deletedSession) {
+            return res.status(404).json({
+                message: 'Session not found'
+            });
+        }
+
+        res.status(200).json({
+            message: 'Session deleted successfully'
+        });
+
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 //export functions
 module.exports = {
     getAllSessions,
@@ -114,4 +135,5 @@ module.exports = {
     getTodaySessions,
     addSession,
     updateSession,
+    deleteSession,
 };
