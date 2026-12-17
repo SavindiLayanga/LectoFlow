@@ -1,3 +1,4 @@
+
 const mongoose = require('mongoose');
 
 const feeSchema = new mongoose.Schema({
@@ -6,6 +7,7 @@ const feeSchema = new mongoose.Schema({
         ref: 'Student',
         required: true
     },
+
     classId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Class',
@@ -22,10 +24,12 @@ const feeSchema = new mongoose.Schema({
         type: Date,
         required: true
     },
+
     amount: {
         type: Number,
         required: true
     },
+
     status: {
         type: String,
         enum: ['Paid', 'Unpaid'],
@@ -34,7 +38,7 @@ const feeSchema = new mongoose.Schema({
 });
 
 feeSchema.index(
-    { studentId: 1, classId: 1 },
+    { studentId: 1, sessionId: 1 },
     { unique: true }
 );
 
