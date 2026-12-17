@@ -48,7 +48,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
     _classNameController.dispose();
     _classIdController.dispose();
     _studentsController.dispose();
-    _batchController.dispose();
     _hallController.dispose();
     super.dispose();
   }
