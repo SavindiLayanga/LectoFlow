@@ -34,7 +34,7 @@ const feeSchema = new mongoose.Schema({
 });
 
 feeSchema.index(
-    { studentId: 1, classId: 1, date: 1 },
+    { studentId: 1, classId: 1 },
     { unique: true }
 );
 
