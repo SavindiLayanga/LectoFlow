@@ -14,4 +14,17 @@ class StudentService {
       return StudentModel.fromJson(student);
     }).toList();
   }
+
+  //update students
+  Future<StudentModel> updateStudent(
+    StudentModel student,
+  ) async {
+    final response = await _apiService.put(
+      '/api/student/${student.mongoId}',
+      student.toJson(),
+    );
+    return StudentModel.fromJson(response);
+  }
+
+  
 }
