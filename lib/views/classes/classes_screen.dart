@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
 import '../../viewmodels/class_viewmodel.dart';
+import '../../services/enrollment_service.dart';
 import 'add_class_screen.dart';
 import 'edit_class_screen.dart';
 
@@ -18,6 +19,10 @@ class ClassesScreen extends StatefulWidget {
 class _ClassesScreenState extends State<ClassesScreen> {
   String searchQuery = '';
 
+  final EnrollmentService _enrollmentService = EnrollmentService();
+
+  final Map<String, Future<List<dynamic>>> _enrollmentFutures = {};
+
   @override
   void initState() {
     super.initState();
@@ -25,6 +30,27 @@ class _ClassesScreenState extends State<ClassesScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ClassViewModel>().loadClasses();
     });
+  }
+
+  Future<List<dynamic>> getClassEnrollments(String? mongoId) {
+    if (mongoId == null || mongoId.isEmpty) {
+      return Future.value([]);
+    }
+
+    return _enrollmentFutures.putIfAbsent(
+      mongoId,
+      () => _enrollmentService.getEnrollmentsByClass(mongoId),
+    );
+  }
+
+  Future<void> refreshClasses() async {
+    _enrollmentFutures.clear();
+
+    await context.read<ClassViewModel>().loadClasses();
+
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   @override
@@ -104,7 +130,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                     if (!mounted) return;
 
-                    context.read<ClassViewModel>().loadClasses();
+                    await refreshClasses();
                   },
                   icon: const Icon(Icons.add),
                   label: const Text(
@@ -181,6 +207,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
     );
   }
 
+  // Class status badge
   Widget buildStatusBadge(ClassModel classItem) {
     final status = classItem.classStatus;
 
@@ -358,6 +385,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
             ),
 
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Column(
@@ -371,15 +399,97 @@ class _ClassesScreenState extends State<ClassesScreen> {
                         ),
                       ),
 
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 6),
 
-                      Text(
-                        '${classItem.studentsCount} Students',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
+                      FutureBuilder<List<dynamic>>(
+                        future: getClassEnrollments(classItem.mongoId),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const Text(
+                              'Loading students...',
+                              style: TextStyle(fontSize: 12),
+                            );
+                          }
+
+                          if (snapshot.hasError) {
+                            return const Text(
+                              'Unable to load students',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.red,
+                              ),
+                            );
+                          }
+
+                          final enrollments = snapshot.data ?? [];
+
+                          final studentNames =
+                              enrollments.map((enrollment) {
+                            final student = enrollment['studentId'];
+
+                            if (student is Map) {
+                              return student['studentName']?.toString() ??
+                                  '';
+                            }
+
+                            return '';
+                          }).where((name) => name.isNotEmpty).toList();
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${enrollments.length} Students',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+
+                              const SizedBox(height: 6),
+
+                              if (studentNames.isEmpty)
+                                const Text(
+                                  'No students enrolled yet.',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                )
+                              else
+                                ...studentNames.map(
+                                  (name) => Padding(
+                                    padding: const EdgeInsets.only(
+                                      bottom: 4,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.person_outline,
+                                          size: 16,
+                                          color: AppColors.classes,
+                                        ),
+
+                                        const SizedBox(width: 5),
+
+                                        Expanded(
+                                          child: Text(
+                                            name,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppColors.textPrimary,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -398,7 +508,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                     if (!mounted) return;
 
-                    context.read<ClassViewModel>().loadClasses();
+                    await refreshClasses();
                   },
                   child: const Row(
                     children: [

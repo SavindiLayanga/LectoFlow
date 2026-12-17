@@ -1,0 +1,27 @@
+import 'package:flutter/foundation.dart';
+import 'api_service.dart';
+
+class EnrollmentService {
+  final ApiService _apiService = ApiService();
+
+  Future<List<dynamic>> getEnrollmentsByClass(
+    String classMongoId,
+  ) async {
+    try {
+      final response = await _apiService.get(
+        '/api/enrollments/class/$classMongoId',
+      );
+
+      debugPrint('Enrollment API response: $response');
+
+      if (response is List) {
+        return response;
+      }
+
+      throw Exception('Invalid enrollment response: $response');
+    } catch (e) {
+      debugPrint('Enrollment API error: $e');
+      rethrow;
+    }
+  }
+}

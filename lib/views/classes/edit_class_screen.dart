@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -6,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
 import '../../viewmodels/class_viewmodel.dart';
+import '../../services/enrollment_service.dart';
 
 class EditClassScreen extends StatefulWidget {
   final ClassModel classData;
@@ -21,10 +21,12 @@ class EditClassScreen extends StatefulWidget {
 
 class _EditClassScreenState extends State<EditClassScreen> {
   final _formKey = GlobalKey<FormState>();
+  final EnrollmentService _enrollmentService = EnrollmentService();
 
   late TextEditingController _classNameController;
   late TextEditingController _classIdController;
   late TextEditingController _hallController;
+  late Future<List<dynamic>> _enrollmentFuture;
 
   String? _selectedGrade;
 
@@ -43,6 +45,12 @@ class _EditClassScreenState extends State<EditClassScreen> {
   @override
   void initState() {
     super.initState();
+
+    final mongoId = widget.classData.mongoId;
+
+    _enrollmentFuture = mongoId == null || mongoId.isEmpty
+        ? Future.value([])
+        : _enrollmentService.getEnrollmentsByClass(mongoId);
 
     _classNameController = TextEditingController(
       text: widget.classData.className,
@@ -123,9 +131,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
             fontWeight: FontWeight.w600,
           ),
         ),
-
         const SizedBox(height: 8),
-
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
@@ -173,9 +179,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
             fontWeight: FontWeight.w600,
           ),
         ),
-
         const SizedBox(height: 8),
-
         DropdownButtonFormField<String>(
           value: _selectedGrade,
           hint: const Text('Select Grade'),
@@ -239,9 +243,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
             fontWeight: FontWeight.w600,
           ),
         ),
-
         const SizedBox(height: 8),
-
         InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(10),
@@ -265,9 +267,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
                   color: AppColors.textSecondary,
                   size: 20,
                 ),
-
                 const SizedBox(width: 8),
-
                 Expanded(
                   child: Text(
                     value,
@@ -333,7 +333,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
     return '$hour:$minute';
   }
 
-  // Update Class
   Future<void> updateClass() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -376,10 +375,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
       mongoId: widget.classData.mongoId,
       className: _classNameController.text.trim(),
       classId: _classIdController.text.trim(),
-
-      // Student count is maintained through enrollments.
       studentsCount: widget.classData.studentsCount,
-
       grade: _selectedGrade!,
       hallNumber: _hallController.text.trim(),
       classDate: DateFormat('yyyy-MM-dd').format(_selectedDate!),
@@ -455,7 +451,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
               },
               child: const Text('Cancel'),
             ),
-
             ElevatedButton(
               onPressed: _isDeleting
                   ? null
@@ -539,6 +534,91 @@ class _EditClassScreenState extends State<EditClassScreen> {
     }
   }
 
+  Widget buildEnrolledStudents() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Enrolled Students',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(height: 12),
+        FutureBuilder<List<dynamic>>(
+          future: _enrollmentFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(
+                child: CircularProgressIndicator(),
+              );
+            }
+
+            if (snapshot.hasError) {
+              return Text(
+                'Error: ${snapshot.error}',
+                style: const TextStyle(
+                  color: AppColors.error,
+                  fontSize: 13,
+                ),
+              );
+            }
+
+            final enrollments = snapshot.data ?? [];
+
+            final students = enrollments
+                .map((enrollment) => enrollment['studentId'])
+                .where((student) => student is Map)
+                .toList();
+
+            if (students.isEmpty) {
+              return const Text(
+                'No students enrolled in this class yet.',
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 14,
+                ),
+              );
+            }
+
+            return Column(
+              children: students.map<Widget>((student) {
+                return Card(
+                  color: Colors.white,
+                  elevation: 0,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    side: const BorderSide(
+                      color: Color(0xFFE2E8F0),
+                    ),
+                  ),
+                  child: ListTile(
+                    leading: const CircleAvatar(
+                      child: Icon(Icons.person_outline),
+                    ),
+                    title: Text(
+                      student['studentName']?.toString() ??
+                          'Unknown Student',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    subtitle: Text(
+                      'Student ID: ${student['studentId'] ?? '-'}',
+                    ),
+                  ),
+                );
+              }).toList(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -559,24 +639,18 @@ class _EditClassScreenState extends State<EditClassScreen> {
                 'Class Name',
                 _classNameController,
               ),
-
               const SizedBox(height: 20),
-
               buildField(
                 'Class ID',
                 _classIdController,
               ),
-
               const SizedBox(height: 20),
-
               Row(
                 children: [
                   Expanded(
                     child: buildGradeDropdown(),
                   ),
-
                   const SizedBox(width: 16),
-
                   Expanded(
                     child: buildField(
                       'Hall Number',
@@ -585,9 +659,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 24),
-
               const Text(
                 'Class Schedule',
                 style: TextStyle(
@@ -595,9 +667,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-
               const SizedBox(height: 12),
-
               buildPickerField(
                 'Class Date',
                 _selectedDate == null
@@ -607,9 +677,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
                 Icons.calendar_today,
                 selectDate,
               ),
-
               const SizedBox(height: 16),
-
               Row(
                 children: [
                   Expanded(
@@ -622,9 +690,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
                       selectStartTime,
                     ),
                   ),
-
                   const SizedBox(width: 16),
-
                   Expanded(
                     child: buildPickerField(
                       'End Time',
@@ -637,10 +703,9 @@ class _EditClassScreenState extends State<EditClassScreen> {
                   ),
                 ],
               ),
-
               const SizedBox(height: 24),
-
-              // Save Button
+              buildEnrolledStudents(),
+              const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -673,10 +738,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
                         ),
                 ),
               ),
-
               const SizedBox(height: 12),
-
-              // Delete Button
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -704,7 +766,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
                         ),
                 ),
               ),
-
               const SizedBox(height: 20),
             ],
           ),
