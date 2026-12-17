@@ -1,11 +1,13 @@
+
 const ClassSession = require('../models/class_session_model');
 const Class = require('../models/class_model');
 
+// Get all sessions
 const getAllSessions = async (req, res) => {
     try {
         const sessions = await ClassSession.find()
             .populate('classId')
-            .sort({ sessionDate: 1 });
+            .sort({ date: 1, startTime: 1 });
 
         res.status(200).json(sessions);
 
@@ -14,11 +16,12 @@ const getAllSessions = async (req, res) => {
     }
 };
 
+// Get sessions by class
 const getSessionsByClass = async (req, res) => {
     try {
         const sessions = await ClassSession.find({
             classId: req.params.classId
-        }).sort({ sessionDate: 1 });
+        }).sort({ date: 1, startTime: 1 });
 
         res.status(200).json(sessions);
 
@@ -27,20 +30,18 @@ const getSessionsByClass = async (req, res) => {
     }
 };
 
+// Get today's sessions (Sri Lanka time)
 const getTodaySessions = async (req, res) => {
     try {
-        const today = new Date();
-        const startDate = new Date(today);
-        startDate.setHours(0, 0, 0, 0);
-
-        const endDate = new Date(startDate);
-        endDate.setDate(endDate.getDate() + 1);
+        const today = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Colombo',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        }).format(new Date());
 
         const sessions = await ClassSession.find({
-            sessionDate: {
-                $gte: startDate,
-                $lt: endDate
-            }
+            date: today
         })
             .populate('classId')
             .sort({ startTime: 1 });
@@ -52,11 +53,12 @@ const getTodaySessions = async (req, res) => {
     }
 };
 
+// Add new session
 const addSession = async (req, res) => {
     try {
-        const { classId, sessionDate, startTime, endTime } = req.body;
+        const { classId, date, startTime, endTime } = req.body;
 
-        if (!classId || !sessionDate || !startTime || !endTime) {
+        if (!classId || !date || !startTime || !endTime) {
             return res.status(400).json({
                 message: 'All fields are required'
             });
@@ -72,7 +74,7 @@ const addSession = async (req, res) => {
 
         const newSession = new ClassSession({
             classId,
-            sessionDate,
+            date,
             startTime,
             endTime
         });
@@ -86,11 +88,14 @@ const addSession = async (req, res) => {
     }
 };
 
+// Update session
 const updateSession = async (req, res) => {
     try {
+        const { date, startTime, endTime, status } = req.body;
+
         const updatedSession = await ClassSession.findByIdAndUpdate(
             req.params.id,
-            req.body,
+            { date, startTime, endTime, status },
             { new: true, runValidators: true }
         );
 
@@ -107,6 +112,7 @@ const updateSession = async (req, res) => {
     }
 };
 
+// Delete session
 const deleteSession = async (req, res) => {
     try {
         const deletedSession = await ClassSession.findByIdAndDelete(
@@ -128,12 +134,11 @@ const deleteSession = async (req, res) => {
     }
 };
 
-//export functions
 module.exports = {
     getAllSessions,
     getSessionsByClass,
     getTodaySessions,
     addSession,
     updateSession,
-    deleteSession,
+    deleteSession
 };
