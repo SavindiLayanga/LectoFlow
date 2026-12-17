@@ -31,9 +31,7 @@ async function migrateClassSessions() {
             }
 
             // Convert date to Sri Lankan local date
-            const sessionDate = new Date(
-                `${classData.classDate}T00:00:00+05:30`
-            );
+            const sessionDate = classData.classDate;
 
             // Check whether session already exists
             const existingSession = await ClassSession.findOne({
