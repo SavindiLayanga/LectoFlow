@@ -4,7 +4,7 @@ class ClassModel {
   final String className;
   final String classId;
   final int studentsCount;
-  final String batchNumber;
+  final String grade;
   final String hallNumber;
   final String? classDate;
   final String? startTime;
@@ -18,7 +18,7 @@ class ClassModel {
     required this.className,
     required this.classId,
     required this.studentsCount,
-    required this.batchNumber,
+    required this.grade,
     required this.hallNumber,
     this.classDate,
     this.startTime,
@@ -33,7 +33,7 @@ class ClassModel {
       'className': className,
       'classId': classId,
       'studentsCount': studentsCount,
-      'batchNumber': batchNumber,
+      'grade': grade,
       'hallNumber': hallNumber,
       'classDate': classDate,
       'startTime': startTime,
@@ -48,7 +48,7 @@ class ClassModel {
       'className': className,
       'classId': classId,
       'studentsCount': studentsCount,
-      'batchNumber': batchNumber,
+      'grade': grade,
       'hallNumber': hallNumber,
       'classDate': classDate,
       'startTime': startTime,
@@ -64,7 +64,7 @@ class ClassModel {
       className: map['className'] as String,
       classId: map['classId'] as String,
       studentsCount: map['studentsCount'] as int,
-      batchNumber: map['batchNumber'] as String,
+      grade: map['grade'] as String,
       hallNumber: map['hallNumber'] as String,
       classDate: map['classDate'] as String?,
       startTime: map['startTime'] as String?,
@@ -81,7 +81,7 @@ class ClassModel {
       className: json['className'] as String,
       classId: json['classId'] as String,
       studentsCount: (json['studentsCount'] as num?)?.toInt() ?? 0,
-      batchNumber: json['batchNumber'] as String,
+      grade: json['grade'] as String,
       hallNumber: json['hallNumber'] as String,
       classDate: json['classDate'] as String?,
       startTime: json['startTime'] as String?,
@@ -103,7 +103,7 @@ class ClassModel {
       className: className,
       classId: classId,
       studentsCount: studentsCount,
-      batchNumber: batchNumber,
+      grade: grade,
       hallNumber: hallNumber,
       classDate: classDate,
       startTime: startTime,
