@@ -33,9 +33,8 @@ const attendanceSchema = new mongoose.Schema({
 
 });
 
-//duplicate attendance
 attendanceSchema.index(
-    { studentId: 1, classId: 1 },
+    { studentId: 1, sessionId: 1 },
     { unique: true }
 );
 
