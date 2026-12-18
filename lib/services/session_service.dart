@@ -46,4 +46,38 @@ class SessionService {
       rethrow;
     }
   }
+
+  Future<void> updateSession({
+    required String sessionId,
+    required String date,
+    required String startTime,
+    required String endTime,
+  }) async {
+    try {
+      await _apiService.put(
+        '/api/sessions/$sessionId',
+        {
+          'date': date,
+          'startTime': startTime,
+          'endTime': endTime,
+        },
+      );
+
+      debugPrint('Session updated successfully');
+    } catch (e) {
+      debugPrint('Error updating session: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> deleteSession(String sessionId) async {
+    try {
+      await _apiService.delete('/api/sessions/$sessionId');
+
+      debugPrint('Session deleted successfully');
+    } catch (e) {
+      debugPrint('Error deleting session: $e');
+      rethrow;
+    }
+  }
 }
