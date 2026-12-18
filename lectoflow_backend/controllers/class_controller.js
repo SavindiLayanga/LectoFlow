@@ -73,6 +73,20 @@ const getAllClasses = async (req, res) => {
 
 const getClassById = async (req, res) => {
     try {
+        if (req.params.id === 'next-id') {
+            const nextClassId = await generateClassId();
+
+            return res.status(200).json({
+                classId: nextClassId
+            });
+        }
+
+        if (!require('mongoose').Types.ObjectId.isValid(req.params.id)) {
+            return res.status(400).json({
+                message: 'Invalid Class ID'
+            });
+        }
+
         const classData = await Class.findById(req.params.id);
 
         if (!classData) {
@@ -82,8 +96,11 @@ const getClassById = async (req, res) => {
         }
 
         res.status(200).json(classData);
+
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        res.status(500).json({
+            message: error.message
+        });
     }
 };
 
