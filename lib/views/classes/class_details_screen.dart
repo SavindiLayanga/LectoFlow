@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
@@ -151,52 +152,55 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
   }
 
   String _getSessionStatus(Map<String, dynamic> session) {
-  final savedStatus = session['status']?.toString() ?? 'Upcoming';
+    final savedStatus =
+        session['status']?.toString() ?? 'Upcoming';
 
-  if (savedStatus == 'Cancelled') {
-    return 'Cancelled';
-  }
-
-  try {
-    final dateValue = session['date']?.toString() ?? '';
-    final startValue = session['startTime']?.toString() ?? '';
-    final endValue = session['endTime']?.toString() ?? '';
-
-    final date = DateTime.parse(dateValue);
-
-    final startParts = startValue.split(':');
-    final endParts = endValue.split(':');
-
-    final start = DateTime(
-      date.year,
-      date.month,
-      date.day,
-      int.parse(startParts[0]),
-      int.parse(startParts[1]),
-    );
-
-    final end = DateTime(
-      date.year,
-      date.month,
-      date.day,
-      int.parse(endParts[0]),
-      int.parse(endParts[1]),
-    );
-
-    final now = DateTime.now();
-
-    if (now.isBefore(start)) {
-      return 'Upcoming';
-    } else if (now.isBefore(end)) {
-      return 'Ongoing';
-    } else {
-      return 'Completed';
+    if (savedStatus == 'Cancelled') {
+      return 'Cancelled';
     }
-  } catch (e) {
-    debugPrint('Session status error: $e');
-    return savedStatus;
+
+    try {
+      final dateValue = session['date']?.toString() ?? '';
+      final startValue =
+          session['startTime']?.toString() ?? '';
+      final endValue =
+          session['endTime']?.toString() ?? '';
+
+      final date = DateTime.parse(dateValue);
+
+      final startParts = startValue.split(':');
+      final endParts = endValue.split(':');
+
+      final start = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        int.parse(startParts[0]),
+        int.parse(startParts[1]),
+      );
+
+      final end = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        int.parse(endParts[0]),
+        int.parse(endParts[1]),
+      );
+
+      final now = DateTime.now();
+
+      if (now.isBefore(start)) {
+        return 'Upcoming';
+      } else if (now.isBefore(end)) {
+        return 'Ongoing';
+      } else {
+        return 'Completed';
+      }
+    } catch (e) {
+      debugPrint('Session status error: $e');
+      return savedStatus;
+    }
   }
-}
 
   @override
   Widget build(BuildContext context) {
@@ -254,6 +258,43 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                     const SizedBox(height: 8),
 
                     Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        onPressed: _openViewStudents,
+                        icon: const Icon(
+                          Icons.people_outline,
+                          size: 17,
+                        ),
+                        label: const Text('View Students'),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppColors.classes,
+                          side: BorderSide(
+                            color: AppColors.classes,
+                            width: 1,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(8),
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Align(
                       alignment: Alignment.centerRight,
                       child: OutlinedButton.icon(
                         onPressed: () async {
@@ -291,7 +332,8 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                           tapTargetSize:
                               MaterialTapTargetSize.shrinkWrap,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius:
+                                BorderRadius.circular(8),
                           ),
                           textStyle: const TextStyle(
                             fontSize: 12,
@@ -408,7 +450,8 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                   children: List.generate(
                     sessions.length,
                     (index) {
-                      final session = Map<String, dynamic>.from(
+                      final session =
+                          Map<String, dynamic>.from(
                         sessions[index] as Map,
                       );
 
@@ -421,13 +464,15 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                       final endTime =
                           session['endTime']?.toString();
 
-                      final status = _getSessionStatus(session);
+                      final status =
+                          _getSessionStatus(session);
 
                       return InkWell(
                         onTap: () {
                           _openEditSession(session);
                         },
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius:
+                            BorderRadius.circular(14),
                         child: Card(
                           color: AppColors.surface,
                           elevation: 2,
@@ -435,7 +480,8 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                             bottom: 12,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius:
+                                BorderRadius.circular(14),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.all(16),
@@ -451,8 +497,10 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                                       'Session ${index + 1}',
                                       style: const TextStyle(
                                         fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.textPrimary,
+                                        fontWeight:
+                                            FontWeight.bold,
+                                        color:
+                                            AppColors.textPrimary,
                                       ),
                                     ),
                                     Container(
@@ -462,17 +510,20 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                                         vertical: 5,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: _statusColor(status)
-                                            .withOpacity(0.12),
+                                        color:
+                                            _statusColor(status)
+                                                .withOpacity(0.12),
                                         borderRadius:
                                             BorderRadius.circular(20),
                                       ),
                                       child: Text(
                                         status,
                                         style: TextStyle(
-                                          color: _statusColor(status),
+                                          color:
+                                              _statusColor(status),
                                           fontSize: 12,
-                                          fontWeight: FontWeight.w600,
+                                          fontWeight:
+                                              FontWeight.w600,
                                         ),
                                       ),
                                     ),
@@ -514,7 +565,8 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: AppColors.classes,
-                                          fontWeight: FontWeight.w600,
+                                          fontWeight:
+                                              FontWeight.w600,
                                         ),
                                       ),
                                     ],
