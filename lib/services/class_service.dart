@@ -163,6 +163,23 @@ class ClassService {
   }
 
   Future<int> deleteClass(int id) async {
-    return await _databaseHelper.deleteClass(id);
+    try {
+      final localClasses = await _getLocalClasses();
+
+      final classData = localClasses.firstWhere(
+        (classItem) => classItem.id == id,
+      );
+
+      final mongoId = classData.mongoId;
+
+      if (mongoId != null && mongoId.isNotEmpty) {
+        await _apiService.delete('/api/classes/$mongoId');
+      }
+
+      return await _databaseHelper.deleteClass(id);
+    } catch (e) {
+      debugPrint('DELETE CLASS ERROR: $e');
+      rethrow;
+    }
   }
 }
