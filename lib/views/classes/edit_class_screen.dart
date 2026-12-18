@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -74,7 +73,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
     super.dispose();
   }
 
-  // Text Field
   Widget buildField(
     String label,
     TextEditingController controller, {
@@ -129,7 +127,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
     );
   }
 
-  // Grade Dropdown
   Widget buildGradeDropdown() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,7 +188,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
     );
   }
 
-  // Update Class
   Future<void> updateClass() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -209,8 +205,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
       studentsCount: widget.classData.studentsCount,
       grade: _selectedGrade!,
       hallNumber: _hallController.text.trim(),
-
-      // Keep existing schedule values
       classDate: widget.classData.classDate,
       startTime: widget.classData.startTime,
       endTime: widget.classData.endTime,
@@ -265,7 +259,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
     }
   }
 
-  // Confirm Delete
   void confirmDelete() {
     showDialog(
       context: context,
@@ -305,7 +298,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
     );
   }
 
-  // Delete Class
   Future<void> deleteClass() async {
     final id = widget.classData.id;
 
@@ -370,7 +362,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
     }
   }
 
-  // Enrolled Students
   Widget buildEnrolledStudents() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -515,7 +506,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
 
               const SizedBox(height: 24),
 
-              // Save Changes Button
               SizedBox(
                 width: double.infinity,
                 height: 50,
@@ -551,7 +541,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
 
               const SizedBox(height: 12),
 
-              // Delete Class Button
               SizedBox(
                 width: double.infinity,
                 height: 50,
