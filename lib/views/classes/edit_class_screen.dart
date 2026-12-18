@@ -24,7 +24,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
 
   late TextEditingController _classNameController;
   late TextEditingController _classIdController;
-  late TextEditingController _hallController;
+  late TextEditingController _dailyFeeController;
 
   late Future<List<dynamic>> _enrollmentFuture;
 
@@ -56,8 +56,8 @@ class _EditClassScreenState extends State<EditClassScreen> {
       text: widget.classData.classId,
     );
 
-    _hallController = TextEditingController(
-      text: widget.classData.hallNumber,
+    _dailyFeeController = TextEditingController(
+      text: widget.classData.dailyFee.toString(),
     );
 
     if (grades.contains(widget.classData.grade)) {
@@ -69,7 +69,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
   void dispose() {
     _classNameController.dispose();
     _classIdController.dispose();
-    _hallController.dispose();
+    _dailyFeeController.dispose();
     super.dispose();
   }
 
@@ -77,6 +77,8 @@ class _EditClassScreenState extends State<EditClassScreen> {
     String label,
     TextEditingController controller, {
     TextInputType keyboardType = TextInputType.text,
+    bool isReadOnly = false,
+    bool isNumber = false,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,11 +95,15 @@ class _EditClassScreenState extends State<EditClassScreen> {
 
         TextFormField(
           controller: controller,
+          readOnly: isReadOnly,
           keyboardType: keyboardType,
           decoration: InputDecoration(
             hintText: label,
+            prefixText: isNumber ? 'Rs. ' : null,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: isReadOnly
+                ? const Color(0xFFF1F5F9)
+                : Colors.white,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 14,
@@ -118,6 +124,14 @@ class _EditClassScreenState extends State<EditClassScreen> {
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
               return 'Required';
+            }
+
+            if (isNumber) {
+              final fee = double.tryParse(value.trim());
+
+              if (fee == null || fee < 0) {
+                return 'Please enter a valid fee';
+              }
             }
 
             return null;
@@ -201,15 +215,16 @@ class _EditClassScreenState extends State<EditClassScreen> {
       id: widget.classData.id,
       mongoId: widget.classData.mongoId,
       className: _classNameController.text.trim(),
-      classId: _classIdController.text.trim(),
+      classId: widget.classData.classId,
       studentsCount: widget.classData.studentsCount,
       grade: _selectedGrade!,
-      hallNumber: _hallController.text.trim(),
+      hallNumber: widget.classData.hallNumber,
       classDate: widget.classData.classDate,
       startTime: widget.classData.startTime,
       endTime: widget.classData.endTime,
-
-      dailyFee: widget.classData.dailyFee,
+      dailyFee: double.parse(
+        _dailyFeeController.text.trim(),
+      ),
     );
 
     try {
@@ -380,7 +395,8 @@ class _EditClassScreenState extends State<EditClassScreen> {
         FutureBuilder<List<dynamic>>(
           future: _enrollmentFuture,
           builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
+            if (snapshot.connectionState ==
+                ConnectionState.waiting) {
               return const Center(
                 child: CircularProgressIndicator(),
               );
@@ -479,25 +495,23 @@ class _EditClassScreenState extends State<EditClassScreen> {
               buildField(
                 'Class ID',
                 _classIdController,
+                isReadOnly: true,
               ),
 
               const SizedBox(height: 20),
 
-              Row(
-                children: [
-                  Expanded(
-                    child: buildGradeDropdown(),
-                  ),
+              buildGradeDropdown(),
 
-                  const SizedBox(width: 16),
+              const SizedBox(height: 20),
 
-                  Expanded(
-                    child: buildField(
-                      'Hall Number',
-                      _hallController,
-                    ),
-                  ),
-                ],
+              buildField(
+                'Daily Fee',
+                _dailyFeeController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                isNumber: true,
               ),
 
               const SizedBox(height: 24),
