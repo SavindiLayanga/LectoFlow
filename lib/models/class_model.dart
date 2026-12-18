@@ -82,7 +82,7 @@ class ClassModel {
       classId: json['classId'] as String,
       studentsCount: (json['studentsCount'] as num?)?.toInt() ?? 0,
       grade: json['grade'] as String,
-      hallNumber: json['hallNumber'] as String,
+      hallNumber: json['hallNumber'] as String? ?? '',
       classDate: json['classDate'] as String?,
       startTime: json['startTime'] as String?,
       endTime: json['endTime'] as String?,
@@ -104,54 +104,54 @@ class ClassModel {
         startTime!.isEmpty ||
         endTime == null ||
         endTime!.isEmpty) {
-          return 'Not Scheduled';
+      return 'Not Scheduled';
+    }
 
-        }
+    try {
+      final dateParts = classDate!.split('-');
+      final startParts = startTime!.split(':');
+      final endParts = endTime!.split(':');
 
-        try {
-          final dateParts = classDate!.split('-');
-          final startParts = startTime!.split(':');
-          final endParts = endTime!.split(':');
+      final classStart = DateTime(
+        int.parse(dateParts[0]),
+        int.parse(dateParts[1]),
+        int.parse(dateParts[2]),
+        int.parse(startParts[0]),
+        int.parse(startParts[1]),
+      );
 
-          final classStart = DateTime(
-            int.parse(dateParts[0]),
-            int.parse(dateParts[1]),
-            int.parse(dateParts[2]),
-            int.parse(startParts[0]),
-            int.parse(startParts[1]),
-          );
+      final classEnd = DateTime(
+        int.parse(dateParts[0]),
+        int.parse(dateParts[1]),
+        int.parse(dateParts[2]),
+        int.parse(endParts[0]),
+        int.parse(endParts[1]),
+      );
 
-          final classEnd = DateTime(
-            int.parse(dateParts[0]),
-            int.parse(dateParts[1]),
-            int.parse(dateParts[2]),
-            int.parse(endParts[0]),
-            int.parse(endParts[1]),
-          );
+      final now = DateTime.now();
 
-          final now = DateTime.now();
-
-          if (now.isBefore(classStart)) {
-            return 'Upcoming';
-          } else if (now.isBefore(classEnd)) {
-            return 'Ongoing';
-          } else {
-            return 'Completed';
-          }
-        } catch (e) {
-          return 'Not Scheduled';
-        }
+      if (now.isBefore(classStart)) {
+        return 'Upcoming';
+      } else if (now.isBefore(classEnd)) {
+        return 'Ongoing';
+      } else {
+        return 'Completed';
+      }
+    } catch (e) {
+      return 'Not Scheduled';
+    }
   }
 
   ClassModel copyWith({
     String? mongoId,
+    String? classId,
     double? dailyFee,
   }) {
     return ClassModel(
       id: id,
       mongoId: mongoId ?? this.mongoId,
       className: className,
-      classId: classId,
+      classId: classId ?? this.classId,
       studentsCount: studentsCount,
       grade: grade,
       hallNumber: hallNumber,
