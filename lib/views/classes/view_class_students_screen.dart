@@ -1,556 +1,148 @@
-
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
-import '../../services/session_service.dart';
+import '../../services/enrollment_service.dart';
 
-import 'add_session_screen.dart';
-import 'edit_class_screen.dart';
-import 'view_class_students_screen.dart';
-
-class ClassDetailsScreen extends StatefulWidget {
+class ViewClassStudentsScreen extends StatefulWidget {
   final ClassModel classData;
 
-  const ClassDetailsScreen({
+  const ViewClassStudentsScreen({
     super.key,
     required this.classData,
   });
 
   @override
-  State<ClassDetailsScreen> createState() =>
-      _ClassDetailsScreenState();
+  State<ViewClassStudentsScreen> createState() =>
+      _ViewClassStudentsScreenState();
 }
 
-class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
-  final SessionService _sessionService = SessionService();
+class _ViewClassStudentsScreenState
+    extends State<ViewClassStudentsScreen> {
+  final EnrollmentService _enrollmentService = EnrollmentService();
 
-  Future<List<dynamic>>? _sessionsFuture;
+  late Future<List<dynamic>> _studentsFuture;
 
   @override
   void initState() {
     super.initState();
-    _loadSessions();
+    _loadStudents();
   }
 
-  void _loadSessions() {
-    final mongoId = widget.classData.mongoId;
+  void _loadStudents() {
+    final classMongoId = widget.classData.mongoId;
 
-    if (mongoId == null || mongoId.isEmpty) {
-      _sessionsFuture = Future.error(
-        Exception('Class MongoDB ID not found'),
+    if (classMongoId == null || classMongoId.isEmpty) {
+      _studentsFuture = Future.error(
+        Exception('Class ID not found.'),
       );
       return;
     }
 
-    _sessionsFuture =
-        _sessionService.getSessionsByClass(mongoId);
+    _studentsFuture =
+        _enrollmentService.getEnrollmentsByClass(classMongoId);
   }
 
-  void _refreshSessions() {
+  Future<void> _refreshStudents() async {
     setState(() {
-      _loadSessions();
+      _loadStudents();
     });
+
+    await _studentsFuture;
   }
 
-  void _openViewStudents() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ViewClassStudentsScreen(
-          classData: widget.classData,
-        ),
+  Map<String, dynamic>? _getStudentData(dynamic enrollment) {
+    if (enrollment is! Map) return null;
+
+    final studentData = enrollment['studentId'];
+
+    if (studentData is Map) {
+      return Map<String, dynamic>.from(studentData);
+    }
+
+    return null;
+  }
+
+  Widget _buildStudentCard(dynamic enrollment) {
+    final student = _getStudentData(enrollment);
+
+    if (student == null) {
+      return const SizedBox.shrink();
+    }
+
+    final studentName =
+        student['studentName']?.toString() ?? 'Unknown Student';
+    final studentId = student['studentId']?.toString() ?? 'N/A';
+    final email = student['email']?.toString() ?? '';
+    final phoneNumber = student['phoneNumber']?.toString() ?? '';
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 1,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
       ),
-    );
-  }
-
-  Future<void> _openAddSession() async {
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => AddSessionScreen(
-          classData: widget.classData,
-        ),
-      ),
-    );
-
-    if (!mounted) return;
-
-    if (result == true) {
-      _refreshSessions();
-    }
-  }
-
-  Future<void> _openEditSession(
-    Map<String, dynamic> session,
-  ) async {
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => AddSessionScreen(
-          classData: widget.classData,
-          sessionData: session,
-        ),
-      ),
-    );
-
-    if (!mounted) return;
-
-    if (result == true) {
-      _refreshSessions();
-    }
-  }
-
-  String _formatDate(String? date) {
-    if (date == null || date.isEmpty) {
-      return 'Date unavailable';
-    }
-
-    final parts = date.split('-');
-
-    if (parts.length != 3) {
-      return date;
-    }
-
-    return '${parts[2]}/${parts[1]}/${parts[0]}';
-  }
-
-  String _formatTime(String? time) {
-    if (time == null || time.isEmpty) {
-      return '--:--';
-    }
-
-    try {
-      final parts = time.split(':');
-
-      final hour = int.parse(parts[0]);
-      final minute = int.parse(parts[1]);
-
-      final period = hour >= 12 ? 'PM' : 'AM';
-
-      final displayHour =
-          hour % 12 == 0 ? 12 : hour % 12;
-
-      return '${displayHour.toString().padLeft(2, '0')}:'
-          '${minute.toString().padLeft(2, '0')} $period';
-    } catch (e) {
-      return time;
-    }
-  }
-
-  Color _statusColor(String status) {
-    switch (status) {
-      case 'Completed':
-        return Colors.green;
-      case 'Cancelled':
-        return Colors.red;
-      default:
-        return Colors.orange;
-    }
-  }
-
-  String _getSessionStatus(Map<String, dynamic> session) {
-    final savedStatus =
-        session['status']?.toString() ?? 'Upcoming';
-
-    if (savedStatus == 'Cancelled') {
-      return 'Cancelled';
-    }
-
-    try {
-      final dateValue = session['date']?.toString() ?? '';
-      final startValue =
-          session['startTime']?.toString() ?? '';
-      final endValue =
-          session['endTime']?.toString() ?? '';
-
-      final date = DateTime.parse(dateValue);
-
-      final startParts = startValue.split(':');
-      final endParts = endValue.split(':');
-
-      final start = DateTime(
-        date.year,
-        date.month,
-        date.day,
-        int.parse(startParts[0]),
-        int.parse(startParts[1]),
-      );
-
-      final end = DateTime(
-        date.year,
-        date.month,
-        date.day,
-        int.parse(endParts[0]),
-        int.parse(endParts[1]),
-      );
-
-      final now = DateTime.now();
-
-      if (now.isBefore(start)) {
-        return 'Upcoming';
-      } else if (now.isBefore(end)) {
-        return 'Ongoing';
-      } else {
-        return 'Completed';
-      }
-    } catch (e) {
-      debugPrint('Session status error: $e');
-      return savedStatus;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final classData = widget.classData;
-
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: const Text('Class Details'),
-        backgroundColor: AppColors.classes,
-        foregroundColor: Colors.white,
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
           children: [
-            Card(
-              color: AppColors.surface,
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+            CircleAvatar(
+              radius: 23,
+              backgroundColor: AppColors.primary.withOpacity(0.1),
+              child: Text(
+                studentName.isNotEmpty
+                    ? studentName[0].toUpperCase()
+                    : 'S',
+                style: TextStyle(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 18,
+                ),
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    studentName,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1E293B),
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    'Student ID: $studentId',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF64748B),
+                    ),
+                  ),
+                  if (email.isNotEmpty) ...[
+                    const SizedBox(height: 4),
                     Text(
-                      classData.className,
+                      email,
                       style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.textPrimary,
+                        fontSize: 12,
+                        color: Color(0xFF64748B),
                       ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    _buildDetail(
-                      'Class ID',
-                      classData.classId,
-                    ),
-
-                    _buildDetail(
-                      'Grade',
-                      classData.grade,
-                    ),
-
-                    _buildDetail(
-                      'Hall Number',
-                      classData.hallNumber,
-                    ),
-
-                    const SizedBox(height: 8),
-
-                    Row(
-                      mainAxisAlignment:
-                          MainAxisAlignment.spaceBetween,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: _openViewStudents,
-                          icon: const Icon(
-                            Icons.people_outline,
-                            size: 16,
-                          ),
-                          label: const Text('View Students'),
-                          style: _buttonStyle(),
-                        ),
-
-                        OutlinedButton.icon(
-                          onPressed: () async {
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    EditClassScreen(
-                                  classData: classData,
-                                ),
-                              ),
-                            );
-
-                            if (!mounted) return;
-
-                            Navigator.pop(context, true);
-                          },
-                          icon: const Icon(
-                            Icons.edit_outlined,
-                            size: 16,
-                          ),
-                          label: const Text('Edit Class'),
-                          style: _buttonStyle(),
-                        ),
-                      ],
                     ),
                   ],
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Class Sessions',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                IconButton(
-                  onPressed: _refreshSessions,
-                  icon: const Icon(Icons.refresh),
-                  color: AppColors.classes,
-                  tooltip: 'Refresh Sessions',
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 12),
-
-            FutureBuilder<List<dynamic>>(
-              future: _sessionsFuture ?? Future.value([]),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState ==
-                    ConnectionState.waiting) {
-                  return const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(20),
-                      child: CircularProgressIndicator(),
-                    ),
-                  );
-                }
-
-                if (snapshot.hasError) {
-                  return Card(
-                    color: AppColors.surface,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        children: [
-                          const Icon(
-                            Icons.error_outline,
-                            color: Colors.red,
-                            size: 35,
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Unable to load sessions.',
-                            style: TextStyle(
-                              color: Colors.red,
-                            ),
-                          ),
-                          TextButton.icon(
-                            onPressed: _refreshSessions,
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('Try Again'),
-                          ),
-                        ],
+                  if (phoneNumber.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      phoneNumber,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF64748B),
                       ),
                     ),
-                  );
-                }
-
-                final sessions = snapshot.data ?? [];
-
-                if (sessions.isEmpty) {
-                  return Card(
-                    color: AppColors.surface,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Center(
-                        child: Column(
-                          children: [
-                            Icon(
-                              Icons.event_note,
-                              size: 40,
-                              color: AppColors.textSecondary,
-                            ),
-                            SizedBox(height: 8),
-                            Text(
-                              'No sessions added yet.',
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                }
-
-                return Column(
-                  children: List.generate(
-                    sessions.length,
-                    (index) {
-                      final session =
-                          Map<String, dynamic>.from(
-                        sessions[index] as Map,
-                      );
-
-                      final date =
-                          session['date']?.toString();
-
-                      final startTime =
-                          session['startTime']?.toString();
-
-                      final endTime =
-                          session['endTime']?.toString();
-
-                      final status =
-                          _getSessionStatus(session);
-
-                      return InkWell(
-                        onTap: () {
-                          _openEditSession(session);
-                        },
-                        borderRadius:
-                            BorderRadius.circular(14),
-                        child: Card(
-                          color: AppColors.surface,
-                          elevation: 2,
-                          margin: const EdgeInsets.only(
-                            bottom: 12,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(14),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'Session ${index + 1}',
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight:
-                                            FontWeight.bold,
-                                        color:
-                                            AppColors.textPrimary,
-                                      ),
-                                    ),
-                                    Container(
-                                      padding:
-                                          const EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 5,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color:
-                                            _statusColor(status)
-                                                .withOpacity(0.12),
-                                        borderRadius:
-                                            BorderRadius.circular(20),
-                                      ),
-                                      child: Text(
-                                        status,
-                                        style: TextStyle(
-                                          color:
-                                              _statusColor(status),
-                                          fontSize: 12,
-                                          fontWeight:
-                                              FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-
-                                const Divider(height: 24),
-
-                                _sessionInfo(
-                                  Icons.calendar_month,
-                                  'Date',
-                                  _formatDate(date),
-                                ),
-
-                                const SizedBox(height: 12),
-
-                                _sessionInfo(
-                                  Icons.access_time,
-                                  'Time',
-                                  '${_formatTime(startTime)} - '
-                                      '${_formatTime(endTime)}',
-                                ),
-
-                                const SizedBox(height: 10),
-
-                                const Align(
-                                  alignment: Alignment.centerRight,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.edit_outlined,
-                                        size: 15,
-                                        color: AppColors.classes,
-                                      ),
-                                      SizedBox(width: 4),
-                                      Text(
-                                        'Tap to edit',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: AppColors.classes,
-                                          fontWeight:
-                                              FontWeight.w600,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
-
-            const SizedBox(height: 16),
-
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _openAddSession,
-                icon: const Icon(Icons.add),
-                label: const Text('Add Session'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.classes,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.all(15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+                  ],
+                ],
               ),
             ),
           ],
@@ -559,87 +151,107 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
     );
   }
 
-  ButtonStyle _buttonStyle() {
-    return OutlinedButton.styleFrom(
-      backgroundColor: Colors.white,
-      foregroundColor: AppColors.classes,
-      side: BorderSide(
-        color: AppColors.classes,
-        width: 1,
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+        title: const Text('Class Students'),
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
       ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 8,
-      ),
-      minimumSize: Size.zero,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
-      textStyle: const TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-      ),
-    );
-  }
+      body: RefreshIndicator(
+        onRefresh: _refreshStudents,
+        child: FutureBuilder<List<dynamic>>(
+          future: _studentsFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(
+                child: CircularProgressIndicator(),
+              );
+            }
 
-  Widget _buildDetail(String title, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 110,
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+            if (snapshot.hasError) {
+              return ListView(
+                children: [
+                  const SizedBox(height: 150),
+                  const Icon(
+                    Icons.error_outline,
+                    size: 50,
+                    color: Colors.red,
+                  ),
+                  const SizedBox(height: 12),
+                  const Center(
+                    child: Text('Failed to load students.'),
+                  ),
+                  Center(
+                    child: TextButton(
+                      onPressed: () {
+                        setState(_loadStudents);
+                      },
+                      child: const Text('Try Again'),
+                    ),
+                  ),
+                ],
+              );
+            }
 
-  Widget _sessionInfo(
-    IconData icon,
-    String title,
-    String value,
-  ) {
-    return Row(
-      children: [
-        Icon(
-          icon,
-          size: 19,
-          color: AppColors.classes,
+            final enrollments = snapshot.data ?? [];
+
+            final validEnrollments = enrollments
+                .where((item) => _getStudentData(item) != null)
+                .toList();
+
+            if (validEnrollments.isEmpty) {
+              return ListView(
+                children: const [
+                  SizedBox(height: 150),
+                  Icon(
+                    Icons.people_outline,
+                    size: 60,
+                    color: Color(0xFF94A3B8),
+                  ),
+                  SizedBox(height: 12),
+                  Center(
+                    child: Text(
+                      'No students enrolled in this class.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }
+
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(
+                  widget.classData.className,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1E293B),
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  'Total Students: ${validEnrollments.length}',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: Color(0xFF64748B),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                ...validEnrollments.map(_buildStudentCard),
+              ],
+            );
+          },
         ),
-        const SizedBox(width: 10),
-        Text(
-          '$title: ',
-          style: const TextStyle(
-            color: AppColors.textSecondary,
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
