@@ -138,6 +138,54 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
     }
   }
 
+  String _getSessionStatus(Map<String, dynamic> session) {
+  final savedStatus = session['status']?.toString() ?? 'Upcoming';
+
+  if (savedStatus == 'Cancelled') {
+    return 'Cancelled';
+  }
+
+  try {
+    final dateValue = session['date']?.toString() ?? '';
+    final startValue = session['startTime']?.toString() ?? '';
+    final endValue = session['endTime']?.toString() ?? '';
+
+    final date = DateTime.parse(dateValue);
+
+    final startParts = startValue.split(':');
+    final endParts = endValue.split(':');
+
+    final start = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      int.parse(startParts[0]),
+      int.parse(startParts[1]),
+    );
+
+    final end = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      int.parse(endParts[0]),
+      int.parse(endParts[1]),
+    );
+
+    final now = DateTime.now();
+
+    if (now.isBefore(start)) {
+      return 'Upcoming';
+    } else if (now.isBefore(end)) {
+      return 'Ongoing';
+    } else {
+      return 'Completed';
+    }
+  } catch (e) {
+    debugPrint('Session status error: $e');
+    return savedStatus;
+  }
+}
+
   @override
   Widget build(BuildContext context) {
     final classData = widget.classData;
@@ -361,9 +409,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                       final endTime =
                           session['endTime']?.toString();
 
-                      final status =
-                          session['status']?.toString() ??
-                              'Upcoming';
+                      final status = _getSessionStatus(session);
 
                       return InkWell(
                         onTap: () {
