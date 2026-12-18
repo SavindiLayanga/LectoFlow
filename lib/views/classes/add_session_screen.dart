@@ -398,7 +398,51 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
                   ),
                 ],
               ),
+
+              const SizedBox(height: 24),
+
+              buildSectionTitle('Session Schedule'),
+              const SizedBox(height: 12),
+
+              buildPickerField(
+                'Session Date',
+                _selectedDate == null
+                    ? 'Select Session Date'
+                    : DateFormat('dd MMM yyyy')
+                        .format(_selectedDate!),
+                Icons.calendar_today,
+                selectDate,
+              ),
+
               const SizedBox(height: 16),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: buildPickerField(
+                      'Start Time',
+                      _startTime == null
+                          ? 'Select Start Time'
+                          : _startTime!.format(context),
+                      Icons.access_time,
+                      selectStartTime,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: buildPickerField(
+                      'End Time',
+                      _endTime == null
+                          ? 'Select End Time'
+                          : _endTime!.format(context),
+                      Icons.access_time,
+                      selectEndTime,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 24),
 
               buildReadOnlyField(
                 'Number of Students',
@@ -523,49 +567,6 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
                     ),
                   );
                 },
-              ),
-
-              const SizedBox(height: 24),
-
-              buildSectionTitle('Session Schedule'),
-              const SizedBox(height: 12),
-
-              buildPickerField(
-                'Session Date',
-                _selectedDate == null
-                    ? 'Select Session Date'
-                    : DateFormat('dd MMM yyyy')
-                        .format(_selectedDate!),
-                Icons.calendar_today,
-                selectDate,
-              ),
-
-              const SizedBox(height: 16),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: buildPickerField(
-                      'Start Time',
-                      _startTime == null
-                          ? 'Select Start Time'
-                          : _startTime!.format(context),
-                      Icons.access_time,
-                      selectStartTime,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: buildPickerField(
-                      'End Time',
-                      _endTime == null
-                          ? 'Select End Time'
-                          : _endTime!.format(context),
-                      Icons.access_time,
-                      selectEndTime,
-                    ),
-                  ),
-                ],
               ),
 
               const SizedBox(height: 24),
