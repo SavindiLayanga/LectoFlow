@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../core/database/database_helper.dart';
@@ -8,6 +7,18 @@ import 'api_service.dart';
 class ClassService {
   final DatabaseHelper _databaseHelper = DatabaseHelper.instance;
   final ApiService _apiService = ApiService();
+
+  Future<String> getNextClassId() async {
+    final response = await _apiService.get('/api/classes/next-id');
+
+    final classId = response['classId'];
+
+    if (classId == null || classId.toString().isEmpty) {
+      throw Exception('Failed to generate Class ID.');
+    }
+
+    return classId.toString();
+  }
 
   Future<int> addClass(ClassModel classModel) async {
     final response = await _apiService.post(
@@ -22,6 +33,7 @@ class ClassService {
     }
 
     final updatedClass = classModel.copyWith(
+      classId: response['classId']?.toString() ?? classModel.classId,
       mongoId: mongoId.toString(),
     );
 
