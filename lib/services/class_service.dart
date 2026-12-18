@@ -9,15 +9,24 @@ class ClassService {
   final ApiService _apiService = ApiService();
 
   Future<String> getNextClassId() async {
-    final response = await _apiService.get('/api/classes/next-id');
+    try {
+      debugPrint('Generating next Class ID...');
 
-    final classId = response['classId'];
+      final response = await _apiService.get('/api/classes/next-id');
 
-    if (classId == null || classId.toString().isEmpty) {
-      throw Exception('Failed to generate Class ID.');
+      debugPrint('Next Class ID response: $response');
+
+      final classId = response['classId'];
+
+      if (classId == null || classId.toString().isEmpty) {
+        throw Exception('Class ID was not returned by backend.');
+      }
+
+      return classId.toString();
+    } catch (e) {
+      debugPrint('GET NEXT CLASS ID ERROR: $e');
+      rethrow;
     }
-
-    return classId.toString();
   }
 
   Future<int> addClass(ClassModel classModel) async {
