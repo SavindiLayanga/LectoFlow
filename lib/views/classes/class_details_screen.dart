@@ -68,6 +68,26 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
     }
   }
 
+  Future<void> _openEditSession(
+    Map<String, dynamic> session,
+  ) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddSessionScreen(
+          classData: widget.classData,
+          sessionData: session,
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+
+    if (result == true) {
+      _refreshSessions();
+    }
+  }
+
   String _formatDate(String? date) {
     if (date == null || date.isEmpty) {
       return 'Date unavailable';
@@ -98,7 +118,8 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
       final displayHour =
           hour % 12 == 0 ? 12 : hour % 12;
 
-      return '${displayHour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')} $period';
+      return '${displayHour.toString().padLeft(2, '0')}:'
+          '${minute.toString().padLeft(2, '0')} $period';
     } catch (e) {
       return time;
     }
@@ -123,37 +144,27 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-
       appBar: AppBar(
         title: const Text('Class Details'),
         backgroundColor: AppColors.classes,
         foregroundColor: Colors.white,
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-
           children: [
-
             Card(
               color: AppColors.surface,
               elevation: 2,
-
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
-
               child: Padding(
                 padding: const EdgeInsets.all(16),
-
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-
                   children: [
-
                     Text(
                       classData.className,
                       style: const TextStyle(
@@ -184,7 +195,6 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
 
                     Align(
                       alignment: Alignment.centerRight,
-
                       child: OutlinedButton.icon(
                         onPressed: () async {
                           await Navigator.push(
@@ -201,37 +211,28 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
 
                           Navigator.pop(context, true);
                         },
-
                         icon: const Icon(
                           Icons.edit_outlined,
                           size: 16,
                         ),
-
                         label: const Text('Edit Class'),
-
                         style: OutlinedButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: AppColors.classes,
-
                           side: BorderSide(
                             color: AppColors.classes,
                             width: 1,
                           ),
-
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 8,
                           ),
-
                           minimumSize: Size.zero,
-
                           tapTargetSize:
                               MaterialTapTargetSize.shrinkWrap,
-
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
-
                           textStyle: const TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -248,7 +249,6 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
 
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
               children: [
                 const Text(
                   'Class Sessions',
@@ -258,7 +258,6 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                     color: AppColors.textPrimary,
                   ),
                 ),
-
                 IconButton(
                   onPressed: _refreshSessions,
                   icon: const Icon(Icons.refresh),
@@ -272,9 +271,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
 
             FutureBuilder<List<dynamic>>(
               future: _sessionsFuture ?? Future.value([]),
-
               builder: (context, snapshot) {
-
                 if (snapshot.connectionState ==
                     ConnectionState.waiting) {
                   return const Center(
@@ -288,28 +285,22 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                 if (snapshot.hasError) {
                   return Card(
                     color: AppColors.surface,
-
                     child: Padding(
                       padding: const EdgeInsets.all(16),
-
                       child: Column(
                         children: [
-
                           const Icon(
                             Icons.error_outline,
                             color: Colors.red,
                             size: 35,
                           ),
-
                           const SizedBox(height: 8),
-
                           const Text(
                             'Unable to load sessions.',
                             style: TextStyle(
                               color: Colors.red,
                             ),
                           ),
-
                           TextButton.icon(
                             onPressed: _refreshSessions,
                             icon: const Icon(Icons.refresh),
@@ -326,14 +317,11 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                 if (sessions.isEmpty) {
                   return Card(
                     color: AppColors.surface,
-
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
-
                     child: const Padding(
                       padding: EdgeInsets.all(20),
-
                       child: Center(
                         child: Column(
                           children: [
@@ -342,9 +330,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                               size: 40,
                               color: AppColors.textSecondary,
                             ),
-
                             SizedBox(height: 8),
-
                             Text(
                               'No sessions added yet.',
                               style: TextStyle(
@@ -361,9 +347,10 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                 return Column(
                   children: List.generate(
                     sessions.length,
-
                     (index) {
-                      final session = sessions[index];
+                      final session = Map<String, dynamic>.from(
+                        sessions[index] as Map,
+                      );
 
                       final date =
                           session['date']?.toString();
@@ -378,86 +365,105 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                           session['status']?.toString() ??
                               'Upcoming';
 
-                      return Card(
-                        color: AppColors.surface,
-                        elevation: 2,
-
-                        margin: const EdgeInsets.only(
-                          bottom: 12,
-                        ),
-
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-
-                        child: Padding(
-                          padding: const EdgeInsets.all(16),
-
-                          child: Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
-
-                            children: [
-
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-
-                                children: [
-
-                                  Text(
-                                    'Session ${index + 1}',
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-
-                                  Container(
-                                    padding:
-                                        const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 5,
-                                    ),
-
-                                    decoration: BoxDecoration(
-                                      color: _statusColor(status)
-                                          .withOpacity(0.12),
-
-                                      borderRadius:
-                                          BorderRadius.circular(20),
-                                    ),
-
-                                    child: Text(
-                                      status,
-                                      style: TextStyle(
-                                        color: _statusColor(status),
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
+                      return InkWell(
+                        onTap: () {
+                          _openEditSession(session);
+                        },
+                        borderRadius: BorderRadius.circular(14),
+                        child: Card(
+                          color: AppColors.surface,
+                          elevation: 2,
+                          margin: const EdgeInsets.only(
+                            bottom: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      'Session ${index + 1}',
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.textPrimary,
                                       ),
                                     ),
+                                    Container(
+                                      padding:
+                                          const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: _statusColor(status)
+                                            .withOpacity(0.12),
+                                        borderRadius:
+                                            BorderRadius.circular(20),
+                                      ),
+                                      child: Text(
+                                        status,
+                                        style: TextStyle(
+                                          color: _statusColor(status),
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                const Divider(height: 24),
+
+                                _sessionInfo(
+                                  Icons.calendar_month,
+                                  'Date',
+                                  _formatDate(date),
+                                ),
+
+                                const SizedBox(height: 12),
+
+                                _sessionInfo(
+                                  Icons.access_time,
+                                  'Time',
+                                  '${_formatTime(startTime)} - '
+                                      '${_formatTime(endTime)}',
+                                ),
+
+                                const SizedBox(height: 10),
+
+                                const Align(
+                                  alignment: Alignment.centerRight,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.edit_outlined,
+                                        size: 15,
+                                        color: AppColors.classes,
+                                      ),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        'Tap to edit',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: AppColors.classes,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-
-                              const Divider(height: 24),
-
-        
-                              _sessionInfo(
-                                Icons.calendar_month,
-                                'Date',
-                                _formatDate(date),
-                              ),
-
-                              const SizedBox(height: 12),
-
-                              _sessionInfo(
-                                Icons.access_time,
-                                'Time',
-                                '${_formatTime(startTime)} - ${_formatTime(endTime)}',
-                              ),
-                            ],
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       );
@@ -471,27 +477,20 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
 
             SizedBox(
               width: double.infinity,
-
               child: ElevatedButton.icon(
                 onPressed: _openAddSession,
-
                 icon: const Icon(Icons.add),
-
                 label: const Text('Add Session'),
-
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.classes,
                   foregroundColor: Colors.white,
-
                   padding: const EdgeInsets.all(15),
-
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
             ),
-
           ],
         ),
       ),
@@ -501,13 +500,10 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
   Widget _buildDetail(String title, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-
       child: Row(
         children: [
-
           SizedBox(
             width: 110,
-
             child: Text(
               title,
               style: const TextStyle(
@@ -515,7 +511,6 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
               ),
             ),
           ),
-
           Expanded(
             child: Text(
               value,
@@ -537,22 +532,18 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
   ) {
     return Row(
       children: [
-
         Icon(
           icon,
           size: 19,
           color: AppColors.classes,
         ),
-
         const SizedBox(width: 10),
-
         Text(
           '$title: ',
           style: const TextStyle(
             color: AppColors.textSecondary,
           ),
         ),
-
         Expanded(
           child: Text(
             value,
