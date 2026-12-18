@@ -3,15 +3,12 @@ import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
 class DatabaseHelper {
-
-  // Singleton
   static final DatabaseHelper instance = DatabaseHelper._init();
 
   static Database? _database;
 
   DatabaseHelper._init();
 
-  // Get Database
   Future<Database> get database async {
     if (_database != null) {
       return _database!;
@@ -27,12 +24,13 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 6,
+      version: 7,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
   }
 
+  // Create Database
   Future<void> _createDatabase(
     Database db,
     int version,
@@ -44,7 +42,8 @@ class DatabaseHelper {
         classId TEXT NOT NULL,
         studentsCount INTEGER NOT NULL,
         grade TEXT NOT NULL DEFAULT '',
-        hallNumber TEXT NOT NULL,
+        batchNumber TEXT NOT NULL DEFAULT '',
+        hallNumber TEXT NOT NULL DEFAULT '',
         classDate TEXT,
         startTime TEXT,
         endTime TEXT,
@@ -68,13 +67,11 @@ class DatabaseHelper {
     );
   }
 
-  // Upgrade Database
   Future<void> _upgradeDatabase(
     Database db,
     int oldVersion,
     int newVersion,
   ) async {
-
     if (oldVersion < 2) {
       await db.execute(
         'ALTER TABLE classes ADD COLUMN classDate TEXT',
@@ -90,15 +87,19 @@ class DatabaseHelper {
     }
 
     if (oldVersion < 3) {
-      await db.execute(
-        'ALTER TABLE classes ADD COLUMN mongoId TEXT',
-      );
+      if (!await _columnExists(db, 'mongoId')) {
+        await db.execute(
+          'ALTER TABLE classes ADD COLUMN mongoId TEXT',
+        );
+      }
     }
 
     if (oldVersion < 4) {
-      await db.execute(
-        'ALTER TABLE classes ADD COLUMN dailyFee REAL DEFAULT 0',
-      );
+      if (!await _columnExists(db, 'dailyFee')) {
+        await db.execute(
+          'ALTER TABLE classes ADD COLUMN dailyFee REAL DEFAULT 0',
+        );
+      }
     }
 
     if (!await _columnExists(db, 'grade')) {
@@ -106,6 +107,98 @@ class DatabaseHelper {
         "ALTER TABLE classes ADD COLUMN grade TEXT NOT NULL DEFAULT ''",
       );
     }
+
+    if (!await _columnExists(db, 'isCancelled')) {
+      await db.execute(
+        'ALTER TABLE classes ADD COLUMN isCancelled INTEGER DEFAULT 0',
+      );
+    }
+
+    if (oldVersion < 7) {
+      await _rebuildClassesTable(db);
+    }
+  }
+
+  Future<void> _rebuildClassesTable(Database db) async {
+    final result = await db.rawQuery(
+      'PRAGMA table_info(classes)',
+    );
+
+    final existingColumns = result
+        .map((column) => column['name'].toString())
+        .toSet();
+
+    await db.execute('''
+      CREATE TABLE classes_new (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        className TEXT NOT NULL,
+        classId TEXT NOT NULL,
+        studentsCount INTEGER NOT NULL,
+        grade TEXT NOT NULL DEFAULT '',
+        batchNumber TEXT NOT NULL DEFAULT '',
+        hallNumber TEXT NOT NULL DEFAULT '',
+        classDate TEXT,
+        startTime TEXT,
+        endTime TEXT,
+        isCancelled INTEGER DEFAULT 0,
+        mongoId TEXT,
+        dailyFee REAL DEFAULT 0
+      )
+    ''');
+
+    final expressions = <String, String>{
+      'id': existingColumns.contains('id') ? 'id' : 'NULL',
+      'className': existingColumns.contains('className')
+          ? 'className'
+          : "''",
+      'classId': existingColumns.contains('classId')
+          ? 'classId'
+          : "''",
+      'studentsCount': existingColumns.contains('studentsCount')
+          ? 'studentsCount'
+          : '0',
+      'grade': existingColumns.contains('grade')
+          ? "COALESCE(grade, '')"
+          : "''",
+      'batchNumber': existingColumns.contains('batchNumber')
+          ? "COALESCE(batchNumber, '')"
+          : "''",
+      'hallNumber': existingColumns.contains('hallNumber')
+          ? "COALESCE(hallNumber, '')"
+          : "''",
+      'classDate': existingColumns.contains('classDate')
+          ? 'classDate'
+          : 'NULL',
+      'startTime': existingColumns.contains('startTime')
+          ? 'startTime'
+          : 'NULL',
+      'endTime': existingColumns.contains('endTime')
+          ? 'endTime'
+          : 'NULL',
+      'isCancelled': existingColumns.contains('isCancelled')
+          ? 'COALESCE(isCancelled, 0)'
+          : '0',
+      'mongoId': existingColumns.contains('mongoId')
+          ? 'mongoId'
+          : 'NULL',
+      'dailyFee': existingColumns.contains('dailyFee')
+          ? 'COALESCE(dailyFee, 0)'
+          : '0',
+    };
+
+    final columns = expressions.keys.join(', ');
+    final values = expressions.values.join(', ');
+
+    await db.execute('''
+      INSERT INTO classes_new ($columns)
+      SELECT $values FROM classes
+    ''');
+
+    await db.execute('DROP TABLE classes');
+
+    await db.execute(
+      'ALTER TABLE classes_new RENAME TO classes',
+    );
   }
 
   Future<int> insertClass(Map<String, dynamic> data) async {
@@ -118,7 +211,6 @@ class DatabaseHelper {
     );
   }
 
-  // Get All Classes
   Future<List<Map<String, dynamic>>> getClasses() async {
     final db = await database;
 
@@ -128,7 +220,6 @@ class DatabaseHelper {
     );
   }
 
-  // Update Class
   Future<int> updateClass(
     int id,
     Map<String, dynamic> data,
@@ -143,7 +234,6 @@ class DatabaseHelper {
     );
   }
 
-  // Delete Class
   Future<int> deleteClass(int id) async {
     final db = await database;
 
