@@ -27,6 +27,41 @@ class _AddClassScreenState extends State<AddClassScreen> {
   );
 
   bool _isSaving = false;
+  bool _isLoadingClassId = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadNextClassId();
+  }
+
+  Future<void> _loadNextClassId() async {
+    try {
+      final classId = await context
+          .read<ClassViewModel>()
+          .getNextClassId();
+
+      if (!mounted) return;
+
+      setState(() {
+        _classIdController.text = classId;
+        _isLoadingClassId = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _isLoadingClassId = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to load Class ID: $e'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
 
   @override
   void dispose() {
@@ -40,6 +75,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
     String label,
     TextEditingController controller, {
     bool isNumber = false,
+    bool readOnly = false,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,11 +92,14 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
         TextFormField(
           controller: controller,
+          readOnly: readOnly,
           keyboardType: isNumber
               ? const TextInputType.numberWithOptions(decimal: true)
               : TextInputType.text,
           decoration: InputDecoration(
-            hintText: label,
+            hintText: _isLoadingClassId && readOnly
+                ? 'Generating Class ID...'
+                : label,
             prefixText: isNumber ? 'Rs. ' : null,
             filled: true,
             fillColor: Colors.white,
@@ -163,6 +202,15 @@ class _AddClassScreenState extends State<AddClassScreen> {
   }
 
   Future<void> saveClass() async {
+    if (_isLoadingClassId || _classIdController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please wait until Class ID is generated.'),
+        ),
+      );
+      return;
+    }
+
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -315,6 +363,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
               buildField(
                 'Class ID',
                 _classIdController,
+                readOnly: true,
               ),
 
               const SizedBox(height: 20),
