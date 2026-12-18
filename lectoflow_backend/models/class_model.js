@@ -20,7 +20,7 @@ const classSchema = new mongoose.Schema({
     },
     hallNumber: {
         type: String,
-        required: true
+        default: ''
     },
     dailyFee: {
         type: Number,
