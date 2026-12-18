@@ -1,3 +1,4 @@
+
 import 'package:flutter/foundation.dart';
 
 import '../core/database/database_helper.dart';
@@ -164,6 +165,8 @@ class ClassService {
 
   Future<int> deleteClass(int id) async {
     try {
+      debugPrint('DELETE CLASS STARTED: $id');
+
       final localClasses = await _getLocalClasses();
 
       final classData = localClasses.firstWhere(
@@ -172,11 +175,25 @@ class ClassService {
 
       final mongoId = classData.mongoId;
 
-      if (mongoId != null && mongoId.isNotEmpty) {
-        await _apiService.delete('/api/classes/$mongoId');
+      if (mongoId == null || mongoId.isEmpty) {
+        throw Exception('MongoDB Class ID not found.');
       }
 
-      return await _databaseHelper.deleteClass(id);
+      final response = await _apiService.delete(
+        '/api/classes/$mongoId',
+      );
+
+      debugPrint('MongoDB DELETE RESPONSE: $response');
+
+      final deletedRows = await _databaseHelper.deleteClass(id);
+
+      if (deletedRows == 0) {
+        throw Exception('Failed to delete class from local database.');
+      }
+
+      debugPrint('CLASS DELETED SUCCESSFULLY');
+
+      return deletedRows;
     } catch (e) {
       debugPrint('DELETE CLASS ERROR: $e');
       rethrow;
