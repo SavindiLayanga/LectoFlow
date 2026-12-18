@@ -52,6 +52,17 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
     });
   }
 
+  void _openViewStudents() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ViewClassStudentsScreen(
+          classData: widget.classData,
+        ),
+      ),
+    );
+  }
+
   Future<void> _openAddSession() async {
     final result = await Navigator.push(
       context,
