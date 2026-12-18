@@ -6,6 +6,7 @@ import '../../services/session_service.dart';
 
 import 'add_session_screen.dart';
 import 'edit_class_screen.dart';
+import 'view_class_students_screen.dart';
 
 class ClassDetailsScreen extends StatefulWidget {
   final ClassModel classData;
