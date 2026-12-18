@@ -33,7 +33,6 @@ class ClassService {
     }
 
     final updatedClass = classModel.copyWith(
-      classId: response['classId']?.toString() ?? classModel.classId,
       mongoId: mongoId.toString(),
     );
 
