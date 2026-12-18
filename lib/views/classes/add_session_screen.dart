@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -9,10 +8,12 @@ import '../../services/session_service.dart';
 
 class AddSessionScreen extends StatefulWidget {
   final ClassModel classData;
+  final Map<String, dynamic>? sessionData;
 
   const AddSessionScreen({
     super.key,
     required this.classData,
+    this.sessionData,
   });
 
   @override
@@ -32,11 +33,53 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
   TimeOfDay? _endTime;
 
   bool _isSaving = false;
+  bool _isDeleting = false;
+
+  bool get _isEditing => widget.sessionData != null;
 
   @override
   void initState() {
     super.initState();
+
     _enrollmentFuture = _loadEnrollments();
+
+    if (_isEditing) {
+      _loadSessionData();
+    }
+  }
+
+  void _loadSessionData() {
+    final session = widget.sessionData!;
+
+    try {
+      final date = session['date']?.toString();
+      final startTime = session['startTime']?.toString();
+      final endTime = session['endTime']?.toString();
+
+      if (date != null && date.isNotEmpty) {
+        _selectedDate = DateTime.parse(date);
+      }
+
+      if (startTime != null && startTime.isNotEmpty) {
+        final parts = startTime.split(':');
+
+        _startTime = TimeOfDay(
+          hour: int.parse(parts[0]),
+          minute: int.parse(parts[1]),
+        );
+      }
+
+      if (endTime != null && endTime.isNotEmpty) {
+        final parts = endTime.split(':');
+
+        _endTime = TimeOfDay(
+          hour: int.parse(parts[0]),
+          minute: int.parse(parts[1]),
+        );
+      }
+    } catch (e) {
+      debugPrint('Error loading session details: $e');
+    }
   }
 
   Future<List<dynamic>> _loadEnrollments() {
@@ -51,10 +94,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
     return _enrollmentService.getEnrollmentsByClass(mongoId);
   }
 
-  Widget buildReadOnlyField(
-    String label,
-    String value,
-  ) {
+  Widget buildReadOnlyField(String label, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -242,28 +282,43 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
       return;
     }
 
-    final mongoId = widget.classData.mongoId;
-
-    if (mongoId == null || mongoId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Class MongoDB ID not found.'),
-        ),
-      );
-      return;
-    }
+    final date = DateFormat('yyyy-MM-dd').format(_selectedDate!);
+    final startTime = formatTimeForDatabase(_startTime!);
+    final endTime = formatTimeForDatabase(_endTime!);
 
     setState(() {
       _isSaving = true;
     });
 
     try {
-      await _sessionService.addSession(
-        classMongoId: mongoId,
-        date: DateFormat('yyyy-MM-dd').format(_selectedDate!),
-        startTime: formatTimeForDatabase(_startTime!),
-        endTime: formatTimeForDatabase(_endTime!),
-      );
+      if (_isEditing) {
+        final sessionId =
+            widget.sessionData!['_id']?.toString();
+
+        if (sessionId == null || sessionId.isEmpty) {
+          throw Exception('Session ID not found.');
+        }
+
+        await _sessionService.updateSession(
+          sessionId: sessionId,
+          date: date,
+          startTime: startTime,
+          endTime: endTime,
+        );
+      } else {
+        final mongoId = widget.classData.mongoId;
+
+        if (mongoId == null || mongoId.isEmpty) {
+          throw Exception('Class MongoDB ID not found.');
+        }
+
+        await _sessionService.addSession(
+          classMongoId: mongoId,
+          date: date,
+          startTime: startTime,
+          endTime: endTime,
+        );
+      }
 
       if (!mounted) return;
 
@@ -271,7 +326,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
         _isSaving = false;
       });
 
-      showSuccessDialog();
+      _showSuccessDialog();
     } catch (e) {
       if (!mounted) return;
 
@@ -288,7 +343,89 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
     }
   }
 
-  void showSuccessDialog() {
+  Future<void> deleteSession() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete Session'),
+          content: const Text(
+            'Are you sure you want to delete this session? '
+            'This action cannot be undone.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true) return;
+
+    final sessionId = widget.sessionData?['_id']?.toString();
+
+    if (sessionId == null || sessionId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Session ID not found.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _isDeleting = true;
+    });
+
+    try {
+      await _sessionService.deleteSession(sessionId);
+
+      if (!mounted) return;
+
+      setState(() {
+        _isDeleting = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Session deleted successfully.'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _isDeleting = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to delete session: $e'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
+  void _showSuccessDialog() {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -306,19 +443,23 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
                 size: 55,
               ),
               const SizedBox(height: 15),
-              const Text(
-                'Session Added Successfully!',
+              Text(
+                _isEditing
+                    ? 'Session Updated Successfully!'
+                    : 'Session Added Successfully!',
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Your class session has been added successfully.',
+              Text(
+                _isEditing
+                    ? 'Your session details have been updated.'
+                    : 'Your class session has been added successfully.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.grey,
                   fontSize: 13,
                 ),
@@ -355,7 +496,9 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Add New Session'),
+        title: Text(
+          _isEditing ? 'Edit Session' : 'Add New Session',
+        ),
         backgroundColor: Colors.white,
         elevation: 0,
       ),
@@ -575,7 +718,9 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: _isSaving ? null : saveSession,
+                  onPressed: (_isSaving || _isDeleting)
+                      ? null
+                      : saveSession,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.classes,
                     foregroundColor: Colors.white,
@@ -592,15 +737,48 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
                             strokeWidth: 2,
                           ),
                         )
-                      : const Text(
-                          'Save Session',
-                          style: TextStyle(
+                      : Text(
+                          _isEditing ? 'Save Changes' : 'Save Session',
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                 ),
               ),
+
+              if (_isEditing) ...[
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton.icon(
+                    onPressed: (_isSaving || _isDeleting)
+                        ? null
+                        : deleteSession,
+                    icon: _isDeleting
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.red,
+                            ),
+                          )
+                        : const Icon(Icons.delete_outline),
+                    label: Text(
+                      _isDeleting ? 'Deleting...' : 'Delete Session',
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.red,
+                      side: const BorderSide(color: Colors.red),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
 
               const SizedBox(height: 20),
             ],
