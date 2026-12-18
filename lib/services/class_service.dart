@@ -33,6 +33,7 @@ class ClassService {
     }
 
     final updatedClass = classModel.copyWith(
+      classId: response['classId']?.toString() ?? classModel.classId,
       mongoId: mongoId.toString(),
     );
 
@@ -42,63 +43,86 @@ class ClassService {
   }
 
   Future<List<ClassModel>> getAllClasses() async {
-    final classList = await _getLocalClasses();
-
     try {
       final response = await _apiService.get('/api/classes');
 
       final List<dynamic> mongoClasses = response;
 
-      for (final localClass in classList) {
+      final localClasses = await _getLocalClasses();
+
+      for (final item in mongoClasses) {
+        final remoteClass = ClassModel.fromJson(
+          Map<String, dynamic>.from(item),
+        );
+
+        final existingLocal = localClasses.where(
+          (local) => local.classId.trim() == remoteClass.classId.trim(),
+        ).toList();
+
+        if (existingLocal.isEmpty) {
+          await _databaseHelper.insertClass(remoteClass.toMap());
+
+          debugPrint(
+            'Imported ${remoteClass.className} from MongoDB',
+          );
+        } else {
+          final localClass = existingLocal.first;
+
+          if (localClass.id != null) {
+            await _databaseHelper.updateClass(
+              localClass.id!,
+              {
+                'mongoId': remoteClass.mongoId,
+              },
+            );
+          }
+        }
+      }
+
+      final updatedLocalClasses = await _getLocalClasses();
+
+      for (final localClass in updatedLocalClasses) {
         if (localClass.mongoId != null &&
             localClass.mongoId!.isNotEmpty) {
           continue;
         }
 
-        final matchingClasses = mongoClasses.where((item) {
+        final matchingRemote = mongoClasses.where((item) {
           return item['classId'].toString().trim() ==
               localClass.classId.trim();
         }).toList();
 
-        String? mongoId;
+        if (matchingRemote.isNotEmpty) {
+          continue;
+        }
 
-        if (matchingClasses.isNotEmpty) {
-          mongoId = matchingClasses.first['_id']?.toString();
-        } else {
-          if (localClass.classDate == null ||
-              localClass.startTime == null ||
-              localClass.endTime == null) {
-            debugPrint(
-              'Cannot sync ${localClass.className}: date/time missing',
-            );
-            continue;
-          }
-
+        try {
           final newResponse = await _apiService.post(
             '/api/classes',
             localClass.toJson(),
           );
 
-          mongoId = newResponse['_id']?.toString();
-        }
+          final mongoId = newResponse['_id']?.toString();
 
-        if (mongoId != null && localClass.id != null) {
-          final result = await _databaseHelper.updateClass(
-            localClass.id!,
-            {'mongoId': mongoId},
-          );
-
+          if (mongoId != null && localClass.id != null) {
+            await _databaseHelper.updateClass(
+              localClass.id!,
+              {'mongoId': mongoId},
+            );
+          }
+        } catch (e) {
           debugPrint(
-            'Synced ${localClass.className}: $mongoId, updated rows: $result',
+            'Failed to sync ${localClass.className}: $e',
           );
         }
       }
-    } catch (e) {
-      debugPrint('Class sync failed: $e');
-      rethrow;
-    }
 
-    return await _getLocalClasses();
+      return await _getLocalClasses();
+    } catch (e) {
+      debugPrint('Class loading/sync failed: $e');
+
+      return await _getLocalClasses();
+    }
   }
 
   Future<List<ClassModel>> _getLocalClasses() async {
