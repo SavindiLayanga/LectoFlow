@@ -77,15 +77,15 @@ class ClassModel {
 
   factory ClassModel.fromJson(Map<String, dynamic> json) {
     return ClassModel(
-      mongoId: json['_id'] as String?,
-      className: json['className'] as String,
-      classId: json['classId'] as String,
+      mongoId: json['_id']?.toString(),
+      className: json['className']?.toString() ?? '',
+      classId: json['classId']?.toString() ?? '',
       studentsCount: (json['studentsCount'] as num?)?.toInt() ?? 0,
-      grade: json['grade'] as String,
-      hallNumber: json['hallNumber'] as String? ?? '',
-      classDate: json['classDate'] as String?,
-      startTime: json['startTime'] as String?,
-      endTime: json['endTime'] as String?,
+      grade: json['grade']?.toString() ?? '',
+      hallNumber: json['hallNumber']?.toString() ?? '',
+      classDate: json['classDate']?.toString(),
+      startTime: json['startTime']?.toString(),
+      endTime: json['endTime']?.toString(),
       isCancelled: json['isCancelled'] == true ||
           json['isCancelled'] == 1 ||
           json['isCancelled'] == 'true',
