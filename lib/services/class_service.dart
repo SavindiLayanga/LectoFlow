@@ -60,31 +60,44 @@ class ClassService {
       final localClasses = await _getLocalClasses();
 
       for (final item in mongoClasses) {
-        final remoteClass = ClassModel.fromJson(
-          Map<String, dynamic>.from(item),
-        );
-
-        final existingLocal = localClasses.where(
-          (local) => local.classId.trim() == remoteClass.classId.trim(),
-        ).toList();
-
-        if (existingLocal.isEmpty) {
-          await _databaseHelper.insertClass(remoteClass.toMap());
-
-          debugPrint(
-            'Imported ${remoteClass.className} from MongoDB',
+        try {
+          final remoteClass = ClassModel.fromJson(
+            Map<String, dynamic>.from(item),
           );
-        } else {
-          final localClass = existingLocal.first;
 
-          if (localClass.id != null) {
-            await _databaseHelper.updateClass(
-              localClass.id!,
-              {
-                'mongoId': remoteClass.mongoId,
-              },
-            );
+          if (remoteClass.classId.trim().isEmpty) {
+            debugPrint('Skipped a class with an empty Class ID');
+            continue;
           }
+
+          final existingLocal = localClasses.where(
+            (local) => local.classId.trim() == remoteClass.classId.trim(),
+          ).toList();
+
+          if (existingLocal.isEmpty) {
+            await _databaseHelper.insertClass(remoteClass.toMap());
+            localClasses.add(remoteClass);
+
+            debugPrint(
+              'Imported ${remoteClass.className} from MongoDB',
+            );
+          } else {
+            final localClass = existingLocal.first;
+            final mongoId = remoteClass.mongoId;
+
+            if (localClass.id != null &&
+                mongoId != null &&
+                mongoId.isNotEmpty) {
+              await _databaseHelper.updateClass(
+                localClass.id!,
+                {
+                  'mongoId': mongoId,
+                },
+              );
+            }
+          }
+        } catch (e) {
+          debugPrint('Failed to import one class: $e');
         }
       }
 
