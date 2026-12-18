@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../models/class_model.dart';
 import '../services/class_service.dart';
@@ -18,7 +17,16 @@ class ClassViewModel extends ChangeNotifier {
 
   String? get errorMessage => _errorMessage;
 
-  // Load all classes
+  Future<String> getNextClassId() async {
+    try {
+      return await _classService.getNextClassId();
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      rethrow;
+    }
+  }
+
   Future<void> loadClasses() async {
     _isLoading = true;
     _errorMessage = null;
@@ -37,7 +45,6 @@ class ClassViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Add class
   Future<bool> addClass(ClassModel classModel) async {
     try {
       await _classService.addClass(classModel);
@@ -53,7 +60,6 @@ class ClassViewModel extends ChangeNotifier {
     }
   }
 
-  // Update class
   Future<bool> updateClass(ClassModel classModel) async {
     try {
       await _classService.updateClass(classModel);
@@ -69,7 +75,6 @@ class ClassViewModel extends ChangeNotifier {
     }
   }
 
-  // Delete class
   Future<bool> deleteClass(int id) async {
     try {
       await _classService.deleteClass(id);
