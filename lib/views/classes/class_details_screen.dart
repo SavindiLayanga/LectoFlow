@@ -348,15 +348,25 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
   }) {
     return OutlinedButton.icon(
       onPressed: onPressed,
-      icon: Icon(icon, size: 16),
+      icon: Icon(
+        icon,
+        size: 16,
+        color: AppColors.primary,
+      ),
       label: Text(
         label,
-        style: const TextStyle(fontSize: 12),
+        style: const TextStyle(
+          fontSize: 12,
+          color: AppColors.primary,
+        ),
       ),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.primary,
         backgroundColor: Colors.white,
-        side: const BorderSide(color: AppColors.primary),
+        side: const BorderSide(
+          color: AppColors.primary,
+          width: 1.2,
+        ),
         padding: const EdgeInsets.symmetric(
           horizontal: 10,
           vertical: 10,
@@ -374,7 +384,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Class Details'),
-        backgroundColor: AppColors.primary,
+        backgroundColor: AppColors.classes,
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -413,8 +423,8 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                       widget.classData.grade,
                     ),
                     _buildDetail(
-                      'Hall Number',
-                      widget.classData.hallNumber,
+                      'Daily Fee',
+                      'Rs. ${widget.classData.dailyFee.toStringAsFixed(2)}',
                     ),
                     Row(
                       children: [
@@ -521,7 +531,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                 icon: const Icon(Icons.add),
                 label: const Text('Add Session'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.classes,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
