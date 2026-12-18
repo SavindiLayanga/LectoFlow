@@ -41,7 +41,8 @@ const generateClassId = async () => {
         ],
         {
             new: true,
-            upsert: true
+            upsert: true,
+            updatePipeline: true
         }
     );
 
