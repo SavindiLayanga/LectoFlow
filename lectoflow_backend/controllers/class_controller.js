@@ -1,10 +1,58 @@
+
 const Class = require('../models/class_model');
+const ClassCounter = require('../models/class_counter_model');
 const ClassSession = require('../models/class_session_model');
 const Enrollment = require('../models/enrollment_model');
 const Attendance = require('../models/attendance_model');
 const Fee = require('../models/fee_model');
 
-// Get all classes
+// Generate next Class ID - validation
+const generateClassId = async () => {
+    const existingClasses = await Class.find({
+        classId: /^C\d+$/i
+    }).select('classId').lean();
+
+    let maxNumber = 0;
+
+    existingClasses.forEach((item) => {
+        const number = parseInt(
+            item.classId.substring(1),
+            10
+        );
+
+        if (!isNaN(number) && number > maxNumber) {
+            maxNumber = number;
+        }
+    });
+
+    const counter = await ClassCounter.findOneAndUpdate(
+        { _id: 'classId' },
+        [
+            {
+                $set: {
+                    seq: {
+                        $add: [
+                            {
+                                $max: [
+                                    { $ifNull: ['$seq', 0] },
+                                    maxNumber
+                                ]
+                            },
+                            1
+                        ]
+                    }
+                }
+            }
+        ],
+        {
+            new: true,
+            upsert: true
+        }
+    );
+
+    return `C${String(counter.seq).padStart(3, '0')}`;
+}
+
 const getAllClasses = async (req, res) => {
     try {
         const classes = await Class.find();
@@ -14,7 +62,6 @@ const getAllClasses = async (req, res) => {
     }
 };
 
-// Get one class by mongoID
 const getClassById = async (req, res) => {
     try {
         const classData = await Class.findById(req.params.id);
@@ -31,7 +78,6 @@ const getClassById = async (req, res) => {
     }
 };
 
-//get one class by class id
 const getClassByClassId = async (req, res) => {
     try {
         const classData = await Class.findOne({
@@ -43,25 +89,32 @@ const getClassByClassId = async (req, res) => {
                 message: 'Class not found'
             });
         }
+
         res.status(200).json(classData);
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
 };
 
-// Add new class
 const addClass = async (req, res) => {
     try {
-        const newClass = new Class(req.body);
+        const generatedClassId = await generateClassId();
+
+        const newClass = new Class({
+            ...req.body,
+            classId: generatedClassId
+        });
+
         const savedClass = await newClass.save();
 
         res.status(201).json(savedClass);
     } catch (error) {
-        res.status(400).json({ message: error.message });
+        res.status(400).json({
+            message: error.message
+        });
     }
 };
 
-// Update class
 const updateClass = async (req, res) => {
     try {
         const updatedClass = await Class.findByIdAndUpdate(
@@ -82,7 +135,6 @@ const updateClass = async (req, res) => {
     }
 };
 
-// Delete class
 const deleteClass = async (req, res) => {
     try {
         const classId = req.params.id;
@@ -122,7 +174,6 @@ const deleteClass = async (req, res) => {
     }
 };
 
-// Export functions
 module.exports = {
     getAllClasses,
     getClassById,
