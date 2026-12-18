@@ -1,7 +1,5 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
@@ -19,7 +17,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
   final _classNameController = TextEditingController();
   final _classIdController = TextEditingController();
-  final _hallController = TextEditingController();
+  final _dailyFeeController = TextEditingController();
 
   String? _selectedGrade;
 
@@ -30,22 +28,18 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
   bool _isSaving = false;
 
-  DateTime? _selectedDate;
-  TimeOfDay? _startTime;
-  TimeOfDay? _endTime;
-
   @override
   void dispose() {
     _classNameController.dispose();
     _classIdController.dispose();
-    _hallController.dispose();
+    _dailyFeeController.dispose();
     super.dispose();
   }
 
   Widget buildField(
     String label,
     TextEditingController controller, {
-    TextInputType keyboardType = TextInputType.text,
+    bool isNumber = false,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,9 +56,12 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
         TextFormField(
           controller: controller,
-          keyboardType: keyboardType,
+          keyboardType: isNumber
+              ? const TextInputType.numberWithOptions(decimal: true)
+              : TextInputType.text,
           decoration: InputDecoration(
             hintText: label,
+            prefixText: isNumber ? 'Rs. ' : null,
             filled: true,
             fillColor: Colors.white,
             contentPadding: const EdgeInsets.symmetric(
@@ -89,72 +86,16 @@ class _AddClassScreenState extends State<AddClassScreen> {
               return 'Required';
             }
 
+            if (isNumber) {
+              final fee = double.tryParse(value.trim());
+
+              if (fee == null || fee < 0) {
+                return 'Please enter a valid fee';
+              }
+            }
+
             return null;
           },
-        ),
-      ],
-    );
-  }
-
-  Widget buildPickerField(
-    String label,
-    String value,
-    IconData icon,
-    VoidCallback onTap,
-  ) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-
-        const SizedBox(height: 8),
-
-        InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(10),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 14,
-            ),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(
-                color: const Color(0xFFE2E8F0),
-              ),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  icon,
-                  color: AppColors.textSecondary,
-                  size: 20,
-                ),
-
-                const SizedBox(width: 8),
-
-                Expanded(
-                  child: Text(
-                    value,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: value == 'Select $label'
-                          ? Colors.grey
-                          : AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
         ),
       ],
     );
@@ -221,84 +162,8 @@ class _AddClassScreenState extends State<AddClassScreen> {
     );
   }
 
-  Future<void> selectDate() async {
-    final pickedDate = await showDatePicker(
-      context: context,
-      initialDate: _selectedDate ?? DateTime.now(),
-      firstDate: DateTime(2020),
-      lastDate: DateTime(2100),
-    );
-
-    if (pickedDate != null) {
-      setState(() {
-        _selectedDate = pickedDate;
-      });
-    }
-  }
-
-  Future<void> selectStartTime() async {
-    final pickedTime = await showTimePicker(
-      context: context,
-      initialTime: _startTime ?? TimeOfDay.now(),
-    );
-
-    if (pickedTime != null) {
-      setState(() {
-        _startTime = pickedTime;
-      });
-    }
-  }
-
-  Future<void> selectEndTime() async {
-    final pickedTime = await showTimePicker(
-      context: context,
-      initialTime: _endTime ?? TimeOfDay.now(),
-    );
-
-    if (pickedTime != null) {
-      setState(() {
-        _endTime = pickedTime;
-      });
-    }
-  }
-
-  String formatTimeForDatabase(TimeOfDay time) {
-    final hour = time.hour.toString().padLeft(2, '0');
-    final minute = time.minute.toString().padLeft(2, '0');
-
-    return '$hour:$minute';
-  }
-
   Future<void> saveClass() async {
     if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    if (_selectedDate == null ||
-        _startTime == null ||
-        _endTime == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select class date and time.'),
-        ),
-      );
-
-      return;
-    }
-
-    final startMinutes =
-        _startTime!.hour * 60 + _startTime!.minute;
-
-    final endMinutes =
-        _endTime!.hour * 60 + _endTime!.minute;
-
-    if (endMinutes <= startMinutes) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('End time must be after start time.'),
-        ),
-      );
-
       return;
     }
 
@@ -311,10 +176,11 @@ class _AddClassScreenState extends State<AddClassScreen> {
       classId: _classIdController.text.trim(),
       studentsCount: 0,
       grade: _selectedGrade!,
-      hallNumber: _hallController.text.trim(),
-      classDate: DateFormat('yyyy-MM-dd').format(_selectedDate!),
-      startTime: formatTimeForDatabase(_startTime!),
-      endTime: formatTimeForDatabase(_endTime!),
+      dailyFee: double.parse(_dailyFeeController.text.trim()),
+      hallNumber: '',
+      classDate: '',
+      startTime: '',
+      endTime: '',
     );
 
     try {
@@ -357,7 +223,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
     }
   }
 
-  // Success Dialog
   void showSuccessDialog() {
     showDialog(
       context: context,
@@ -424,7 +289,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
     );
   }
 
-  // Main UI
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -455,76 +319,17 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
               const SizedBox(height: 20),
 
-              Row(
-                children: [
-                  Expanded(
-                    child: buildGradeDropdown(),
-                  ),
+              buildGradeDropdown(),
 
-                  const SizedBox(width: 16),
+              const SizedBox(height: 20),
 
-                  Expanded(
-                    child: buildField(
-                      'Hall Number',
-                      _hallController,
-                    ),
-                  ),
-                ],
+              buildField(
+                'Daily Fee',
+                _dailyFeeController,
+                isNumber: true,
               ),
 
-              const SizedBox(height: 24),
-
-              const Text(
-                'Class Schedule',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              buildPickerField(
-                'Class Date',
-                _selectedDate == null
-                    ? 'Select Class Date'
-                    : DateFormat('dd MMM yyyy')
-                        .format(_selectedDate!),
-                Icons.calendar_today,
-                selectDate,
-              ),
-
-              const SizedBox(height: 16),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: buildPickerField(
-                      'Start Time',
-                      _startTime == null
-                          ? 'Select Start Time'
-                          : _startTime!.format(context),
-                      Icons.access_time,
-                      selectStartTime,
-                    ),
-                  ),
-
-                  const SizedBox(width: 16),
-
-                  Expanded(
-                    child: buildPickerField(
-                      'End Time',
-                      _endTime == null
-                          ? 'Select End Time'
-                          : _endTime!.format(context),
-                      Icons.access_time,
-                      selectEndTime,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 24),
+              const SizedBox(height: 30),
 
               SizedBox(
                 width: double.infinity,
