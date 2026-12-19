@@ -73,30 +73,6 @@ The application is developed using Flutter and follows an offline-first approach
 - Postman
 - Git & GitHub
 
-## 🏗️ System Architecture
-
-LectoFlow uses a Flutter frontend connected to a Node.js and Express.js backend.
-
-MongoDB is used for online data storage, while SQLite provides local storage for offline functionality.
-
-```text
-          Flutter Mobile Application
-                    |
-              Provider
-                    |
-               Services
-                    |
-          -------------------
-          |                 |
-       SQLite          REST API
-     Local Storage         |
-                       Express.js
-                           |
-                        Mongoose
-                           |
-                        MongoDB
-```
-
 ## 🚀 Getting Started
 
 ### Prerequisites
@@ -177,26 +153,11 @@ The generated APK can be found at:
 ```text
 build/app/outputs/flutter-apk/app-release.apk
 ```
-
-## 🎨 UI Theme
-
-LectoFlow uses a clean and modern interface with an Indigo-based colour scheme.
-
-| Colour | Hex Code |
-|---|---|
-| Primary | `#4F46E5` |
-| Secondary | `#818CF8` |
-| Background | `#F8FAFC` |
-| Text | `#1E293B` |
-| Success | `#10B981` |
-| Warning | `#F59E0B` |
-| Danger | `#EF4444` |
-
 ## 👩‍💻 Author
 
 **Savindi Layanga**
 
-GitHub: [Your GitHub Profile](https://github.com/your-username)
+GitHub: [Savindi Layanga](https://github.com/SavindiLayanga)
 
 ## 📄 License
 
