@@ -4,6 +4,7 @@ import '../services/student_service.dart';
 
 class DashboardViewModel {
   final ClassService _classService = ClassService();
+  final StudentService _studentService = StudentService();
 
   String getCurrentDate() {
     return DateFormat('EEEE, MMMM d, y').format(DateTime.now());
