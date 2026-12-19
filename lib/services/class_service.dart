@@ -45,6 +45,7 @@ class ClassService {
     final updatedClass = classModel.copyWith(
       classId: response['classId']?.toString() ?? classModel.classId,
       mongoId: mongoId.toString(),
+      isSynced: true,
     );
 
     return await _databaseHelper.insertClass(
@@ -76,7 +77,9 @@ class ClassService {
           ).toList();
 
           if (existingLocal.isEmpty) {
-            await _databaseHelper.insertClass(remoteClass.toMap());
+            await _databaseHelper.insertClass(
+              remoteClass.copyWith(isSynced: true).toMap(),
+            );
             localClasses.add(remoteClass);
 
             debugPrint(
@@ -84,17 +87,39 @@ class ClassService {
             );
           } else {
             final localClass = existingLocal.first;
-            final mongoId = remoteClass.mongoId;
 
-            if (localClass.id != null &&
-                mongoId != null &&
-                mongoId.isNotEmpty) {
-              await _databaseHelper.updateClass(
-                localClass.id!,
-                {
-                  'mongoId': mongoId,
-                },
-              );
+            // IMPORTANT:
+            // - Never overwrite UNSYNCED local edits with remote data (prevents stale server
+            //   data from wiping a just-saved Grade/Daily Fee when remote sync failed).
+            // - Unsynced local edits are pushed to MongoDB in the next loop.
+            // - For synced records, refresh local from MongoDB but preserve local-only
+            //   schedule fields (classDate/startTime/endTime) which are not managed by this API.
+            if (localClass.id != null) {
+              if (!localClass.isSynced) {
+                final remoteMongoId = remoteClass.mongoId;
+                if ((localClass.mongoId == null || localClass.mongoId!.isEmpty) &&
+                    remoteMongoId != null &&
+                    remoteMongoId.isNotEmpty) {
+                  await _databaseHelper.updateClass(
+                    localClass.id!,
+                    {'mongoId': remoteMongoId},
+                  );
+                }
+              } else {
+                final merged = localClass.copyWith(
+                  mongoId: remoteClass.mongoId ?? localClass.mongoId,
+                  className: remoteClass.className,
+                  classId: remoteClass.classId,
+                  studentsCount: remoteClass.studentsCount,
+                  grade: remoteClass.grade,
+                  hallNumber: remoteClass.hallNumber,
+                  dailyFee: remoteClass.dailyFee,
+                  isSynced: true,
+                );
+                final map = merged.toMap();
+                map.remove('id');
+                await _databaseHelper.updateClass(localClass.id!, map);
+              }
             }
           }
         } catch (e) {
@@ -105,6 +130,24 @@ class ClassService {
       final updatedLocalClasses = await _getLocalClasses();
 
       for (final localClass in updatedLocalClasses) {
+        // Push locally edited (unsynced) classes to MongoDB when linked.
+        if (!localClass.isSynced &&
+            localClass.mongoId != null &&
+            localClass.mongoId!.isNotEmpty &&
+            localClass.id != null) {
+          try {
+            await _apiService.put(
+              '/api/classes/${localClass.mongoId}',
+              localClass.toJson(),
+            );
+            await _databaseHelper.updateClass(localClass.id!, {'isSynced': 1});
+            debugPrint('Synced pending local update: ${localClass.classId}');
+          } catch (e) {
+            debugPrint('Failed to sync pending class update ${localClass.classId}: $e');
+          }
+          continue;
+        }
+
         if (localClass.mongoId != null &&
             localClass.mongoId!.isNotEmpty) {
           continue;
@@ -116,6 +159,33 @@ class ClassService {
         }).toList();
 
         if (matchingRemote.isNotEmpty) {
+          // Link mongoId locally. If there are unsynced local edits, push them (don't overwrite).
+          final remote = Map<String, dynamic>.from(matchingRemote.first as Map);
+          final remoteMongoId = remote['_id']?.toString();
+          if (remoteMongoId != null && remoteMongoId.isNotEmpty && localClass.id != null) {
+            if (!localClass.isSynced) {
+              try {
+                await _apiService.put(
+                  '/api/classes/$remoteMongoId',
+                  localClass.toJson(),
+                );
+                await _databaseHelper.updateClass(localClass.id!, {
+                  'mongoId': remoteMongoId,
+                  'isSynced': 1,
+                });
+                debugPrint('Linked and synced pending local update: ${localClass.classId}');
+              } catch (e) {
+                await _databaseHelper.updateClass(localClass.id!, {
+                  'mongoId': remoteMongoId,
+                });
+                debugPrint('Linked mongoId but failed to sync pending update ${localClass.classId}: $e');
+              }
+            } else {
+              await _databaseHelper.updateClass(localClass.id!, {
+                'mongoId': remoteMongoId,
+              });
+            }
+          }
           continue;
         }
 
@@ -130,7 +200,7 @@ class ClassService {
           if (mongoId != null && localClass.id != null) {
             await _databaseHelper.updateClass(
               localClass.id!,
-              {'mongoId': mongoId},
+              {'mongoId': mongoId, 'isSynced': 1},
             );
           }
         } catch (e) {
@@ -157,10 +227,39 @@ class ClassService {
   }
 
   Future<int> updateClass(ClassModel classModel) async {
-    return await _databaseHelper.updateClass(
+    if (classModel.id == null) {
+      throw Exception('Local class ID not found.');
+    }
+
+    final mongoId = classModel.mongoId;
+    final canSyncNow = mongoId != null && mongoId.isNotEmpty;
+
+    // Save locally first so edits are not lost (offline-friendly).
+    // Mark as unsynced until remote update succeeds (or if no Mongo link yet).
+    final localMap = classModel.copyWith(isSynced: false).toMap();
+    final rows = await _databaseHelper.updateClass(
       classModel.id!,
-      classModel.toMap(),
+      localMap,
     );
+
+    // Sync update to MongoDB when this class is already linked.
+    if (canSyncNow) {
+      try {
+        await _apiService.put(
+          '/api/classes/$mongoId',
+          classModel.toJson(),
+        );
+        await _databaseHelper.updateClass(
+          classModel.id!,
+          {'isSynced': 1},
+        );
+      } catch (e) {
+        // Keep local unsynced update; it will be retried during getAllClasses() sync.
+        debugPrint('Failed to sync class update to MongoDB (kept locally): $e');
+      }
+    }
+
+    return rows;
   }
 
   Future<int> deleteClass(int id) async {
