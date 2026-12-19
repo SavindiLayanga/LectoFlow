@@ -125,6 +125,23 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
 
   Future<void> updateStudent() async {
     if (!_formKey.currentState!.validate()) {
+      final emailError = validateEmail(emailController.text);
+      final phoneError = validatePhone(phoneController.text);
+      final message = [
+        if (emailError != null) emailError,
+        if (phoneError != null) phoneError,
+      ].join(' ');
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            message.isEmpty
+                ? 'Please complete the required fields.'
+                : message,
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
       return;
     }
 
@@ -285,6 +302,36 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     }
   }
 
+  String? validateEmail(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter Email';
+    }
+
+    final emailRegex = RegExp(
+      r'^[\w.+-]+@[\w-]+\.[\w.-]{2,}$',
+    );
+
+    if (!emailRegex.hasMatch(value.trim())) {
+      return 'Please enter a valid email address';
+    }
+
+    return null;
+  }
+
+  String? validatePhone(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter Phone Number';
+    }
+
+    final phoneRegex = RegExp(r'^07[0-9]{8}$');
+
+    if (!phoneRegex.hasMatch(value.trim())) {
+      return 'Enter a valid 10-digit mobile number';
+    }
+
+    return null;
+  }
+
   Widget buildTextField({
     required String label,
     required String hint,
@@ -292,6 +339,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     int maxLines = 1,
     TextInputType keyboardType = TextInputType.text,
     bool readOnly = false,
+    String? Function(String?)? validator,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -309,12 +357,13 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
           maxLines: maxLines,
           keyboardType: keyboardType,
           readOnly: readOnly,
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return 'Please enter $label';
-            }
-            return null;
-          },
+          validator: validator ??
+              (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Please enter $label';
+                }
+                return null;
+              },
           decoration: InputDecoration(
             hintText: hint,
             border: OutlineInputBorder(
@@ -735,6 +784,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                 hint: 'Enter email address',
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,
+                validator: validateEmail,
               ),
               const SizedBox(height: 18),
               buildTextField(
@@ -742,6 +792,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                 hint: 'Enter phone number',
                 controller: phoneController,
                 keyboardType: TextInputType.phone,
+                validator: validatePhone,
               ),
               const SizedBox(height: 18),
               buildTextField(
