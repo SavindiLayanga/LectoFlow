@@ -11,7 +11,7 @@ class AppBottomNav extends StatelessWidget {
     required this.onTap,
   });
 
-  @override 
+  @override
   Widget build(BuildContext context) {
     return BottomNavigationBar(
       currentIndex: currentIndex,
@@ -43,11 +43,6 @@ class AppBottomNav extends StatelessWidget {
           icon: Icon(Icons.calendar_today_outlined),
           activeIcon: Icon(Icons.calendar_today_rounded),
           label: 'Timetable',
-        ),
-        BottomNavigationBarItem(
-          icon: Icon(Icons.person_outline),
-          activeIcon: Icon(Icons.person_rounded),
-          label: 'Profile',
         ),
       ],
     );
