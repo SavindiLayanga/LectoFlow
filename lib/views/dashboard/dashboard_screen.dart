@@ -17,6 +17,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   late Future<String> totalClassesFuture;
   late Future<String> totalStudentsFuture;
   late Future<String> totalSessionsFuture;
+  late Future<String> attendanceFuture;
 
   @override
   void initState() {
@@ -25,6 +26,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     totalClassesFuture = viewModel.getTotalClasses();
     totalStudentsFuture = viewModel.getTotalStudents();
     totalSessionsFuture = viewModel.getTotalSessions();
+    attendanceFuture = viewModel.getTodayAttendance();
   }
 
   @override
@@ -125,11 +127,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     },
                   ),
 
-                  DashboardStatCard(
-                    title: 'Attendance',
-                    value: viewModel.attendance,
-                    icon: Icons.fact_check_rounded,
-                    color: AppColors.attendance,
+                  FutureBuilder<String>(
+                    future: attendanceFuture,
+                    builder: (context, snapshot) {
+                      return DashboardStatCard(
+                        title: 'Attendance',
+                        value: snapshot.data ?? '...',
+                        icon: Icons.how_to_reg_rounded,
+                        color: AppColors.success,
+                      );
+                    },
                   ),
                 ],
               ),
