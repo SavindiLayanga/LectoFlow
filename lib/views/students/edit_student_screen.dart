@@ -1,12 +1,12 @@
-
+﻿
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/student_model.dart';
-import '../../models/class_model.dart';
 import '../../services/student_service.dart';
 import '../../services/enrollment_service.dart';
+import '../../widgets/app_message.dart';
 import '../../viewmodels/class_viewmodel.dart';
 
 class EditStudentScreen extends StatefulWidget {
@@ -132,15 +132,9 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
         if (phoneError != null) phoneError,
       ].join(' ');
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            message.isEmpty
-                ? 'Please complete the required fields.'
-                : message,
-          ),
-          backgroundColor: Colors.red,
-        ),
+      AppMessage.showError(
+        context,
+        message.isEmpty ? 'Please complete the required fields.' : message,
       );
       return;
     }
@@ -148,12 +142,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     final studentMongoId = widget.studentData.mongoId;
 
     if (studentMongoId == null || studentMongoId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Student MongoDB ID not found.'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      AppMessage.showError(context, 'Student ID not found.');
       return;
     }
 
@@ -189,27 +178,18 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            newClassIds.isEmpty
-                ? 'Student updated successfully!'
-                : 'Student updated and new classes assigned!',
-          ),
-          backgroundColor: Colors.green,
-        ),
+      AppMessage.showSuccess(
+        context,
+        newClassIds.isEmpty
+            ? 'Student updated successfully.'
+            : 'Student updated and new classes assigned.',
       );
 
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error updating student: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      AppMessage.showError(context, 'Failed to update student.');
     } finally {
       if (mounted) {
         setState(() {
@@ -258,12 +238,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     final mongoId = widget.studentData.mongoId;
 
     if (mongoId == null || mongoId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Student MongoDB ID not found.'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      AppMessage.showError(context, 'Student ID not found.');
       return;
     }
 
@@ -276,23 +251,13 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Student deleted successfully!'),
-          backgroundColor: Colors.green,
-        ),
-      );
+      AppMessage.showSuccess(context, 'Student deleted successfully.');
 
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error deleting student: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      AppMessage.showError(context, 'Failed to delete student.');
     } finally {
       if (mounted) {
         setState(() {
@@ -869,3 +834,4 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     );
   }
 }
+
