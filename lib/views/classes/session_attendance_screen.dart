@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
@@ -151,10 +151,13 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
     final studentId = student['studentId']?.toString() ?? 'N/A';
     final isPresent = _attendanceByStudentId[key] ?? false;
     final isPaid = _paidByStudentId[key] ?? false;
-    final dailyFee = widget.classData.dailyFee;
+    final hasSelection = _attendanceByStudentId.containsKey(key);
+    final isAbsentSelected = hasSelection && !isPresent;
 
+    // One parent horizontal layout (no separate Attendance/Payment rows).
+    // If screen is narrow, the row scrolls horizontally instead of wrapping.
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 10),
       color: AppColors.surface,
       elevation: 1,
       shape: RoundedRectangleBorder(
@@ -162,151 +165,92 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
         side: BorderSide(color: AppColors.border),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: AppColors.primary.withOpacity(0.1),
-                  child: Text(
-                    name.isNotEmpty ? name[0].toUpperCase() : 'S',
-                    style: const TextStyle(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 150,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        studentId,
-                        style: const TextStyle(
-                          fontSize: 12,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      studentId,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              _RadioOption(
+                label: 'Present',
+                selected: isPresent,
+                color: AppColors.success,
+                onTap: () => _setPresent(key, true),
+              ),
+              const SizedBox(width: 14),
+              _RadioOption(
+                label: 'Absent',
+                selected: isAbsentSelected,
+                color: AppColors.error,
+                onTap: () => _setPresent(key, false),
+              ),
+              Container(
+                width: 1,
+                height: 26,
+                margin: const EdgeInsets.symmetric(horizontal: 14),
+                color: AppColors.border,
+              ),
+              _RadioOption(
+                label: 'Paid',
+                selected: isPresent && isPaid,
+                color: AppColors.success,
+                enabled: isPresent,
+                onTap: () => _setPaid(key, true),
+              ),
+              const SizedBox(width: 14),
+              _RadioOption(
+                label: 'Unpaid',
+                selected: isPresent && !isPaid,
+                color: AppColors.warning,
+                enabled: isPresent,
+                onTap: () => _setPaid(key, false),
+              ),
+              const SizedBox(width: 12),
+              SizedBox(
+                width: 52,
+                child: !isPresent
+                    ? const Text(
+                        'No Fee',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.textSecondary,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                _buildFeeBadge(isPresent: isPresent, dailyFee: dailyFee),
-              ],
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Attendance',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: _ChoiceButton(
-                    label: 'Present',
-                    selected: isPresent,
-                    selectedColor: AppColors.success,
-                    onTap: () => _setPresent(key, true),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _ChoiceButton(
-                    label: 'Absent',
-                    selected: !isPresent && _attendanceByStudentId.containsKey(key),
-                    selectedColor: AppColors.error,
-                    onTap: () => _setPresent(key, false),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Payment',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: _ChoiceButton(
-                    label: 'Paid',
-                    selected: isPresent && isPaid,
-                    selectedColor: AppColors.success,
-                    enabled: isPresent,
-                    onTap: () => _setPaid(key, true),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _ChoiceButton(
-                    label: 'Unpaid',
-                    selected: isPresent && !isPaid,
-                    selectedColor: AppColors.warning,
-                    enabled: isPresent,
-                    onTap: () => _setPaid(key, false),
-                  ),
-                ),
-              ],
-            ),
-            if (!isPresent) ...[
-              const SizedBox(height: 10),
-              const Text(
-                'No fee is charged for absent students.',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: AppColors.textSecondary,
-                ),
+                      )
+                    : const SizedBox.shrink(),
               ),
             ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFeeBadge({required bool isPresent, required double dailyFee}) {
-    final label = isPresent
-        ? 'Rs. ${dailyFee.toStringAsFixed(2)}'
-        : 'No Fee';
-    final color = isPresent ? AppColors.primary : AppColors.textSecondary;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.08),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.2)),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: color,
+          ),
         ),
       ),
     );
@@ -376,7 +320,7 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          '${widget.classData.classId} • ${widget.classData.grade}',
+                          '${widget.classData.classId} â€¢ ${widget.classData.grade}',
                           style: const TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
@@ -518,52 +462,79 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
   }
 }
 
-class _ChoiceButton extends StatelessWidget {
+class _RadioOption extends StatelessWidget {
   final String label;
   final bool selected;
   final bool enabled;
-  final Color selectedColor;
+  final Color color;
   final VoidCallback onTap;
 
-  const _ChoiceButton({
+  const _RadioOption({
     required this.label,
     required this.selected,
-    required this.selectedColor,
+    required this.color,
     required this.onTap,
     this.enabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final bg = selected ? selectedColor.withOpacity(0.12) : Colors.white;
-    final borderColor = selected
-        ? selectedColor
-        : (enabled ? AppColors.border : AppColors.border.withOpacity(0.7));
-    final textColor = !enabled
+    final effectiveColor = enabled ? color : AppColors.textSecondary;
+    final labelColor = !enabled
         ? AppColors.textSecondary.withOpacity(0.7)
-        : (selected ? selectedColor : AppColors.textPrimary);
+        : (selected ? color : AppColors.textPrimary);
 
     return InkWell(
       onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-        decoration: BoxDecoration(
-          color: enabled ? bg : const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: borderColor),
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: textColor,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 18,
+              height: 18,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: selected
+                      ? effectiveColor
+                      : (enabled
+                          ? AppColors.textSecondary.withOpacity(0.6)
+                          : AppColors.border),
+                  width: 1.8,
+                ),
+                color: Colors.white,
+              ),
+              child: selected
+                  ? Center(
+                      child: Container(
+                        width: 9,
+                        height: 9,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: effectiveColor,
+                        ),
+                      ),
+                    )
+                  : null,
             ),
-          ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: labelColor,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
+
+
+
