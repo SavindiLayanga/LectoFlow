@@ -4,14 +4,28 @@ import '../../widgets/dashboard_stat_card.dart';
 import '../../widgets/quick_action_card.dart';
 import '../../viewmodels/dashboard_viewmodel.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
 
   @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  final DashboardViewModel viewModel = DashboardViewModel();
+
+  late Future<String> totalClassesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    totalClassesFuture = viewModel.getTotalClasses();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final viewModel = DashboardViewModel();
     final currentDate = viewModel.getCurrentDate();
-    
+
     return Container(
       color: AppColors.background,
       child: SafeArea(
@@ -20,8 +34,6 @@ class DashboardScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
-              //date
               Row(
                 children: [
                   const Icon(
@@ -40,9 +52,10 @@ class DashboardScreen extends StatelessWidget {
                   ),
                 ],
               ),
+
               const SizedBox(height: 10),
-              
-              //welcome message
+
+              // Welcome message
               const Text(
                 'Welcome Back! 👋',
                 style: TextStyle(
@@ -71,13 +84,25 @@ class DashboardScreen extends StatelessWidget {
                 mainAxisExtent: 150,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                children:[
+                children: [
+                  FutureBuilder<String>(
+                    future: totalClassesFuture,
+                    builder: (context, snapshot) {
+                      String classCount = '...';
 
-                  DashboardStatCard(
-                    title: 'Total Classes',
-                    value: viewModel.totalClasses,
-                    icon: Icons.menu_book_rounded,
-                    color: AppColors.classes,
+                      if (snapshot.hasData) {
+                        classCount = snapshot.data!;
+                      } else if (snapshot.hasError) {
+                        classCount = '0';
+                      }
+
+                      return DashboardStatCard(
+                        title: 'Total Classes',
+                        value: classCount,
+                        icon: Icons.menu_book_rounded,
+                        color: AppColors.classes,
+                      );
+                    },
                   ),
 
                   DashboardStatCard(
@@ -105,7 +130,7 @@ class DashboardScreen extends StatelessWidget {
 
               const SizedBox(height: 24),
 
-              // quick actions cards
+              // Quick actions
               const Text(
                 'Quick Actions',
                 style: TextStyle(
@@ -132,7 +157,6 @@ class DashboardScreen extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     Expanded(
                       child: QuickActionCard(
                         title: 'Add Class',
