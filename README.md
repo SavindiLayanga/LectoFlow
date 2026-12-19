@@ -2,15 +2,15 @@
 
 **LectoFlow** is a mobile application designed to help individual private tuition tutors manage their classes, students, class sessions, attendance, and daily fee payments efficiently.
 
-The application is developed using Flutter and follows an offline-first approach, allowing tutors to manage important information even without an internet connection. Data is stored locally using SQLite and synchronized with the online backend when connectivity becomes available.
+The application is developed using Flutter and follows an offline-first approach for class and student management. Data is stored locally using SQLite and synchronized with the online backend when internet connectivity becomes available.
 
 ## ✨ Features
 
 ### 📊 Dashboard
 - View total classes and students.
-- View today's sessions.
+- View today's class sessions.
 - Check today's attendance.
-- Quick access to important application features.
+- Access important application features through quick actions.
 
 ### 📚 Class Management
 - Add new classes.
@@ -18,6 +18,8 @@ The application is developed using Flutter and follows an offline-first approach
 - Edit existing class information.
 - Delete classes.
 - Manage class information separately from class sessions.
+- Support online and offline class management.
+- Automatically synchronize pending class changes when internet connectivity is restored.
 
 ### 👨‍🎓 Student Management
 - Add new students.
@@ -25,18 +27,21 @@ The application is developed using Flutter and follows an offline-first approach
 - Update student information.
 - Delete student records.
 - Enroll students in multiple classes.
+- Support online and offline student management.
+- Automatically synchronize pending student changes when internet connectivity is restored.
 
 ### 🗓️ Session Management
-- Create class sessions.
+- Create and manage class sessions.
 - View sessions by class.
 - View today's sessions.
 - Manage session dates and times.
-- Track session status.
+- Track session statuses, including Upcoming, Ongoing, Completed, and Cancelled.
 
 ### ✅ Attendance Management
 - Mark students as Present or Absent.
 - View attendance records.
 - Manage attendance for individual class sessions.
+- View attendance information.
 
 ### 💰 Daily Fee Management
 - Configure daily fees for each class.
@@ -45,12 +50,22 @@ The application is developed using Flutter and follows an offline-first approach
 - Attendance-based fee handling:
   - Present students are charged the daily class fee.
   - Absent students are not charged.
+- Prevent fee payments from being recorded for absent students.
+
+### 📅 Timetable
+- View scheduled class sessions.
+- Organize class sessions by date.
+- Access class session information.
+
+### 👤 Profile
+- View and manage tutor profile information.
 
 ### 🔄 Offline-First Functionality
-- Save and manage data locally using SQLite.
-- Continue working without an internet connection.
-- Synchronize pending changes with the backend when the internet connection is restored.
+- Store class and student data locally using SQLite.
+- Continue managing classes and students without an internet connection.
+- Synchronize pending class and student changes with the backend when internet connectivity is restored.
 - Track synchronization status.
+- Maintain local data availability.
 
 ## 🛠️ Technologies Used
 
@@ -88,7 +103,7 @@ Make sure you have installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/SavindiLayanga/LectoFlow.git
 ```
 
 ### 2. Navigate to the Project
@@ -153,6 +168,7 @@ The generated APK can be found at:
 ```text
 build/app/outputs/flutter-apk/app-release.apk
 ```
+
 ## 👩‍💻 Author
 
 **Savindi Layanga**
