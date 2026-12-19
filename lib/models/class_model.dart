@@ -11,6 +11,7 @@ class ClassModel {
   final String? endTime;
   final bool isCancelled;
   final double dailyFee;
+  final bool isSynced;
 
   ClassModel({
     this.id,
@@ -25,6 +26,7 @@ class ClassModel {
     this.endTime,
     this.isCancelled = false,
     this.dailyFee = 0,
+    this.isSynced = true,
   });
 
   Map<String, dynamic> toMap() {
@@ -40,6 +42,7 @@ class ClassModel {
       'endTime': endTime,
       'isCancelled': isCancelled ? 1 : 0,
       'dailyFee': dailyFee,
+      'isSynced': isSynced ? 1 : 0,
     };
   }
 
@@ -72,6 +75,9 @@ class ClassModel {
       isCancelled: map['isCancelled'] == 1 ||
           map['isCancelled'] == true,
       dailyFee: (map['dailyFee'] as num?)?.toDouble() ?? 0,
+      isSynced: map['isSynced'] == null
+          ? true
+          : (map['isSynced'] == 1 || map['isSynced'] == true),
     );
   }
 
@@ -90,6 +96,7 @@ class ClassModel {
           json['isCancelled'] == 1 ||
           json['isCancelled'] == 'true',
       dailyFee: (json['dailyFee'] as num?)?.toDouble() ?? 0,
+      isSynced: true,
     );
   }
 
@@ -143,23 +150,34 @@ class ClassModel {
   }
 
   ClassModel copyWith({
+    int? id,
     String? mongoId,
+    String? className,
     String? classId,
+    int? studentsCount,
+    String? grade,
+    String? hallNumber,
+    String? classDate,
+    String? startTime,
+    String? endTime,
+    bool? isCancelled,
     double? dailyFee,
+    bool? isSynced,
   }) {
     return ClassModel(
-      id: id,
+      id: id ?? this.id,
       mongoId: mongoId ?? this.mongoId,
-      className: className,
+      className: className ?? this.className,
       classId: classId ?? this.classId,
-      studentsCount: studentsCount,
-      grade: grade,
-      hallNumber: hallNumber,
-      classDate: classDate,
-      startTime: startTime,
-      endTime: endTime,
-      isCancelled: isCancelled,
+      studentsCount: studentsCount ?? this.studentsCount,
+      grade: grade ?? this.grade,
+      hallNumber: hallNumber ?? this.hallNumber,
+      classDate: classDate ?? this.classDate,
+      startTime: startTime ?? this.startTime,
+      endTime: endTime ?? this.endTime,
+      isCancelled: isCancelled ?? this.isCancelled,
       dailyFee: dailyFee ?? this.dailyFee,
+      isSynced: isSynced ?? this.isSynced,
     );
   }
 }
