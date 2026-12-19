@@ -189,21 +189,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                     Expanded(
                       child: QuickActionCard(
-                        title: 'Attendance',
-                        icon: Icons.fact_check_rounded,
-                        color: AppColors.attendance,
+                        title: 'Add Session',
+                        icon: Icons.calendar_today_rounded,
+                        color: AppColors.timetable,
                         onTap: () {},
                       ),
                     ),
 
-                    Expanded(
-                      child: QuickActionCard(
-                        title: 'Add Marks',
-                        icon: Icons.edit_note_rounded,
-                        color: AppColors.marks,
-                        onTap: () {},
-                      ),
-                    ),
+                    // Expanded(
+                    //   child: QuickActionCard(
+                    //     title: 'Add Marks',
+                    //     icon: Icons.edit_note_rounded,
+                    //     color: AppColors.marks,
+                    //     onTap: () {},
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
