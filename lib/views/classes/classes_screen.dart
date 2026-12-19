@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
@@ -75,7 +75,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            widget.selectionMode ? 'Select a Class' : 'My Classes',
+            widget.selectionMode ? 'Select a Class' : 'Classes',
             style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -224,7 +224,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
       color = AppColors.primary;
       icon = Icons.sync;
     } else if (vm.hasPendingSync) {
-      label = 'Some class changes are waiting to sync';
+      label = 'Some class changes are waiting to connection';
       color = AppColors.warning;
       icon = Icons.sync_problem;
     } else {

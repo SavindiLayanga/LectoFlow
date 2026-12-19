@@ -470,7 +470,7 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Session Attendance & Fees'),
-        backgroundColor: AppColors.classes,
+        backgroundColor: AppColors.timetable,
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -690,7 +690,7 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
                       child: ElevatedButton(
                         onPressed: _isSaving ? null : () => _saveAll(markAction: true),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.classes,
+                          backgroundColor: AppColors.timetable,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(

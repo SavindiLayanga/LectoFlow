@@ -635,7 +635,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
                       ? null
                       : saveSession,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.classes,
+                    backgroundColor: AppColors.timetable,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),

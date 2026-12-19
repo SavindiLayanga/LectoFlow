@@ -1141,7 +1141,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                 icon: const Icon(Icons.add),
                 label: const Text('Add Session'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.classes,
+                  backgroundColor: AppColors.timetable,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(
                     vertical: 14,
