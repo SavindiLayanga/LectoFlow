@@ -4,6 +4,7 @@ import '../../models/class_model.dart';
 import '../../models/student_model.dart';
 import '../../services/session_service.dart';
 import '../../services/enrollment_service.dart';
+import '../../widgets/app_message.dart';
 import '../../services/student_service.dart';
 import '../students/edit_student_screen.dart';
 import 'add_session_screen.dart';
@@ -234,12 +235,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
     final classMongoId = _classData.mongoId;
 
     if (classMongoId == null || classMongoId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Class ID not found. Please sync this class first.'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      AppMessage.showError(context, 'Class is not synced yet. Please sync this class first.');
       return;
     }
 
@@ -271,11 +267,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
       });
 
       if (availableStudents.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('No available students to add to this class.'),
-          ),
-        );
+        AppMessage.showError(context, 'No available students to add to this class.');
         return;
       }
 
@@ -386,13 +378,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${selectedStudent.studentName} added to class.'),
-          backgroundColor: AppColors.success,
-        ),
-      );
-
+      AppMessage.showSuccess(context, 'Student added to class successfully.');
       _refreshData();
     } catch (e) {
       if (!mounted) return;
@@ -401,25 +387,23 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
         _isAddingStudent = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to add student: $e'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      AppMessage.showError(context, 'Failed to add student to class.');
     }
   }
 
-  String _formatDate(dynamic dateValue) {
-    if (dateValue == null) return 'N/A';
+  String _formatSessionTitle(dynamic dateValue) {
+    if (dateValue == null) return 'Session';
 
-    final date = DateTime.tryParse(dateValue.toString());
+    final raw = dateValue.toString().trim();
+    if (raw.isEmpty) return 'Session';
 
-    if (date == null) return dateValue.toString();
+    final date = DateTime.tryParse(raw);
+    if (date == null) return 'Session';
 
-    return '${date.day.toString().padLeft(2, '0')}/'
-        '${date.month.toString().padLeft(2, '0')}/'
-        '${date.year}';
+    final formatted = '${date.year.toString().padLeft(4, '0')}.'
+        '${date.month.toString().padLeft(2, '0')}.'
+        '${date.day.toString().padLeft(2, '0')}';
+    return '$formatted Session';
   }
 
   String _formatTime(dynamic timeValue) {
@@ -876,7 +860,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    _formatDate(sessionMap['sessionDate']),
+                    _formatSessionTitle(sessionMap['sessionDate']),
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
