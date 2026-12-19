@@ -4,6 +4,7 @@ import 'dashboard/dashboard_screen.dart';
 import '../widgets/app_header.dart';
 import 'classes/classes_screen.dart';
 import 'students/students_screen.dart';
+import 'timetable/timetable_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -19,7 +20,7 @@ class _MainScreenState extends State<MainScreen> {
     const DashboardScreen(),
     const ClassesScreen(),
     const StudentsScreen(),
-    const Center(child: Text('Timetable')),
+    const TimetableScreen(),
     const Center(child: Text('Profile')),
   ];
 
