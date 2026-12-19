@@ -16,6 +16,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   late Future<String> totalClassesFuture;
   late Future<String> totalStudentsFuture;
+  late Future<String> totalSessionsFuture;
 
   @override
   void initState() {
@@ -23,6 +24,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
     totalClassesFuture = viewModel.getTotalClasses();
     totalStudentsFuture = viewModel.getTotalStudents();
+    totalSessionsFuture = viewModel.getTotalSessions();
   }
 
   @override
@@ -87,7 +89,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
-                  // Total Classes
                   FutureBuilder<String>(
                     future: totalClassesFuture,
                     builder: (context, snapshot) {
@@ -100,7 +101,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     },
                   ),
 
-                  // Total Students
                   FutureBuilder<String>(
                     future: totalStudentsFuture,
                     builder: (context, snapshot) {
@@ -113,11 +113,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     },
                   ),
 
-                  DashboardStatCard(
-                    title: "Today's Lectures",
-                    value: viewModel.todayLectures,
-                    icon: Icons.calendar_month_rounded,
-                    color: AppColors.timetable,
+                  FutureBuilder<String>(
+                    future: totalSessionsFuture,
+                    builder: (context, snapshot) {
+                      return DashboardStatCard(
+                        title: 'Total Sessions',
+                        value: snapshot.data ?? '...',
+                        icon: Icons.calendar_month_rounded,
+                        color: AppColors.timetable,
+                      );
+                    },
                   ),
 
                   DashboardStatCard(
