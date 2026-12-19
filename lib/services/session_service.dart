@@ -1,8 +1,24 @@
+
 import 'package:flutter/foundation.dart';
 import 'api_service.dart';
 
 class SessionService {
   final ApiService _apiService = ApiService();
+
+  Future<List<dynamic>> getAllSessions() async {
+    try {
+      final response = await _apiService.get('/api/sessions');
+
+      if (response is List) {
+        return response;
+      }
+
+      throw Exception('Invalid session response');
+    } catch (e) {
+      debugPrint('Error loading all sessions: $e');
+      rethrow;
+    }
+  }
 
   Future<List<dynamic>> getSessionsByClass(
     String classMongoId,
