@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-
 import '../core/database/database_helper.dart';
 import '../models/student_model.dart';
 import 'api_service.dart';
@@ -10,23 +9,17 @@ class StudentService {
 
   static bool _isSyncing = false;
 
-  /// Local-first read.
   Future<List<StudentModel>> getLocalStudents() async {
     final rows = await _databaseHelper.getStudents(includeDeleted: false);
     return rows.map((e) => StudentModel.fromMap(e)).toList();
   }
 
-  /// Full refresh: sync pending local changes, then pull/merge from server.
-  /// If offline/unreachable, returns local data.
   Future<List<StudentModel>> getAllStudents() async {
     await syncPendingStudents();
     await _pullFromServerAndMerge();
     return await getLocalStudents();
   }
 
-  /// Local-first add.
-  /// Online: save to MongoDB, then store locally as synced.
-  /// Offline/API failure: save locally as pending.
   Future<StudentModel> addStudent(
     StudentModel student, {
     List<String> classMongoIds = const [],
@@ -44,8 +37,6 @@ class StudentService {
         isDeleted: false,
       );
       final localId = await _databaseHelper.insertStudent(saved.toMap());
-
-      // Best-effort enrollments (only when student is synced and class IDs are Mongo IDs)
       for (final classMongoId in classMongoIds) {
         if (mongoId == null || mongoId.isEmpty) continue;
         try {
@@ -75,7 +66,6 @@ class StudentService {
     }
   }
 
-  /// Local-first update.
   Future<StudentModel> updateStudent(StudentModel student) async {
     if (student.id == null) {
       throw Exception('Local student ID not found.');
@@ -103,13 +93,9 @@ class StudentService {
         return localPending;
       }
     }
-
-    // No mongoId yet (pending create). Keep pending; create sync will send latest local data.
     return localPending;
   }
 
-  /// Local-first delete.
-  /// Returns 'deleted' when fully removed, 'pending' when waiting for sync.
   Future<String> deleteStudent(StudentModel student) async {
     final id = student.id;
     if (id == null) {
@@ -134,14 +120,12 @@ class StudentService {
     }
   }
 
-  // Backward-compatible for old callers passing mongoId.
   Future<void> deleteStudentByMongoId(String mongoId) async {
     final locals = await _databaseHelper.getStudents(includeDeleted: true);
     final match = locals
         .where((m) => m['mongoId']?.toString() == mongoId)
         .toList();
     if (match.isEmpty) {
-      // If not in local DB, try remote delete directly.
       await _apiService.delete('/api/students/$mongoId');
       return;
     }
@@ -180,7 +164,6 @@ class StudentService {
 
   Future<void> _syncPendingCreate(StudentModel local) async {
     final payload = local.toJson();
-    // Backend generates studentId. Don't send temp offline IDs.
     if (local.studentId.startsWith('PENDING-') ||
         local.studentId.trim().isEmpty) {
       payload.remove('studentId');
@@ -216,7 +199,6 @@ class StudentService {
       } catch (e) {
         final msg = e.toString().toLowerCase();
         if (msg.contains('not found') || msg.contains('404')) {
-          // already deleted on server
         } else {
           rethrow;
         }
@@ -261,7 +243,6 @@ class StudentService {
           final local = existing.first;
           if (local.id == null) continue;
 
-          // Don't overwrite unsynced local changes or pending deletes.
           if (local.syncStatus != 'synced' || local.isDeleted) {
             if ((local.mongoId == null || local.mongoId!.isEmpty) &&
                 remote.mongoId != null) {

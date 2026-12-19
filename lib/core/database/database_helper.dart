@@ -191,7 +191,7 @@ class DatabaseHelper {
           'ALTER TABLE classes ADD COLUMN isDeleted INTEGER DEFAULT 0',
         );
       }
-      // Backfill syncStatus from existing isSynced values.
+     
       await db.execute('''
         UPDATE classes
         SET syncStatus = CASE
@@ -229,7 +229,6 @@ class DatabaseHelper {
       return;
     }
 
-    // Table exists (older dev builds) - add missing columns safely.
     if (!await _columnExists(db, 'students', 'mongoId')) {
       await db.execute('ALTER TABLE students ADD COLUMN mongoId TEXT');
     }
@@ -392,7 +391,7 @@ class DatabaseHelper {
     );
   }
 
-  // ---------------- Students (local, offline-first) ----------------
+  // ---------------- Students ----------------
 
   Future<int> insertStudent(Map<String, dynamic> data) async {
     final db = await database;
@@ -444,7 +443,7 @@ class DatabaseHelper {
     );
   }
 
-  // ---------------- Attendance (local, offline-first) ----------------
+  // ---------------- Attendance ----------------
 
   Future<List<Map<String, dynamic>>> getAttendanceForSession({
     required String classMongoId,
@@ -466,7 +465,6 @@ class DatabaseHelper {
       row,
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
-    // conflictAlgorithm.replace works with UNIQUE index; ensures no duplicates.
   }
 
   Future<void> markAttendanceSynced({
@@ -495,7 +493,7 @@ class DatabaseHelper {
     );
   }
 
-  // ---------------- Fees (local, offline-first) ----------------
+  // ---------------- Fees----------------
 
   Future<List<Map<String, dynamic>>> getFeesForSession({
     required String classMongoId,

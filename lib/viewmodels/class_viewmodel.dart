@@ -1,8 +1,6 @@
-import 'dart:async';
-
+﻿import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
-
 import '../models/class_model.dart';
 import '../services/class_service.dart';
 

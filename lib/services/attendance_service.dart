@@ -31,7 +31,6 @@ class AttendanceService {
       }
     }
 
-    // Best-effort remote fetch/sync (online). Does not overwrite unsynced local records.
     if (sessionId.isEmpty) return map;
     try {
       final response = await _api.get('/api/attendance/class?sessionId=$sessionId');
@@ -71,7 +70,7 @@ class AttendanceService {
     required String classMongoId,
     required String sessionId,
     required String sessionDate,
-    required String status, // Present/Absent
+    required String status, 
   }) async {
     final keyDate = _dateKey(sessionDate);
     await _db.upsertAttendance({
@@ -83,7 +82,7 @@ class AttendanceService {
       'isSynced': 0,
     });
 
-    if (sessionId.isEmpty) return; // local-only until sessionId is available
+    if (sessionId.isEmpty) return; 
     try {
       await _api.post('/api/attendance', {
         'studentId': studentMongoId,

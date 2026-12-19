@@ -12,7 +12,7 @@
   final bool isCancelled;
   final double dailyFee;
   final bool isSynced;
-  final String syncStatus; // pending, synced, failed
+  final String syncStatus; 
   final bool isDeleted;
 
   ClassModel({

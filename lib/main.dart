@@ -11,7 +11,7 @@ import 'viewmodels/student_viewmodel.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  //web database setup
+  //database setup
   if (kIsWeb) {
     databaseFactory = databaseFactoryFfiWeb;
   }

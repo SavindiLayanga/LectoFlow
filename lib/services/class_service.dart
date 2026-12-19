@@ -1,7 +1,5 @@
-import 'dart:async';
-
+﻿import 'dart:async';
 import 'package:flutter/foundation.dart';
-
 import '../core/database/database_helper.dart';
 import '../models/class_model.dart';
 import 'api_service.dart';
@@ -21,18 +19,12 @@ class ClassService {
       }
       return classId.toString();
     } catch (e) {
-      // Offline fallback: generate a temporary unique local class ID.
-      // It will be replaced with a real server ID during sync.
       final ts = DateTime.now().millisecondsSinceEpoch;
       return 'OFF$ts';
     }
   }
 
-  /// Local-first add.
-  /// Online: save to MongoDB, then store locally as synced.
-  /// Offline/API failure: save locally as pending (no error to user).
   Future<ClassModel> addClass(ClassModel classModel) async {
-    // Try online first.
     try {
       final response = await _apiService.post(
         '/api/classes',
@@ -62,14 +54,11 @@ class ClassService {
     }
   }
 
-  /// Local-first read. Returns local data immediately; call sync when online.
   Future<List<ClassModel>> getLocalClasses() async {
     final classList = await _databaseHelper.getClasses(includeDeleted: false);
     return classList.map((data) => ClassModel.fromMap(data)).toList();
   }
 
-  /// Full refresh: sync pending local changes, then pull/merge from server.
-  /// If offline/unreachable, returns local data.
   Future<List<ClassModel>> getAllClasses() async {
     await syncPendingClasses();
     await _pullFromServerAndMerge();
@@ -92,7 +81,6 @@ class ClassService {
           if (remoteClass.classId.trim().isEmpty) continue;
 
           final existing = localClasses.where((l) {
-            // Match by mongoId first, then by classId.
             final sameMongo =
                 l.mongoId != null &&
                 l.mongoId!.isNotEmpty &&
@@ -117,10 +105,7 @@ class ClassService {
           final local = existing.first;
           if (local.id == null) continue;
 
-          // If local is pending/failed (has unsynced local change), do NOT overwrite.
-          // Pending changes will be pushed by syncPendingClasses().
           if (local.syncStatus != 'synced' || local.isDeleted) {
-            // But if we can link mongoId safely, do it.
             if ((local.mongoId == null || local.mongoId!.isEmpty) &&
                 remoteClass.mongoId != null) {
               await _databaseHelper.updateClass(local.id!, {
@@ -130,7 +115,6 @@ class ClassService {
             continue;
           }
 
-          // Safe to merge server-managed fields; preserve local-only schedule fields.
           final merged = local.copyWith(
             mongoId: remoteClass.mongoId ?? local.mongoId,
             className: remoteClass.className,
@@ -155,8 +139,6 @@ class ClassService {
     }
   }
 
-  /// Sync pending local changes (add/update/delete) to MongoDB.
-  /// Safe to call multiple times; guarded against concurrent runs.
   Future<void> syncPendingClasses() async {
     if (_isSyncing) return;
     _isSyncing = true;
@@ -176,7 +158,6 @@ class ClassService {
           }
         } catch (e) {
           debugPrint('Sync failed for class ${local.classId}: $e');
-          // Mark as failed so UI can show it; will retry later.
           await _databaseHelper.updateClass(local.id!, {
             'syncStatus': 'failed',
             'isSynced': 0,
@@ -189,7 +170,6 @@ class ClassService {
   }
 
   Future<void> _syncPendingCreate(ClassModel local) async {
-    // If temp offline ID was used, get a real server ID now that we're online.
     String classIdToSend = local.classId;
     if (classIdToSend.startsWith('OFF')) {
       try {
@@ -199,7 +179,6 @@ class ClassService {
           classIdToSend = serverId;
         }
       } catch (_) {
-        // Keep temp; backend may still accept/generate.
       }
     }
 
@@ -231,26 +210,21 @@ class ClassService {
       try {
         await _apiService.delete('/api/classes/$mongoId');
       } catch (e) {
-        // If it's already gone on server, treat as success; otherwise rethrow.
         final msg = e.toString().toLowerCase();
         if (msg.contains('not found') || msg.contains('404')) {
-          // ok to remove locally
         } else {
           rethrow;
         }
       }
     }
-    // Never-synced local-only record, or server delete succeeded: remove locally.
     await _databaseHelper.deleteClass(local.id!);
   }
 
-  /// Local-first update.
   Future<ClassModel> updateClass(ClassModel classModel) async {
     if (classModel.id == null) {
       throw Exception('Local class ID not found.');
     }
 
-    // Save locally immediately as pending.
     final localPending = classModel.copyWith(
       isSynced: false,
       syncStatus: 'pending',
@@ -260,7 +234,6 @@ class ClassService {
     localMap.remove('id');
     await _databaseHelper.updateClass(classModel.id!, localMap);
 
-    // Try to sync now (best-effort).
     final mongoId = classModel.mongoId;
     if (mongoId != null && mongoId.isNotEmpty) {
       try {
@@ -276,12 +249,9 @@ class ClassService {
       }
     }
 
-    // No mongoId yet (pending create) - keep pending; create sync will send latest local data.
     return localPending;
   }
 
-  /// Local-first delete.
-  /// Returns the final sync status: 'deleted' if fully removed, 'pending' if waiting for sync.
   Future<String> deleteClass(ClassModel classModel) async {
     final id = classModel.id;
     if (id == null) {
@@ -289,28 +259,24 @@ class ClassService {
     }
 
     final mongoId = classModel.mongoId;
-    // If never synced to server, just delete locally.
     if (mongoId == null || mongoId.isEmpty) {
       await _databaseHelper.deleteClass(id);
       return 'deleted';
     }
 
-    // Soft-delete locally first.
     await _databaseHelper.markClassDeleted(id);
 
-    // Try remote delete now.
     try {
       await _apiService.delete('/api/classes/$mongoId');
       await _databaseHelper.deleteClass(id);
       return 'deleted';
     } catch (e) {
       debugPrint('Delete sync deferred (soft-deleted locally): $e');
-      // leave as pending soft-deleted
+      
       return 'pending';
     }
   }
 
-  // Backward-compatible helper for old call sites passing only local id.
   Future<int> deleteClassById(int id) async {
     final locals = await _databaseHelper.getClasses(includeDeleted: true);
     final match = locals.where((m) => m['id'] == id).toList();

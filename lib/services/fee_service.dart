@@ -33,7 +33,6 @@ class FeeService {
       };
     }
 
-    // Best-effort remote fetch. Do not overwrite unsynced local records.
     if (sessionId.isEmpty) return map;
     try {
       final response = await _api.get('/api/fees/class?sessionId=$sessionId');
@@ -77,7 +76,7 @@ class FeeService {
     required String sessionId,
     required String sessionDate,
     required double amount,
-    required String status, // Paid/Unpaid
+    required String status,
   }) async {
     final keyDate = _dateKey(sessionDate);
     await _db.upsertFee({
@@ -114,7 +113,6 @@ class FeeService {
     required String sessionDate,
   }) async {
     final keyDate = _dateKey(sessionDate);
-    // Remove local fee record (absent = no fee record/charge)
     await _db.deleteFeeForSessionRecord(
       studentMongoId: studentMongoId,
       classMongoId: classMongoId,
@@ -125,8 +123,6 @@ class FeeService {
     try {
       await _api.delete('/api/fees/session?studentId=$studentMongoId&sessionId=$sessionId');
     } catch (e) {
-      // If offline, absence means no fee; local already removed. Remote stale fee may remain
-      // but we'll also handle on next sync by ensuring attendance is Absent; keep simple.
       debugPrint('Fee remote delete skipped: $e');
     }
   }

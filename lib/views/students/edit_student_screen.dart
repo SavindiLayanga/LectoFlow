@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../../core/constants/app_colors.dart';
 import '../../models/student_model.dart';
 import '../../services/enrollment_service.dart';
@@ -145,7 +144,6 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
 
       if (!mounted) return;
 
-      // Handle new class enrollments only when student is synced (has mongoId).
       final studentMongoId = widget.studentData.mongoId;
       int assignedCount = 0;
       String? enrollmentWarning;

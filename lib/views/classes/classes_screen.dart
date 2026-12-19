@@ -1,6 +1,5 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
 import '../../viewmodels/class_viewmodel.dart';
@@ -432,13 +431,11 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                 TextButton(
                   onPressed: () async {
-                    // Class selection mode
                     if (widget.selectionMode) {
                       Navigator.pop<ClassModel>(context, classItem);
                       return;
                     }
 
-                    // Normal class details navigation
                     await Navigator.push(
                       context,
                       MaterialPageRoute(

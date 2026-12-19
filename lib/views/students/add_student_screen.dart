@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
 import '../../models/student_model.dart';
@@ -55,7 +54,6 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       return;
     }
 
-    // Collect class Mongo IDs for enrollment (best-effort after student is synced/created online).
     final classMongoIds = <String>[];
     for (var classModel in selectedClasses) {
       final mongoId = classModel.mongoId;
@@ -76,7 +74,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       final student = StudentModel(
         studentName: nameController.text.trim(),
         studentId:
-            '', // generated on server when synced; local record can be pending
+            '', 
         email: emailController.text.trim(),
         phoneNumber: phoneController.text.trim(),
         address: addressController.text.trim(),

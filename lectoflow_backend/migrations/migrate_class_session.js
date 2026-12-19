@@ -17,7 +17,6 @@ async function migrateClassSessions() {
 
         for (const classData of classes) {
 
-            // Check whether old schedule fields exist
             if (
                 !classData.classDate ||
                 !classData.startTime ||
@@ -30,10 +29,8 @@ async function migrateClassSessions() {
                 continue;
             }
 
-            // Convert date to Sri Lankan local date
             const sessionDate = classData.classDate;
 
-            // Check whether session already exists
             const existingSession = await ClassSession.findOne({
                 classId: classData._id,
                 date: sessionDate

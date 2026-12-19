@@ -106,7 +106,7 @@ const generateFee = async (req, res) => {
     }
 };
 
-// Delete/remove fee for absent student (no fee charged)
+// Delete fee for absent student (no fee charged)
 const deleteFeeForSession = async (req, res) => {
     try {
         const { studentId, sessionId } = req.query;

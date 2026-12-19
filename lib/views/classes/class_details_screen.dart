@@ -90,10 +90,8 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
         _totalStudents = validCount;
       });
     }).catchError((_) {
-      // Error is handled by FutureBuilder.
     });
   }
-// data refresh
   Future<void> _refreshData() async {
     setState(() {
       _loadSessions();
@@ -122,7 +120,6 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
       setState(() {
         _classData = updated;
       });
-      // Refresh related lists; class info is already updated locally.
       _loadSessions();
       _loadStudents();
       return;

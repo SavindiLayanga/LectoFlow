@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
 import '../../services/enrollment_service.dart';

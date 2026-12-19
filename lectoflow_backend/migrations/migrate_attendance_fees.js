@@ -13,7 +13,6 @@ async function migrateAttendanceAndFees() {
 
         console.log('MongoDB connected successfully!');
 
-        // Find the old Software Engineering session
        const softwareEngineeringClass = await Class.findOne({
             classId: 'SE001'
         });
@@ -33,7 +32,6 @@ async function migrateAttendanceAndFees() {
 
         console.log('Session found:', session._id);
 
-        // Migrate Attendance records
         const attendanceResult = await Attendance.updateMany(
             {
                 classId: session.classId,
@@ -53,7 +51,6 @@ async function migrateAttendanceAndFees() {
             attendanceResult.modifiedCount
         );
 
-        // Migrate Fee records
         const feeResult = await Fee.updateMany(
             {
                 classId: session.classId,

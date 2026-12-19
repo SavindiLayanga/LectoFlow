@@ -30,7 +30,7 @@ const getSessionsByClass = async (req, res) => {
     }
 };
 
-// Get today's sessions (Sri Lanka time)
+// Get today session
 const getTodaySessions = async (req, res) => {
     try {
         const today = new Intl.DateTimeFormat('en-CA', {

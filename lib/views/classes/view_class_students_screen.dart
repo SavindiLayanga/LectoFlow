@@ -71,7 +71,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
     _studentsFuture =
         _enrollmentService.getEnrollmentsByClass(classMongoId);
   }
-// data refresh
+
   Future<void> _refreshData() async {
     setState(() {
       _loadSessions();
@@ -718,7 +718,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // Class information
+           
             Card(
               color: AppColors.surface,
               elevation: 2,

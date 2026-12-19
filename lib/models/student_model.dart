@@ -1,12 +1,12 @@
 class StudentModel {
-  final int? id; // local SQLite id
+  final int? id; 
   final String? mongoId;
   final String studentName;
   final String studentId;
   final String email;
   final String phoneNumber;
   final String address;
-  final String syncStatus; // synced | pending | failed
+  final String syncStatus; 
   final bool isDeleted;
 
   StudentModel({
@@ -39,7 +39,6 @@ class StudentModel {
     );
   }
 
-  // For local SQLite rows
   factory StudentModel.fromMap(Map<String, dynamic> map) {
     return StudentModel(
       id: map['id'] is int

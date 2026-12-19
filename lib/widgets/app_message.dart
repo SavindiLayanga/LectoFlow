@@ -1,16 +1,6 @@
 ﻿import 'package:flutter/material.dart';
-
 import '../core/constants/app_colors.dart';
 
-/// Reusable centered operation-result message.
-/// Visual design reused from the existing success dialog used in
-/// add_class_screen.dart / add_session_screen.dart:
-/// - white card, borderRadius 16
-/// - icon: check_circle (success) / error (failure), size 55
-/// - success color: Color(0xFF059669) / AppColors.success
-/// - error color: AppColors.error
-/// - title typography: fontSize 18, FontWeight.bold, centered
-/// - padding/spacing matching the dialog content
 class AppMessage {
   static OverlayEntry? _entry;
 
@@ -108,7 +98,6 @@ class _CenterMessageOverlayState extends State<_CenterMessageOverlay>
 
   @override
   Widget build(BuildContext context) {
-    // Reuse existing centered success-dialog design: success icon used #059669.
     final color = widget.isSuccess ? const Color(0xFF059669) : AppColors.error;
     final icon = widget.isSuccess ? Icons.check_circle : Icons.error;
 

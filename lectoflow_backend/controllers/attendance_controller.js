@@ -2,7 +2,6 @@
 const Enrollment = require('../models/enrollment_model');
 const ClassSession = require('../models/class_session_model');
 
-// Mark / update attendance (upsert)
 const markAttendance = async (req, res) => {
     try {
         const { studentId, sessionId, status } = req.body;
@@ -19,7 +18,6 @@ const markAttendance = async (req, res) => {
             });
         }
 
-        // Find session
         const session = await ClassSession.findById(sessionId);
 
         if (!session) {
@@ -36,7 +34,6 @@ const markAttendance = async (req, res) => {
 
         const classId = session.classId;
 
-        // Check student enrollment
         const enrollment = await Enrollment.findOne({
             studentId,
             classId,
@@ -49,7 +46,6 @@ const markAttendance = async (req, res) => {
             });
         }
 
-        // Convert session date to Sri Lanka midnight
         const attendanceDate = new Date(
             `${session.date}T00:00:00+05:30`
         );
@@ -70,7 +66,6 @@ const markAttendance = async (req, res) => {
 
     } catch (error) {
         if (error.code === 11000) {
-            // Race-condition fallback: update existing record
             try {
                 const { studentId, sessionId, status } = req.body;
                 const existing = await Attendance.findOneAndUpdate(
