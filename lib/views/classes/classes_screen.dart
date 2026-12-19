@@ -355,6 +355,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                     if (!mounted) return;
 
+                    // Refresh from local DB (source of truth) so updated grade/fee show on cards.
                     await refreshClasses();
                   },
                   child: const Row(
