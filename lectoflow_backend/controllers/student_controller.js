@@ -118,17 +118,11 @@ const deleteStudent = async (req, res) => {
             });
         }
 
-        const [enrollment, attendance, fee] = await Promise.all([
-            Enrollment.exists({ studentId }),
-            Attendance.exists({ studentId }),
-            Fee.exists({ studentId })
+        await Promise.all([
+            Enrollment.deleteMany({ studentId }),
+            Attendance.deleteMany({ studentId }),
+            Fee.deleteMany({ studentId })
         ]);
-
-        if (enrollment || attendance || fee) {
-            return res.status(400).json({
-                message: 'Cannot delete this student because related records exist'
-            });
-        }
 
         await Student.findByIdAndDelete(studentId);
 
