@@ -1,5 +1,4 @@
-
-import 'package:sqflite/sqflite.dart';
+﻿import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
 class DatabaseHelper {
@@ -24,7 +23,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 8,
+      version: 9,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
@@ -52,6 +51,45 @@ class DatabaseHelper {
         dailyFee REAL DEFAULT 0,
         isSynced INTEGER DEFAULT 1
       )
+    ''');
+
+    await _createAttendanceAndFeeTables(db);
+  }
+
+  Future<void> _createAttendanceAndFeeTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS attendance_records (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        studentMongoId TEXT NOT NULL,
+        classMongoId TEXT NOT NULL,
+        sessionId TEXT,
+        sessionDate TEXT NOT NULL,
+        status TEXT NOT NULL,
+        isSynced INTEGER DEFAULT 0,
+        updatedAt TEXT
+      )
+    ''');
+    await db.execute('''
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_attendance_unique
+      ON attendance_records(studentMongoId, classMongoId, sessionDate)
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS fee_records (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        studentMongoId TEXT NOT NULL,
+        classMongoId TEXT NOT NULL,
+        sessionId TEXT,
+        sessionDate TEXT NOT NULL,
+        amount REAL NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'Unpaid',
+        isSynced INTEGER DEFAULT 0,
+        updatedAt TEXT
+      )
+    ''');
+    await db.execute('''
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_fee_unique
+      ON fee_records(studentMongoId, classMongoId, sessionDate)
     ''');
   }
 
@@ -123,6 +161,10 @@ class DatabaseHelper {
 
     if (oldVersion < 7) {
       await _rebuildClassesTable(db);
+    }
+
+    if (oldVersion < 9) {
+      await _createAttendanceAndFeeTables(db);
     }
   }
 
@@ -252,6 +294,126 @@ class DatabaseHelper {
       'classes',
       where: 'id = ?',
       whereArgs: [id],
+    );
+  }
+
+  // ---------------- Attendance (local, offline-first) ----------------
+
+  Future<List<Map<String, dynamic>>> getAttendanceForSession({
+    required String classMongoId,
+    required String sessionDate,
+  }) async {
+    final db = await database;
+    return db.query(
+      'attendance_records',
+      where: 'classMongoId = ? AND sessionDate = ?',
+      whereArgs: [classMongoId, sessionDate],
+    );
+  }
+
+  Future<void> upsertAttendance(Map<String, dynamic> data) async {
+    final db = await database;
+    final row = {
+      ...data,
+      'updatedAt': DateTime.now().toIso8601String(),
+    };
+    await db.insert(
+      'attendance_records',
+      row,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    // conflictAlgorithm.replace works with UNIQUE index; ensures no duplicates.
+  }
+
+  Future<void> markAttendanceSynced({
+    required String studentMongoId,
+    required String classMongoId,
+    required String sessionDate,
+  }) async {
+    final db = await database;
+    await db.update(
+      'attendance_records',
+      {'isSynced': 1},
+      where: 'studentMongoId = ? AND classMongoId = ? AND sessionDate = ?',
+      whereArgs: [studentMongoId, classMongoId, sessionDate],
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getUnsyncedAttendanceForSession({
+    required String classMongoId,
+    required String sessionDate,
+  }) async {
+    final db = await database;
+    return db.query(
+      'attendance_records',
+      where: 'classMongoId = ? AND sessionDate = ? AND isSynced = 0',
+      whereArgs: [classMongoId, sessionDate],
+    );
+  }
+
+  // ---------------- Fees (local, offline-first) ----------------
+
+  Future<List<Map<String, dynamic>>> getFeesForSession({
+    required String classMongoId,
+    required String sessionDate,
+  }) async {
+    final db = await database;
+    return db.query(
+      'fee_records',
+      where: 'classMongoId = ? AND sessionDate = ?',
+      whereArgs: [classMongoId, sessionDate],
+    );
+  }
+
+  Future<void> upsertFee(Map<String, dynamic> data) async {
+    final db = await database;
+    final row = {
+      ...data,
+      'updatedAt': DateTime.now().toIso8601String(),
+    };
+    await db.insert(
+      'fee_records',
+      row,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> markFeeSynced({
+    required String studentMongoId,
+    required String classMongoId,
+    required String sessionDate,
+  }) async {
+    final db = await database;
+    await db.update(
+      'fee_records',
+      {'isSynced': 1},
+      where: 'studentMongoId = ? AND classMongoId = ? AND sessionDate = ?',
+      whereArgs: [studentMongoId, classMongoId, sessionDate],
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getUnsyncedFeesForSession({
+    required String classMongoId,
+    required String sessionDate,
+  }) async {
+    final db = await database;
+    return db.query(
+      'fee_records',
+      where: 'classMongoId = ? AND sessionDate = ? AND isSynced = 0',
+      whereArgs: [classMongoId, sessionDate],
+    );
+  }
+
+  Future<void> deleteFeeForSessionRecord({
+    required String studentMongoId,
+    required String classMongoId,
+    required String sessionDate,
+  }) async {
+    final db = await database;
+    await db.delete(
+      'fee_records',
+      where: 'studentMongoId = ? AND classMongoId = ? AND sessionDate = ?',
+      whereArgs: [studentMongoId, classMongoId, sessionDate],
     );
   }
 }
