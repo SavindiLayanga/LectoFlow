@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
 import '../../viewmodels/class_viewmodel.dart';
+import '../../widgets/app_message.dart';
 
 class AddClassScreen extends StatefulWidget {
   const AddClassScreen({super.key});
@@ -54,12 +55,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
         _isLoadingClassId = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to load Class ID: $e'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      AppMessage.showError(context, 'Failed to load class ID.');
     }
   }
 
@@ -203,11 +199,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
   Future<void> saveClass() async {
     if (_isLoadingClassId || _classIdController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please wait until Class ID is generated.'),
-        ),
-      );
+      AppMessage.showError(context, 'Please wait until the Class ID is generated.');
       return;
     }
 
@@ -243,16 +235,13 @@ class _AddClassScreenState extends State<AddClassScreen> {
       });
 
       if (success) {
-        showSuccessDialog();
+        if (!mounted) return;
+        AppMessage.showSuccess(context, 'Class saved successfully.');
+        Navigator.pop(context);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.read<ClassViewModel>().errorMessage ??
-                  'Failed to save class.',
-            ),
-            backgroundColor: AppColors.error,
-          ),
+        AppMessage.showError(
+          context,
+          context.read<ClassViewModel>().errorMessage ?? 'Failed to save class.',
         );
       }
     } catch (e) {
@@ -262,80 +251,10 @@ class _AddClassScreenState extends State<AddClassScreen> {
         _isSaving = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: $e'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      AppMessage.showError(context, 'Failed to save class.');
     }
   }
 
-  void showSuccessDialog() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.check_circle,
-                color: Color(0xFF059669),
-                size: 55,
-              ),
-
-              const SizedBox(height: 15),
-
-              const Text(
-                'Class Added Successfully!',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 8),
-
-              const Text(
-                'Your class has been added successfully.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.grey,
-                  fontSize: 13,
-                ),
-              ),
-
-              const SizedBox(height: 15),
-
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(dialogContext);
-                    Navigator.pop(context);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.success,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: const Text('OK'),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -417,3 +336,4 @@ class _AddClassScreenState extends State<AddClassScreen> {
     );
   }
 }
+
