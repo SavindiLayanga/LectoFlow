@@ -51,17 +51,6 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
     await _sessionsFuture;
   }
 
-  Future<void> _openViewStudents() async {
-    await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ViewClassStudentsScreen(
-          classData: widget.classData,
-        ),
-      ),
-    );
-  }
-
   Future<void> _openEditClass() async {
     await Navigator.push(
       context,
@@ -428,14 +417,6 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                     ),
                     Row(
                       children: [
-                        Expanded(
-                          child: _buildActionButton(
-                            label: 'View Students',
-                            icon: Icons.people_outline,
-                            onPressed: _openViewStudents,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
                         Expanded(
                           child: _buildActionButton(
                             label: 'Edit Class',
