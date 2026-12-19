@@ -225,6 +225,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
       dailyFee: double.parse(
         _dailyFeeController.text.trim(),
       ),
+      isSynced: widget.classData.isSynced,
     );
 
     try {
@@ -246,7 +247,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
           ),
         );
 
-        Navigator.pop(context);
+        Navigator.pop(context, updatedClass);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
