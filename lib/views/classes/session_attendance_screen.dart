@@ -154,8 +154,8 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
     final hasSelection = _attendanceByStudentId.containsKey(key);
     final isAbsentSelected = hasSelection && !isPresent;
 
-    // One parent horizontal layout (no separate Attendance/Payment rows).
-    // If screen is narrow, the row scrolls horizontally instead of wrapping.
+    // One parent horizontal layout (no separate Attendance/Payment rows/columns sections).
+    // Horizontal scroll prevents wrapping/clipping on narrow screens.
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       color: AppColors.surface,
@@ -169,10 +169,11 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SizedBox(
-                width: 150,
+                width: 140,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -200,14 +201,14 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               _RadioOption(
                 label: 'Present',
                 selected: isPresent,
                 color: AppColors.success,
                 onTap: () => _setPresent(key, true),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               _RadioOption(
                 label: 'Absent',
                 selected: isAbsentSelected,
@@ -217,7 +218,7 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
               Container(
                 width: 1,
                 height: 26,
-                margin: const EdgeInsets.symmetric(horizontal: 14),
+                margin: const EdgeInsets.symmetric(horizontal: 12),
                 color: AppColors.border,
               ),
               _RadioOption(
@@ -227,7 +228,7 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
                 enabled: isPresent,
                 onTap: () => _setPaid(key, true),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               _RadioOption(
                 label: 'Unpaid',
                 selected: isPresent && !isPaid,
@@ -235,20 +236,17 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
                 enabled: isPresent,
                 onTap: () => _setPaid(key, false),
               ),
-              const SizedBox(width: 12),
-              SizedBox(
-                width: 52,
-                child: !isPresent
-                    ? const Text(
-                        'No Fee',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textSecondary,
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
+              if (!isPresent) ...[
+                const SizedBox(width: 12),
+                const Text(
+                  'No Fee',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
