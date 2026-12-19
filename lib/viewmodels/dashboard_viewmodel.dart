@@ -17,7 +17,15 @@ class DashboardViewModel {
     }
   }
 
-  String totalStudents = '120';
+  Future<String> getTotalStudents() async {
+    try {
+      final students = await _studentService.getAllStudents();
+      return students.length.toString();
+    } catch (e) {
+      return '0';
+    }
+  }
+
   String todayLectures = '05';
   String attendance = '92%';
 }
