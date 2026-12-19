@@ -36,20 +36,44 @@ class _MainScreenState extends State<MainScreen> {
         },
       ),
 
-      body: IndexedStack(
-        index: _showProfile ? 4 : _currentIndex,
-        children: _screens,
-      ),
+      body: _showProfile
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: TextButton.icon(
+                    onPressed: () {
+                      setState(() {
+                        _showProfile = false;
+                      });
+                    },
+                    icon: const Icon(Icons.arrow_back),
+                    label: const Text('Back'),
+                  ),
+                ),
+                const Expanded(
+                  child: Center(
+                    child: Text('Profile'),
+                  ),
+                ),
+              ],
+            )
+          : IndexedStack(
+              index: _currentIndex,
+              children: _screens.take(4).toList(),
+            ),
 
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-            _showProfile = false;
-          });
-        },
-      ),
+      bottomNavigationBar: _showProfile
+          ? null
+          : AppBottomNav(
+              currentIndex: _currentIndex,
+              onTap: (index) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              },
+            ),
     );
   }
 }
