@@ -15,11 +15,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final DashboardViewModel viewModel = DashboardViewModel();
 
   late Future<String> totalClassesFuture;
+  late Future<String> totalStudentsFuture;
 
   @override
   void initState() {
     super.initState();
+
     totalClassesFuture = viewModel.getTotalClasses();
+    totalStudentsFuture = viewModel.getTotalStudents();
   }
 
   @override
@@ -55,7 +58,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
               const SizedBox(height: 10),
 
-              // Welcome message
               const Text(
                 'Welcome Back! 👋',
                 style: TextStyle(
@@ -85,31 +87,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
+                  // Total Classes
                   FutureBuilder<String>(
                     future: totalClassesFuture,
                     builder: (context, snapshot) {
-                      String classCount = '...';
-
-                      if (snapshot.hasData) {
-                        classCount = snapshot.data!;
-                      } else if (snapshot.hasError) {
-                        classCount = '0';
-                      }
-
                       return DashboardStatCard(
                         title: 'Total Classes',
-                        value: classCount,
+                        value: snapshot.data ?? '...',
                         icon: Icons.menu_book_rounded,
                         color: AppColors.classes,
                       );
                     },
                   ),
 
-                  DashboardStatCard(
-                    title: 'Total Students',
-                    value: viewModel.totalStudents,
-                    icon: Icons.people_rounded,
-                    color: AppColors.students,
+                  // Total Students
+                  FutureBuilder<String>(
+                    future: totalStudentsFuture,
+                    builder: (context, snapshot) {
+                      return DashboardStatCard(
+                        title: 'Total Students',
+                        value: snapshot.data ?? '...',
+                        icon: Icons.people_rounded,
+                        color: AppColors.students,
+                      );
+                    },
                   ),
 
                   DashboardStatCard(
@@ -130,7 +131,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
               const SizedBox(height: 24),
 
-              // Quick actions
               const Text(
                 'Quick Actions',
                 style: TextStyle(
