@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
 import '../../viewmodels/class_viewmodel.dart';
+import '../../widgets/app_message.dart';
 import '../../services/enrollment_service.dart';
 
 class EditClassScreen extends StatefulWidget {
@@ -240,23 +241,12 @@ class _EditClassScreenState extends State<EditClassScreen> {
       });
 
       if (success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Class updated successfully!'),
-            backgroundColor: AppColors.success,
-          ),
-        );
-
+        AppMessage.showSuccess(context, 'Class updated successfully.');
         Navigator.pop(context, updatedClass);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.read<ClassViewModel>().errorMessage ??
-                  'Failed to update class.',
-            ),
-            backgroundColor: AppColors.error,
-          ),
+        AppMessage.showError(
+          context,
+          context.read<ClassViewModel>().errorMessage ?? 'Failed to update class.',
         );
       }
     } catch (e) {
@@ -266,12 +256,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
         _isSaving = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: $e'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      AppMessage.showError(context, 'Failed to update class.');
     }
   }
 
@@ -318,12 +303,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
     final id = widget.classData.id;
 
     if (id == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Class ID not found.'),
-        ),
-      );
-
+      AppMessage.showError(context, 'Class ID not found.');
       return;
     }
 
@@ -343,23 +323,12 @@ class _EditClassScreenState extends State<EditClassScreen> {
       });
 
       if (success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Class deleted successfully!'),
-            backgroundColor: AppColors.success,
-          ),
-        );
-
+        AppMessage.showSuccess(context, 'Class deleted successfully.');
         Navigator.pop(context);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              context.read<ClassViewModel>().errorMessage ??
-                  'Failed to delete class.',
-            ),
-            backgroundColor: AppColors.error,
-          ),
+        AppMessage.showError(
+          context,
+          context.read<ClassViewModel>().errorMessage ?? 'Failed to delete class.',
         );
       }
     } catch (e) {
@@ -369,12 +338,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
         _isDeleting = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: $e'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      AppMessage.showError(context, 'Failed to delete class.');
     }
   }
 
@@ -592,3 +556,4 @@ class _EditClassScreenState extends State<EditClassScreen> {
     );
   }
 }
+
