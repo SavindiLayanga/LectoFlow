@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -11,7 +10,12 @@ import 'add_class_screen.dart';
 import 'class_details_screen.dart';
 
 class ClassesScreen extends StatefulWidget {
-  const ClassesScreen({super.key});
+  final bool selectionMode;
+
+  const ClassesScreen({
+    super.key,
+    this.selectionMode = false,
+  });
 
   @override
   State<ClassesScreen> createState() => _ClassesScreenState();
@@ -75,10 +79,9 @@ class _ClassesScreenState extends State<ClassesScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
-          const Text(
-            'My Classes',
-            style: TextStyle(
+          Text(
+            widget.selectionMode ? 'Select a Class' : 'My Classes',
+            style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
@@ -87,9 +90,11 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
           const SizedBox(height: 8),
 
-          const Text(
-            'Here are the classes you are currently teaching.',
-            style: TextStyle(
+          Text(
+            widget.selectionMode
+                ? 'Choose a class to add a new session.'
+                : 'Here are the classes you are currently teaching.',
+            style: const TextStyle(
               fontSize: 14,
               color: AppColors.textSecondary,
             ),
@@ -97,65 +102,66 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
           const SizedBox(height: 20),
 
-          Row(
-            children: [
-
-              Expanded(
-                flex: 2,
-                child: TextField(
-                  onChanged: (value) {
-                    setState(() {
-                      searchQuery = value;
-                    });
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Search classes...',
-                    prefixIcon: const Icon(Icons.search),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(width: 12),
-
-              Expanded(
-                flex: 1,
-                child: ElevatedButton.icon(
-                  onPressed: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const AddClassScreen(),
+          if (!widget.selectionMode) ...[
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: TextField(
+                    onChanged: (value) {
+                      setState(() {
+                        searchQuery = value;
+                      });
+                    },
+                    decoration: InputDecoration(
+                      hintText: 'Search classes...',
+                      prefixIcon: const Icon(Icons.search),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                    );
-
-                    if (!mounted) return;
-
-                    await refreshClasses();
-                  },
-                  icon: const Icon(Icons.add),
-                  label: const Text(
-                    'Add New Class',
-                    textAlign: TextAlign.center,
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.classes,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 16,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
 
-          const SizedBox(height: 20),
+                const SizedBox(width: 12),
+
+                Expanded(
+                  flex: 1,
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AddClassScreen(),
+                        ),
+                      );
+
+                      if (!mounted) return;
+
+                      await refreshClasses();
+                    },
+                    icon: const Icon(Icons.add),
+                    label: const Text(
+                      'Add New Class',
+                      textAlign: TextAlign.center,
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.classes,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 16,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 20),
+          ],
 
           if (classViewModel.isLoading)
             const Center(
@@ -164,7 +170,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
                 child: CircularProgressIndicator(),
               ),
             )
-
           else if (classViewModel.errorMessage != null)
             Center(
               child: Text(
@@ -172,14 +177,12 @@ class _ClassesScreenState extends State<ClassesScreen> {
                 style: const TextStyle(color: Colors.red),
               ),
             )
-
           else if (filteredClasses.isEmpty)
             Center(
               child: Padding(
                 padding: const EdgeInsets.all(30),
                 child: Column(
                   children: [
-
                     Icon(
                       Icons.school_outlined,
                       size: 50,
@@ -201,7 +204,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
                 ),
               ),
             )
-
           else
             ...filteredClasses.map((classItem) {
               return buildClassCard(classItem);
@@ -227,11 +229,8 @@ class _ClassesScreenState extends State<ClassesScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
-            // Class Information
             Row(
               children: [
-
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -253,7 +252,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       Text(
                         classItem.className,
                         style: const TextStyle(
@@ -284,16 +282,13 @@ class _ClassesScreenState extends State<ClassesScreen> {
               color: AppColors.border,
             ),
 
-            // Student Count and View Details
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       const Text(
                         'No. of Students',
                         style: TextStyle(
@@ -307,7 +302,6 @@ class _ClassesScreenState extends State<ClassesScreen> {
                       FutureBuilder<List<dynamic>>(
                         future: getClassEnrollments(classItem.mongoId),
                         builder: (context, snapshot) {
-
                           if (snapshot.connectionState ==
                               ConnectionState.waiting) {
                             return const Text(
@@ -344,6 +338,16 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                 TextButton(
                   onPressed: () async {
+                    // Class selection mode
+                    if (widget.selectionMode) {
+                      Navigator.pop<ClassModel>(
+                        context,
+                        classItem,
+                      );
+                      return;
+                    }
+
+                    // Normal class details navigation
                     await Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -355,15 +359,23 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                     if (!mounted) return;
 
-                    // Refresh from local DB (source of truth) so updated grade/fee show on cards.
                     await refreshClasses();
                   },
-                  child: const Row(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('View Details'),
-                      SizedBox(width: 4),
+                      Text(
+                        widget.selectionMode
+                            ? 'Select Class'
+                            : 'View Details',
+                      ),
+
+                      const SizedBox(width: 4),
+
                       Icon(
-                        Icons.chevron_right,
+                        widget.selectionMode
+                            ? Icons.check_circle_outline
+                            : Icons.chevron_right,
                         size: 20,
                       ),
                     ],

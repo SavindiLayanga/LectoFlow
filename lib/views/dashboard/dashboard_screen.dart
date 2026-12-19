@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../models/class_model.dart';
 import '../../widgets/dashboard_stat_card.dart';
 import '../../widgets/quick_action_card.dart';
 import '../../viewmodels/dashboard_viewmodel.dart';
 import '../classes/add_class_screen.dart';
+import '../classes/add_session_screen.dart';
+import '../classes/classes_screen.dart';
 import '../students/add_student_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -25,10 +28,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
 
+    loadDashboardData();
+  }
+
+  void loadDashboardData() {
     totalClassesFuture = viewModel.getTotalClasses();
     totalStudentsFuture = viewModel.getTotalStudents();
     totalSessionsFuture = viewModel.getTotalSessions();
     attendanceFuture = viewModel.getTodayAttendance();
+  }
+
+  void refreshDashboard() {
+    setState(() {
+      loadDashboardData();
+    });
   }
 
   @override
@@ -50,7 +63,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     size: 16,
                     color: AppColors.textSecondary,
                   ),
+
                   const SizedBox(width: 8),
+
                   Text(
                     currentDate,
                     style: const TextStyle(
@@ -180,14 +195,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const AddClassScreen(),
+                              builder: (context) =>
+                                  const AddClassScreen(),
                             ),
                           );
 
                           if (!mounted) return;
 
                           if (result == true) {
-                            setState(() {});
+                            refreshDashboard();
                           }
                         },
                       ),
@@ -202,14 +218,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           final result = await Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const AddStudentScreen(),
+                              builder: (context) =>
+                                  const AddStudentScreen(),
                             ),
                           );
 
                           if (!mounted) return;
 
                           if (result == true) {
-                            setState(() {});
+                            refreshDashboard();
                           }
                         },
                       ),
@@ -220,18 +237,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         title: 'Add Session',
                         icon: Icons.calendar_today_rounded,
                         color: AppColors.timetable,
-                        onTap: () {},
+                        onTap: () async {
+                          final selectedClass =
+                              await Navigator.push<ClassModel>(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const ClassesScreen(
+                                selectionMode: true,
+                              ),
+                            ),
+                          );
+
+                          if (!mounted) return;
+
+                          if (selectedClass == null) return;
+
+                          final result = await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => AddSessionScreen(
+                                classData: selectedClass,
+                              ),
+                            ),
+                          );
+
+                          if (!mounted) return;
+
+                          if (result == true) {
+                            refreshDashboard();
+                          }
+                        },
                       ),
                     ),
-
-                    // Expanded(
-                    //   child: QuickActionCard(
-                    //     title: 'Add Marks',
-                    //     icon: Icons.edit_note_rounded,
-                    //     color: AppColors.marks,
-                    //     onTap: () {},
-                    //   ),
-                    // ),
                   ],
                 ),
               ),
