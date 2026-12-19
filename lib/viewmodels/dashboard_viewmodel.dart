@@ -3,12 +3,14 @@ import '../services/class_service.dart';
 import '../services/student_service.dart';
 import '../services/session_service.dart';
 import '../services/attendance_service.dart';
+import '../services/enrollment_service.dart';
 
 class DashboardViewModel {
   final ClassService _classService = ClassService();
   final StudentService _studentService = StudentService();
   final SessionService _sessionService = SessionService();
   final AttendanceService _attendanceService = AttendanceService();
+  final EnrollmentService _enrollmentService = EnrollmentService();
 
   String getCurrentDate() {
     return DateFormat('EEEE, MMMM d, y').format(DateTime.now());
