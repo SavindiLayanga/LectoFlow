@@ -242,9 +242,14 @@ class _StudentsScreenState extends State<StudentsScreen> {
               return Column(
                 children: filteredStudents.map((student) {
                   return Card(
-                    margin: const EdgeInsets.only(bottom: 12),
+                    margin: const EdgeInsets.only(bottom: 16),
+                    elevation: 2,
+                    color: AppColors.surface,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(
+                        color: AppColors.border,
+                      ),
                     ),
                     child: ListTile(
                       contentPadding: const EdgeInsets.all(12),
@@ -275,7 +280,9 @@ class _StudentsScreenState extends State<StudentsScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Student ID: ${student.studentId}'),
+                            Text(
+                              'Student ID: ${student.studentId}',
+                            ),
                             const SizedBox(height: 4),
                             Text(student.phoneNumber),
                           ],
