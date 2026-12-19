@@ -1,5 +1,4 @@
-
-const Fee = require('../models/fee_model');
+﻿const Fee = require('../models/fee_model');
 const Attendance = require('../models/attendance_model');
 const Class = require('../models/class_model');
 const ClassSession = require('../models/class_session_model');
@@ -22,10 +21,20 @@ const getAllFees = async (req, res) => {
     }
 };
 
-// Generate fee from attendance
+const getSessionAndDate = async (sessionId) => {
+    const session = await ClassSession.findById(sessionId);
+    if (!session) return { error: { status: 404, message: 'Class session not found' } };
+    if (session.status === 'Cancelled') {
+        return { error: { status: 400, message: 'Fee cannot be generated for a cancelled session' } };
+    }
+    const feeDate = new Date(`${session.date}T00:00:00+05:30`);
+    return { session, feeDate };
+};
+
+// Generate / upsert fee from attendance
 const generateFee = async (req, res) => {
     try {
-        const { studentId, sessionId } = req.body;
+        const { studentId, sessionId, status } = req.body;
 
         if (!studentId || !sessionId) {
             return res.status(400).json({
@@ -33,20 +42,8 @@ const generateFee = async (req, res) => {
             });
         }
 
-        // Find class session
-        const session = await ClassSession.findById(sessionId);
-
-        if (!session) {
-            return res.status(404).json({
-                message: 'Class session not found'
-            });
-        }
-
-        if (session.status === 'Cancelled') {
-            return res.status(400).json({
-                message: 'Fee cannot be generated for a cancelled session'
-            });
-        }
+        const { session, feeDate, error } = await getSessionAndDate(sessionId);
+        if (error) return res.status(error.status).json({ message: error.message });
 
         const classId = session.classId;
 
@@ -70,47 +67,70 @@ const generateFee = async (req, res) => {
 
         // Find class details
         const classData = await Class.findById(classId);
-
         if (!classData) {
-            return res.status(404).json({
-                message: 'Class not found'
-            });
+            return res.status(404).json({ message: 'Class not found' });
         }
 
-        if (classData.dailyFee <= 0) {
-            return res.status(400).json({
-                message: 'Daily fee is not configured for this class'
-            });
-        }
+        const feeStatus = status === 'Paid' ? 'Paid' : 'Unpaid';
 
-        // Convert session date to Sri Lanka midnight
-        const feeDate = new Date(
-            `${session.date}T00:00:00+05:30`
+        const savedFee = await Fee.findOneAndUpdate(
+            { studentId, sessionId },
+            {
+                studentId,
+                classId,
+                sessionId,
+                date: feeDate,
+                amount: classData.dailyFee,
+                status: feeStatus
+            },
+            { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
         );
 
-        // Create fee
-        const newFee = new Fee({
-            studentId,
-            classId,
-            sessionId,
-            date: feeDate,
-            amount: classData.dailyFee
-        });
-
-        const savedFee = await newFee.save();
-
-        res.status(201).json(savedFee);
+        res.status(200).json(savedFee);
 
     } catch (error) {
         if (error.code === 11000) {
-            return res.status(400).json({
-                message: 'Fee already generated for this session'
-            });
+            try {
+                const { studentId, sessionId, status } = req.body;
+                const existing = await Fee.findOneAndUpdate(
+                    { studentId, sessionId },
+                    { status: status === 'Paid' ? 'Paid' : 'Unpaid' },
+                    { new: true }
+                );
+                if (existing) return res.status(200).json(existing);
+            } catch (_) {}
         }
-
         res.status(500).json({
             message: error.message
         });
+    }
+};
+
+// Delete/remove fee for absent student (no fee charged)
+const deleteFeeForSession = async (req, res) => {
+    try {
+        const { studentId, sessionId } = req.query;
+        if (!studentId || !sessionId) {
+            return res.status(400).json({ message: 'Student ID and Session ID are required' });
+        }
+        await Fee.findOneAndDelete({ studentId, sessionId });
+        return res.status(200).json({ message: 'Fee removed' });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// Get fees by session
+const getFeesBySession = async (req, res) => {
+    try {
+        const { sessionId } = req.query;
+        if (!sessionId) return res.status(400).json({ message: 'Session ID is required' });
+        const fees = await Fee.find({ sessionId })
+            .populate('studentId', 'studentName studentId')
+            .populate('classId', 'className classId');
+        res.status(200).json(fees);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
     }
 };
 
@@ -168,6 +188,8 @@ const getFeesByStudent = async (req, res) => {
 module.exports = {
     getAllFees,
     generateFee,
+    deleteFeeForSession,
+    getFeesBySession,
     updateFeeStatus,
     getFeesByStudent
 };
