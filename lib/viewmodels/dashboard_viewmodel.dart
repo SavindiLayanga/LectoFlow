@@ -1,11 +1,22 @@
 import 'package:intl/intl.dart';
+import '../services/class_service.dart';
 
 class DashboardViewModel {
+  final ClassService _classService = ClassService();
+
   String getCurrentDate() {
     return DateFormat('EEEE, MMMM d, y').format(DateTime.now());
   }
 
-  String totalClasses = '06';
+  Future<String> getTotalClasses() async {
+    try {
+      final classes = await _classService.getAllClasses();
+      return classes.length.toString();
+    } catch (e) {
+      return '0';
+    }
+  }
+
   String totalStudents = '120';
   String todayLectures = '05';
   String attendance = '92%';
