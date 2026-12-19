@@ -1,4 +1,4 @@
-class ClassModel {
+﻿class ClassModel {
   final int? id;
   final String? mongoId;
   final String className;
@@ -12,6 +12,8 @@ class ClassModel {
   final bool isCancelled;
   final double dailyFee;
   final bool isSynced;
+  final String syncStatus; // pending, synced, failed
+  final bool isDeleted;
 
   ClassModel({
     this.id,
@@ -26,8 +28,11 @@ class ClassModel {
     this.endTime,
     this.isCancelled = false,
     this.dailyFee = 0,
-    this.isSynced = true,
-  });
+    bool? isSynced,
+    String? syncStatus,
+    this.isDeleted = false,
+  })  : syncStatus = syncStatus ?? ((isSynced ?? true) ? 'synced' : 'pending'),
+        isSynced = isSynced ?? ((syncStatus ?? 'synced') == 'synced');
 
   Map<String, dynamic> toMap() {
     return {
@@ -43,6 +48,8 @@ class ClassModel {
       'isCancelled': isCancelled ? 1 : 0,
       'dailyFee': dailyFee,
       'isSynced': isSynced ? 1 : 0,
+      'syncStatus': syncStatus,
+      'isDeleted': isDeleted ? 1 : 0,
     };
   }
 
@@ -61,6 +68,13 @@ class ClassModel {
   }
 
   factory ClassModel.fromMap(Map<String, dynamic> map) {
+    final syncedRaw = map['isSynced'];
+    final synced = syncedRaw == null ? true : (syncedRaw == 1 || syncedRaw == true);
+    final statusRaw = map['syncStatus']?.toString();
+    final resolvedStatus = (statusRaw == null || statusRaw.isEmpty)
+        ? (synced ? 'synced' : 'pending')
+        : statusRaw;
+
     return ClassModel(
       id: map['id'] as int?,
       mongoId: map['mongoId'] as String?,
@@ -68,16 +82,15 @@ class ClassModel {
       classId: map['classId'] as String,
       studentsCount: map['studentsCount'] as int,
       grade: map['grade'] as String,
-      hallNumber: map['hallNumber'] as String,
+      hallNumber: (map['hallNumber'] ?? '') as String,
       classDate: map['classDate'] as String?,
       startTime: map['startTime'] as String?,
       endTime: map['endTime'] as String?,
-      isCancelled: map['isCancelled'] == 1 ||
-          map['isCancelled'] == true,
+      isCancelled: map['isCancelled'] == 1 || map['isCancelled'] == true,
       dailyFee: (map['dailyFee'] as num?)?.toDouble() ?? 0,
-      isSynced: map['isSynced'] == null
-          ? true
-          : (map['isSynced'] == 1 || map['isSynced'] == true),
+      isSynced: resolvedStatus == 'synced',
+      syncStatus: resolvedStatus,
+      isDeleted: map['isDeleted'] == 1 || map['isDeleted'] == true,
     );
   }
 
@@ -97,6 +110,8 @@ class ClassModel {
           json['isCancelled'] == 'true',
       dailyFee: (json['dailyFee'] as num?)?.toDouble() ?? 0,
       isSynced: true,
+      syncStatus: 'synced',
+      isDeleted: false,
     );
   }
 
@@ -163,7 +178,12 @@ class ClassModel {
     bool? isCancelled,
     double? dailyFee,
     bool? isSynced,
+    String? syncStatus,
+    bool? isDeleted,
   }) {
+    final nextSyncStatus = syncStatus ?? (isSynced == null ? this.syncStatus : (isSynced ? 'synced' : 'pending'));
+    final nextIsSynced = isSynced ?? (syncStatus == null ? this.isSynced : (syncStatus == 'synced'));
+
     return ClassModel(
       id: id ?? this.id,
       mongoId: mongoId ?? this.mongoId,
@@ -177,7 +197,9 @@ class ClassModel {
       endTime: endTime ?? this.endTime,
       isCancelled: isCancelled ?? this.isCancelled,
       dailyFee: dailyFee ?? this.dailyFee,
-      isSynced: isSynced ?? this.isSynced,
+      isSynced: nextIsSynced,
+      syncStatus: nextSyncStatus,
+      isDeleted: isDeleted ?? this.isDeleted,
     );
   }
 }

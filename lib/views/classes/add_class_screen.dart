@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
@@ -38,9 +38,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
   Future<void> _loadNextClassId() async {
     try {
-      final classId = await context
-          .read<ClassViewModel>()
-          .getNextClassId();
+      final classId = await context.read<ClassViewModel>().getNextClassId();
 
       if (!mounted) return;
 
@@ -78,10 +76,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
 
         const SizedBox(height: 8),
@@ -105,15 +100,11 @@ class _AddClassScreenState extends State<AddClassScreen> {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFFE2E8F0),
-              ),
+              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFFE2E8F0),
-              ),
+              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
             ),
           ),
           validator: (value) {
@@ -142,10 +133,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
       children: [
         const Text(
           'Grade',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
 
         const SizedBox(height: 8),
@@ -163,22 +151,15 @@ class _AddClassScreenState extends State<AddClassScreen> {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFFE2E8F0),
-              ),
+              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFFE2E8F0),
-              ),
+              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
             ),
           ),
           items: grades.map((grade) {
-            return DropdownMenuItem<String>(
-              value: grade,
-              child: Text(grade),
-            );
+            return DropdownMenuItem<String>(value: grade, child: Text(grade));
           }).toList(),
           onChanged: (value) {
             setState(() {
@@ -199,7 +180,10 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
   Future<void> saveClass() async {
     if (_isLoadingClassId || _classIdController.text.isEmpty) {
-      AppMessage.showError(context, 'Please wait until the Class ID is generated.');
+      AppMessage.showError(
+        context,
+        'Please wait until the Class ID is generated.',
+      );
       return;
     }
 
@@ -224,9 +208,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
     );
 
     try {
-      final success = await context
-          .read<ClassViewModel>()
-          .addClass(classModel);
+      final success = await context.read<ClassViewModel>().addClass(classModel);
 
       if (!mounted) return;
 
@@ -235,13 +217,24 @@ class _AddClassScreenState extends State<AddClassScreen> {
       });
 
       if (success) {
+        final isOffline = context.read<ClassViewModel>().isOffline;
+        final saved = context
+            .read<ClassViewModel>()
+            .classes
+            .where((c) => c.classId == classModel.classId)
+            .toList();
+        final pending = saved.isNotEmpty && saved.first.syncStatus != 'synced';
+        final message = (isOffline || pending)
+            ? 'Class saved locally. It will sync when internet is available.'
+            : 'Class saved and synced successfully.';
         if (!mounted) return;
-        AppMessage.showSuccess(context, 'Class saved successfully.');
+        AppMessage.showSuccess(context, message);
         Navigator.pop(context);
       } else {
         AppMessage.showError(
           context,
-          context.read<ClassViewModel>().errorMessage ?? 'Failed to save class.',
+          context.read<ClassViewModel>().errorMessage ??
+              'Failed to save class.',
         );
       }
     } catch (e) {
@@ -254,7 +247,6 @@ class _AddClassScreenState extends State<AddClassScreen> {
       AppMessage.showError(context, 'Failed to save class.');
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -272,18 +264,11 @@ class _AddClassScreenState extends State<AddClassScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              buildField(
-                'Class Name',
-                _classNameController,
-              ),
+              buildField('Class Name', _classNameController),
 
               const SizedBox(height: 20),
 
-              buildField(
-                'Class ID',
-                _classIdController,
-                readOnly: true,
-              ),
+              buildField('Class ID', _classIdController, readOnly: true),
 
               const SizedBox(height: 20),
 
@@ -291,11 +276,7 @@ class _AddClassScreenState extends State<AddClassScreen> {
 
               const SizedBox(height: 20),
 
-              buildField(
-                'Daily Fee',
-                _dailyFeeController,
-                isNumber: true,
-              ),
+              buildField('Daily Fee', _dailyFeeController, isNumber: true),
 
               const SizedBox(height: 30),
 
@@ -336,4 +317,3 @@ class _AddClassScreenState extends State<AddClassScreen> {
     );
   }
 }
-

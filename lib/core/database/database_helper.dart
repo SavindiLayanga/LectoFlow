@@ -23,7 +23,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 9,
+      version: 11,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
@@ -49,7 +49,24 @@ class DatabaseHelper {
         isCancelled INTEGER DEFAULT 0,
         mongoId TEXT,
         dailyFee REAL DEFAULT 0,
-        isSynced INTEGER DEFAULT 1
+        isSynced INTEGER DEFAULT 1,
+        syncStatus TEXT DEFAULT 'synced',
+        isDeleted INTEGER DEFAULT 0
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE students (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        studentName TEXT NOT NULL,
+        studentId TEXT NOT NULL,
+        email TEXT NOT NULL DEFAULT '',
+        phoneNumber TEXT NOT NULL DEFAULT '',
+        address TEXT NOT NULL DEFAULT '',
+        mongoId TEXT,
+        isSynced INTEGER DEFAULT 1,
+        syncStatus TEXT DEFAULT 'synced',
+        isDeleted INTEGER DEFAULT 0
       )
     ''');
 
@@ -95,15 +112,24 @@ class DatabaseHelper {
 
   Future<bool> _columnExists(
     Database db,
+    String tableName,
     String columnName,
   ) async {
     final result = await db.rawQuery(
-      'PRAGMA table_info(classes)',
+      'PRAGMA table_info($tableName)',
     );
 
     return result.any(
       (column) => column['name'] == columnName,
     );
+  }
+
+  Future<bool> _tableExists(Database db, String tableName) async {
+    final result = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
+      [tableName],
+    );
+    return result.isNotEmpty;
   }
 
   Future<void> _upgradeDatabase(
@@ -126,7 +152,7 @@ class DatabaseHelper {
     }
 
     if (oldVersion < 3) {
-      if (!await _columnExists(db, 'mongoId')) {
+      if (!await _columnExists(db, 'classes', 'mongoId')) {
         await db.execute(
           'ALTER TABLE classes ADD COLUMN mongoId TEXT',
         );
@@ -134,29 +160,31 @@ class DatabaseHelper {
     }
 
     if (oldVersion < 4) {
-      if (!await _columnExists(db, 'dailyFee')) {
+      if (!await _columnExists(db, 'classes', 'dailyFee')) {
         await db.execute(
           'ALTER TABLE classes ADD COLUMN dailyFee REAL DEFAULT 0',
         );
       }
     }
 
-    if (!await _columnExists(db, 'grade')) {
-      await db.execute(
-        "ALTER TABLE classes ADD COLUMN grade TEXT NOT NULL DEFAULT ''",
-      );
-    }
+    if (await _tableExists(db, 'classes')) {
+      if (!await _columnExists(db, 'classes', 'grade')) {
+        await db.execute(
+          "ALTER TABLE classes ADD COLUMN grade TEXT NOT NULL DEFAULT ''",
+        );
+      }
 
-    if (!await _columnExists(db, 'isCancelled')) {
-      await db.execute(
-        'ALTER TABLE classes ADD COLUMN isCancelled INTEGER DEFAULT 0',
-      );
-    }
+      if (!await _columnExists(db, 'classes', 'isCancelled')) {
+        await db.execute(
+          'ALTER TABLE classes ADD COLUMN isCancelled INTEGER DEFAULT 0',
+        );
+      }
 
-    if (!await _columnExists(db, 'isSynced')) {
-      await db.execute(
-        'ALTER TABLE classes ADD COLUMN isSynced INTEGER DEFAULT 1',
-      );
+      if (!await _columnExists(db, 'classes', 'isSynced')) {
+        await db.execute(
+          'ALTER TABLE classes ADD COLUMN isSynced INTEGER DEFAULT 1',
+        );
+      }
     }
 
     if (oldVersion < 7) {
@@ -166,6 +194,77 @@ class DatabaseHelper {
     if (oldVersion < 9) {
       await _createAttendanceAndFeeTables(db);
     }
+
+    if (oldVersion < 10) {
+      if (!await _columnExists(db, 'classes', 'syncStatus')) {
+        await db.execute(
+          "ALTER TABLE classes ADD COLUMN syncStatus TEXT DEFAULT 'synced'",
+        );
+      }
+      if (!await _columnExists(db, 'classes', 'isDeleted')) {
+        await db.execute(
+          'ALTER TABLE classes ADD COLUMN isDeleted INTEGER DEFAULT 0',
+        );
+      }
+      // Backfill syncStatus from existing isSynced values.
+      await db.execute('''
+        UPDATE classes
+        SET syncStatus = CASE
+          WHEN isSynced = 1 THEN 'synced'
+          ELSE 'pending'
+        END
+        WHERE syncStatus IS NULL OR syncStatus = ''
+      ''');
+      await db.execute('UPDATE classes SET isDeleted = 0 WHERE isDeleted IS NULL');
+    }
+
+    if (oldVersion < 11) {
+      await _createStudentsTableIfNeeded(db);
+    }
+  }
+
+  Future<void> _createStudentsTableIfNeeded(Database db) async {
+    if (!await _tableExists(db, 'students')) {
+      await db.execute('''
+        CREATE TABLE students (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          studentName TEXT NOT NULL,
+          studentId TEXT NOT NULL,
+          email TEXT NOT NULL DEFAULT '',
+          phoneNumber TEXT NOT NULL DEFAULT '',
+          address TEXT NOT NULL DEFAULT '',
+          mongoId TEXT,
+          isSynced INTEGER DEFAULT 1,
+          syncStatus TEXT DEFAULT 'synced',
+          isDeleted INTEGER DEFAULT 0
+        )
+      ''');
+      return;
+    }
+
+    // Table exists (older dev builds) - add missing columns safely.
+    if (!await _columnExists(db, 'students', 'mongoId')) {
+      await db.execute('ALTER TABLE students ADD COLUMN mongoId TEXT');
+    }
+    if (!await _columnExists(db, 'students', 'isSynced')) {
+      await db.execute('ALTER TABLE students ADD COLUMN isSynced INTEGER DEFAULT 1');
+    }
+    if (!await _columnExists(db, 'students', 'syncStatus')) {
+      await db.execute("ALTER TABLE students ADD COLUMN syncStatus TEXT DEFAULT 'synced'");
+    }
+    if (!await _columnExists(db, 'students', 'isDeleted')) {
+      await db.execute('ALTER TABLE students ADD COLUMN isDeleted INTEGER DEFAULT 0');
+    }
+
+    await db.execute('''
+      UPDATE students
+      SET syncStatus = CASE
+        WHEN COALESCE(isSynced, 1) = 1 THEN 'synced'
+        ELSE 'pending'
+      END
+      WHERE syncStatus IS NULL OR syncStatus = ''
+    ''');
+    await db.execute('UPDATE students SET isDeleted = 0 WHERE isDeleted IS NULL');
   }
 
   Future<void> _rebuildClassesTable(Database db) async {
@@ -192,7 +291,9 @@ class DatabaseHelper {
         isCancelled INTEGER DEFAULT 0,
         mongoId TEXT,
         dailyFee REAL DEFAULT 0,
-        isSynced INTEGER DEFAULT 1
+        isSynced INTEGER DEFAULT 1,
+        syncStatus TEXT DEFAULT 'synced',
+        isDeleted INTEGER DEFAULT 0
       )
     ''');
 
@@ -237,6 +338,12 @@ class DatabaseHelper {
       'isSynced': existingColumns.contains('isSynced')
           ? 'COALESCE(isSynced, 1)'
           : '1',
+      'syncStatus': existingColumns.contains('syncStatus')
+          ? "COALESCE(syncStatus, CASE WHEN COALESCE(isSynced,1)=1 THEN 'synced' ELSE 'pending' END)"
+          : "CASE WHEN COALESCE(isSynced,1)=1 THEN 'synced' ELSE 'pending' END",
+      'isDeleted': existingColumns.contains('isDeleted')
+          ? 'COALESCE(isDeleted, 0)'
+          : '0',
     };
 
     final columns = expressions.keys.join(', ');
@@ -264,12 +371,23 @@ class DatabaseHelper {
     );
   }
 
-  Future<List<Map<String, dynamic>>> getClasses() async {
+  Future<List<Map<String, dynamic>>> getClasses({bool includeDeleted = false}) async {
     final db = await database;
 
     return await db.query(
       'classes',
+      where: includeDeleted ? null : 'isDeleted = 0',
       orderBy: 'id DESC',
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getPendingClasses() async {
+    final db = await database;
+    return await db.query(
+      'classes',
+      where: "syncStatus = ? OR syncStatus = ?",
+      whereArgs: ['pending', 'failed'],
+      orderBy: 'id ASC',
     );
   }
 
@@ -292,6 +410,83 @@ class DatabaseHelper {
 
     return await db.delete(
       'classes',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<void> markClassDeleted(int id) async {
+    final db = await database;
+    await db.update(
+      'classes',
+      {
+        'isDeleted': 1,
+        'syncStatus': 'pending',
+        'isSynced': 0,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // ---------------- Students (local, offline-first) ----------------
+
+  Future<int> insertStudent(Map<String, dynamic> data) async {
+    final db = await database;
+    return await db.insert(
+      'students',
+      data,
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getStudents({bool includeDeleted = false}) async {
+    final db = await database;
+    return await db.query(
+      'students',
+      where: includeDeleted ? null : 'isDeleted = 0',
+      orderBy: 'id DESC',
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getPendingStudents() async {
+    final db = await database;
+    return await db.query(
+      'students',
+      where: "syncStatus = ? OR syncStatus = ?",
+      whereArgs: ['pending', 'failed'],
+      orderBy: 'id ASC',
+    );
+  }
+
+  Future<int> updateStudent(int id, Map<String, dynamic> data) async {
+    final db = await database;
+    return await db.update(
+      'students',
+      data,
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<int> deleteStudent(int id) async {
+    final db = await database;
+    return await db.delete(
+      'students',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<void> markStudentDeleted(int id) async {
+    final db = await database;
+    await db.update(
+      'students',
+      {
+        'isDeleted': 1,
+        'syncStatus': 'pending',
+        'isSynced': 0,
+      },
       where: 'id = ?',
       whereArgs: [id],
     );

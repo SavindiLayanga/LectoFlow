@@ -1,19 +1,16 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
+import '../../services/enrollment_service.dart';
 import '../../viewmodels/class_viewmodel.dart';
 import '../../widgets/app_message.dart';
-import '../../services/enrollment_service.dart';
 
 class EditClassScreen extends StatefulWidget {
   final ClassModel classData;
 
-  const EditClassScreen({
-    super.key,
-    required this.classData,
-  });
+  const EditClassScreen({super.key, required this.classData});
 
   @override
   State<EditClassScreen> createState() => _EditClassScreenState();
@@ -21,15 +18,15 @@ class EditClassScreen extends StatefulWidget {
 
 class _EditClassScreenState extends State<EditClassScreen> {
   final _formKey = GlobalKey<FormState>();
-  final EnrollmentService _enrollmentService = EnrollmentService();
 
   late TextEditingController _classNameController;
   late TextEditingController _classIdController;
   late TextEditingController _dailyFeeController;
 
-  late Future<List<dynamic>> _enrollmentFuture;
+  final EnrollmentService _enrollmentService = EnrollmentService();
 
   String? _selectedGrade;
+  late Future<List<dynamic>> _studentsFuture;
 
   final List<String> grades = List.generate(
     13,
@@ -43,27 +40,35 @@ class _EditClassScreenState extends State<EditClassScreen> {
   void initState() {
     super.initState();
 
-    final mongoId = widget.classData.mongoId;
-
-    _enrollmentFuture = mongoId == null || mongoId.isEmpty
-        ? Future.value([])
-        : _enrollmentService.getEnrollmentsByClass(mongoId);
-
     _classNameController = TextEditingController(
       text: widget.classData.className,
     );
 
-    _classIdController = TextEditingController(
-      text: widget.classData.classId,
-    );
+    _classIdController = TextEditingController(text: widget.classData.classId);
 
     _dailyFeeController = TextEditingController(
-      text: widget.classData.dailyFee.toString(),
+      text: widget.classData.dailyFee.toStringAsFixed(0),
     );
 
-    if (grades.contains(widget.classData.grade)) {
-      _selectedGrade = widget.classData.grade;
+    _selectedGrade = widget.classData.grade;
+
+    _studentsFuture = _loadStudents();
+  }
+
+  Future<List<dynamic>> _loadStudents() {
+    final mongoId = widget.classData.mongoId;
+
+    if (mongoId == null || mongoId.isEmpty) {
+      return Future.value([]);
     }
+
+    return _enrollmentService.getEnrollmentsByClass(mongoId);
+  }
+
+  Future<void> _refreshStudents() async {
+    setState(() {
+      _studentsFuture = _loadStudents();
+    });
   }
 
   @override
@@ -77,49 +82,39 @@ class _EditClassScreenState extends State<EditClassScreen> {
   Widget buildField(
     String label,
     TextEditingController controller, {
-    TextInputType keyboardType = TextInputType.text,
-    bool isReadOnly = false,
     bool isNumber = false,
+    bool readOnly = false,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
-
         const SizedBox(height: 8),
-
         TextFormField(
           controller: controller,
-          readOnly: isReadOnly,
-          keyboardType: keyboardType,
+          readOnly: readOnly,
+          keyboardType: isNumber
+              ? const TextInputType.numberWithOptions(decimal: true)
+              : TextInputType.text,
           decoration: InputDecoration(
             hintText: label,
             prefixText: isNumber ? 'Rs. ' : null,
             filled: true,
-            fillColor: isReadOnly
-                ? const Color(0xFFF1F5F9)
-                : Colors.white,
+            fillColor: readOnly ? const Color(0xFFF8FAFC) : Colors.white,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 14,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFFE2E8F0),
-              ),
+              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFFE2E8F0),
-              ),
+              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
             ),
           ),
           validator: (value) {
@@ -148,14 +143,9 @@ class _EditClassScreenState extends State<EditClassScreen> {
       children: [
         const Text(
           'Grade',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
-
         const SizedBox(height: 8),
-
         DropdownButtonFormField<String>(
           value: _selectedGrade,
           hint: const Text('Select Grade'),
@@ -169,22 +159,15 @@ class _EditClassScreenState extends State<EditClassScreen> {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFFE2E8F0),
-              ),
+              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: Color(0xFFE2E8F0),
-              ),
+              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
             ),
           ),
           items: grades.map((grade) {
-            return DropdownMenuItem<String>(
-              value: grade,
-              child: Text(grade),
-            );
+            return DropdownMenuItem<String>(value: grade, child: Text(grade));
           }).toList(),
           onChanged: (value) {
             setState(() {
@@ -203,7 +186,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
     );
   }
 
-  Future<void> updateClass() async {
+  Future<void> saveChanges() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -212,27 +195,17 @@ class _EditClassScreenState extends State<EditClassScreen> {
       _isSaving = true;
     });
 
-    final updatedClass = ClassModel(
-      id: widget.classData.id,
-      mongoId: widget.classData.mongoId,
+    final updatedClass = widget.classData.copyWith(
       className: _classNameController.text.trim(),
-      classId: widget.classData.classId,
-      studentsCount: widget.classData.studentsCount,
-      grade: _selectedGrade!,
-      hallNumber: widget.classData.hallNumber,
-      classDate: widget.classData.classDate,
-      startTime: widget.classData.startTime,
-      endTime: widget.classData.endTime,
-      dailyFee: double.parse(
-        _dailyFeeController.text.trim(),
-      ),
-      isSynced: widget.classData.isSynced,
+      classId: _classIdController.text.trim(),
+      grade: _selectedGrade,
+      dailyFee: double.parse(_dailyFeeController.text.trim()),
     );
 
     try {
-      final success = await context
-          .read<ClassViewModel>()
-          .updateClass(updatedClass);
+      final success = await context.read<ClassViewModel>().updateClass(
+        updatedClass,
+      );
 
       if (!mounted) return;
 
@@ -241,12 +214,22 @@ class _EditClassScreenState extends State<EditClassScreen> {
       });
 
       if (success) {
-        AppMessage.showSuccess(context, 'Class updated successfully.');
+        final vm = context.read<ClassViewModel>();
+        final latest = vm.classes
+            .where((c) => c.id == updatedClass.id)
+            .toList();
+        final pending =
+            latest.isNotEmpty && latest.first.syncStatus != 'synced';
+        final message = (vm.isOffline || pending)
+            ? 'Class updated locally. It will sync when internet is available.'
+            : 'Class updated and synced successfully.';
+        AppMessage.showSuccess(context, message);
         Navigator.pop(context, updatedClass);
       } else {
         AppMessage.showError(
           context,
-          context.read<ClassViewModel>().errorMessage ?? 'Failed to update class.',
+          context.read<ClassViewModel>().errorMessage ??
+              'Failed to update class.',
         );
       }
     } catch (e) {
@@ -300,9 +283,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
   }
 
   Future<void> deleteClass() async {
-    final id = widget.classData.id;
-
-    if (id == null) {
+    if (widget.classData.id == null) {
       AppMessage.showError(context, 'Class ID not found.');
       return;
     }
@@ -312,9 +293,9 @@ class _EditClassScreenState extends State<EditClassScreen> {
     });
 
     try {
-      final success = await context
-          .read<ClassViewModel>()
-          .deleteClass(id);
+      final success = await context.read<ClassViewModel>().deleteClass(
+        widget.classData,
+      );
 
       if (!mounted) return;
 
@@ -323,12 +304,18 @@ class _EditClassScreenState extends State<EditClassScreen> {
       });
 
       if (success) {
-        AppMessage.showSuccess(context, 'Class deleted successfully.');
-        Navigator.pop(context);
+        final vm = context.read<ClassViewModel>();
+        final stillThere = vm.classes.any((c) => c.id == widget.classData.id);
+        final message = (vm.isOffline || stillThere)
+            ? 'Class deleted locally. It will sync when internet is available.'
+            : 'Class deleted and synced successfully.';
+        AppMessage.showSuccess(context, message);
+        Navigator.pop(context, true);
       } else {
         AppMessage.showError(
           context,
-          context.read<ClassViewModel>().errorMessage ?? 'Failed to delete class.',
+          context.read<ClassViewModel>().errorMessage ??
+              'Failed to delete class.',
         );
       }
     } catch (e) {
@@ -354,72 +341,118 @@ class _EditClassScreenState extends State<EditClassScreen> {
             color: AppColors.textPrimary,
           ),
         ),
-
-        const SizedBox(height: 12),
-
+        const SizedBox(height: 10),
         FutureBuilder<List<dynamic>>(
-          future: _enrollmentFuture,
+          future: _studentsFuture,
           builder: (context, snapshot) {
-            if (snapshot.connectionState ==
-                ConnectionState.waiting) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(
-                child: CircularProgressIndicator(),
+                child: Padding(
+                  padding: EdgeInsets.all(20),
+                  child: CircularProgressIndicator(),
+                ),
               );
             }
 
             if (snapshot.hasError) {
-              return Text(
-                'Error: ${snapshot.error}',
-                style: const TextStyle(
-                  color: AppColors.error,
-                  fontSize: 13,
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: Column(
+                  children: [
+                    const Text(
+                      'Unable to load enrolled students.',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: _refreshStudents,
+                      child: const Text('Try Again'),
+                    ),
+                  ],
                 ),
               );
             }
 
             final enrollments = snapshot.data ?? [];
 
-            final students = enrollments
-                .map((enrollment) => enrollment['studentId'])
-                .where((student) => student is Map)
-                .toList();
-
-            if (students.isEmpty) {
-              return const Text(
-                'No students enrolled in this class yet.',
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 14,
+            if (enrollments.isEmpty) {
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: const Text(
+                  'No students enrolled in this class.',
+                  style: TextStyle(color: AppColors.textSecondary),
                 ),
               );
             }
 
+            final students = enrollments
+                .map((enrollment) => enrollment['studentId'])
+                .whereType<Map>()
+                .toList();
+
             return Column(
-              children: students.map<Widget>((student) {
-                return Card(
-                  color: Colors.white,
-                  elevation: 0,
-                  margin: const EdgeInsets.only(bottom: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    side: const BorderSide(
-                      color: Color(0xFFE2E8F0),
-                    ),
+              children: students.map((student) {
+                final name =
+                    student['studentName']?.toString() ?? 'Unknown Student';
+                final studentId = student['studentId']?.toString() ?? 'N/A';
+
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
                   ),
-                  child: ListTile(
-                    leading: const CircleAvatar(
-                      child: Icon(Icons.person_outline),
-                    ),
-                    title: Text(
-                      student['studentName']?.toString() ??
-                          'Unknown Student',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w500,
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 20,
+                        backgroundColor: AppColors.primary.withOpacity(0.12),
+                        child: Text(
+                          name.isNotEmpty ? name[0].toUpperCase() : 'S',
+                          style: const TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
-                    ),
-                    subtitle: Text(
-                      'Student ID: ${student['studentId'] ?? '-'}',
-                    ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              name,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              studentId,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 );
               }).toList(),
@@ -434,64 +467,33 @@ class _EditClassScreenState extends State<EditClassScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
-
       appBar: AppBar(
         title: const Text('Edit Class'),
         backgroundColor: Colors.white,
         elevation: 0,
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-
         child: Form(
           key: _formKey,
-
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              buildField(
-                'Class Name',
-                _classNameController,
-              ),
-
+              buildField('Class Name', _classNameController),
               const SizedBox(height: 20),
-
-              buildField(
-                'Class ID',
-                _classIdController,
-                isReadOnly: true,
-              ),
-
+              buildField('Class ID', _classIdController, readOnly: true),
               const SizedBox(height: 20),
-
               buildGradeDropdown(),
-
               const SizedBox(height: 20),
-
-              buildField(
-                'Daily Fee',
-                _dailyFeeController,
-                keyboardType:
-                    const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                isNumber: true,
-              ),
-
+              buildField('Daily Fee', _dailyFeeController, isNumber: true),
               const SizedBox(height: 24),
-
               buildEnrolledStudents(),
-
-              const SizedBox(height: 24),
-
+              const SizedBox(height: 30),
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
-                  onPressed: (_isSaving || _isDeleting)
-                      ? null
-                      : updateClass,
+                  onPressed: _isSaving ? null : saveChanges,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.classes,
                     foregroundColor: Colors.white,
@@ -517,27 +519,28 @@ class _EditClassScreenState extends State<EditClassScreen> {
                         ),
                 ),
               ),
-
-              const SizedBox(height: 12),
-
+              const SizedBox(height: 14),
               SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: OutlinedButton(
-                  onPressed: (_isSaving || _isDeleting)
-                      ? null
-                      : confirmDelete,
+                  onPressed: (_isSaving || _isDeleting) ? null : confirmDelete,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.error,
-                    side: const BorderSide(
-                      color: AppColors.error,
-                    ),
+                    side: const BorderSide(color: AppColors.error),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                   child: _isDeleting
-                      ? const CircularProgressIndicator()
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.error,
+                          ),
+                        )
                       : const Text(
                           'Delete Class',
                           style: TextStyle(
@@ -547,8 +550,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
                         ),
                 ),
               ),
-
-              const SizedBox(height: 20),
             ],
           ),
         ),
@@ -556,4 +557,3 @@ class _EditClassScreenState extends State<EditClassScreen> {
     );
   }
 }
-

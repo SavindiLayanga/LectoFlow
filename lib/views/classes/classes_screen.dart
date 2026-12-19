@@ -12,10 +12,7 @@ import 'class_details_screen.dart';
 class ClassesScreen extends StatefulWidget {
   final bool selectionMode;
 
-  const ClassesScreen({
-    super.key,
-    this.selectionMode = false,
-  });
+  const ClassesScreen({super.key, this.selectionMode = false});
 
   @override
   State<ClassesScreen> createState() => _ClassesScreenState();
@@ -33,7 +30,9 @@ class _ClassesScreenState extends State<ClassesScreen> {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<ClassViewModel>().loadClasses();
+      final vm = context.read<ClassViewModel>();
+      vm.startConnectivitySync();
+      vm.loadClasses();
     });
   }
 
@@ -66,12 +65,8 @@ class _ClassesScreenState extends State<ClassesScreen> {
       return classItem.className.toLowerCase().contains(
             searchQuery.toLowerCase(),
           ) ||
-          classItem.classId.toLowerCase().contains(
-            searchQuery.toLowerCase(),
-          ) ||
-          classItem.grade.toLowerCase().contains(
-            searchQuery.toLowerCase(),
-          );
+          classItem.classId.toLowerCase().contains(searchQuery.toLowerCase()) ||
+          classItem.grade.toLowerCase().contains(searchQuery.toLowerCase());
     }).toList();
 
     return SingleChildScrollView(
@@ -100,7 +95,11 @@ class _ClassesScreenState extends State<ClassesScreen> {
             ),
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 12),
+
+          if (!widget.selectionMode) _buildSyncStatusBanner(classViewModel),
+
+          const SizedBox(height: 16),
 
           if (!widget.selectionMode) ...[
             Row(
@@ -148,9 +147,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.classes,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 16,
-                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -206,23 +203,115 @@ class _ClassesScreenState extends State<ClassesScreen> {
             )
           else
             ...filteredClasses.map((classItem) {
-              return buildClassCard(classItem);
+              return buildClassCard(classItem, classViewModel.isOffline);
             }),
         ],
       ),
     );
   }
 
-  Widget buildClassCard(ClassModel classItem) {
+  Widget _buildSyncStatusBanner(ClassViewModel vm) {
+    final String label;
+    final Color color;
+    final IconData icon;
+
+    if (vm.isOffline) {
+      label = 'Offline mode • changes will sync when internet returns';
+      color = AppColors.textSecondary;
+      icon = Icons.cloud_off;
+    } else if (vm.isSyncing) {
+      label = 'Syncing class changes...';
+      color = AppColors.primary;
+      icon = Icons.sync;
+    } else if (vm.hasPendingSync) {
+      label = 'Some class changes are waiting to sync';
+      color = AppColors.warning;
+      icon = Icons.sync_problem;
+    } else {
+      label = 'All classes synced';
+      color = const Color(0xFF059669);
+      icon = Icons.cloud_done;
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withOpacity(0.25)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSyncChip(ClassModel classItem, bool isOffline) {
+    final String label;
+    final Color color;
+    final IconData icon;
+
+    if (classItem.syncStatus == 'failed') {
+      label = 'Sync Failed';
+      color = AppColors.error;
+      icon = Icons.error_outline;
+    } else if (classItem.syncStatus == 'pending') {
+      label = isOffline ? 'Offline (Waiting to Sync)' : 'Waiting to Sync';
+      color = isOffline ? AppColors.textSecondary : AppColors.warning;
+      icon = isOffline ? Icons.cloud_off : Icons.schedule;
+    } else {
+      label = 'Synced';
+      color = const Color(0xFF059669);
+      icon = Icons.check_circle_outline;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withOpacity(0.25)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildClassCard(ClassModel classItem, bool isOffline) {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       elevation: 2,
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: AppColors.border,
-        ),
+        side: BorderSide(color: AppColors.border),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -276,11 +365,16 @@ class _ClassesScreenState extends State<ClassesScreen> {
               ],
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
 
-            Divider(
-              color: AppColors.border,
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _buildSyncChip(classItem, isOffline),
             ),
+
+            const SizedBox(height: 12),
+
+            Divider(color: AppColors.border),
 
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -312,10 +406,10 @@ class _ClassesScreenState extends State<ClassesScreen> {
 
                           if (snapshot.hasError) {
                             return const Text(
-                              'Unable to load count',
+                              'Unavailable offline',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.red,
+                                color: AppColors.textSecondary,
                               ),
                             );
                           }
@@ -340,10 +434,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                   onPressed: () async {
                     // Class selection mode
                     if (widget.selectionMode) {
-                      Navigator.pop<ClassModel>(
-                        context,
-                        classItem,
-                      );
+                      Navigator.pop<ClassModel>(context, classItem);
                       return;
                     }
 
@@ -351,9 +442,8 @@ class _ClassesScreenState extends State<ClassesScreen> {
                     await Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => ClassDetailsScreen(
-                          classData: classItem,
-                        ),
+                        builder: (context) =>
+                            ClassDetailsScreen(classData: classItem),
                       ),
                     );
 
@@ -365,9 +455,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        widget.selectionMode
-                            ? 'Select Class'
-                            : 'View Details',
+                        widget.selectionMode ? 'Select Class' : 'View Details',
                       ),
 
                       const SizedBox(width: 4),
