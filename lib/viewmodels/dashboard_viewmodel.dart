@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 import '../services/class_service.dart';
+import '../services/student_service.dart';
 
 class DashboardViewModel {
   final ClassService _classService = ClassService();
