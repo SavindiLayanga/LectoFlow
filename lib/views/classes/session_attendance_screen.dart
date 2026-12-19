@@ -1,10 +1,12 @@
 ﻿import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/database/database_helper.dart';
 import '../../models/class_model.dart';
 import '../../services/attendance_service.dart';
 import '../../services/enrollment_service.dart';
 import '../../services/fee_service.dart';
+import '../../widgets/app_message.dart';
 
 class SessionAttendanceScreen extends StatefulWidget {
   final ClassModel classData;
@@ -179,14 +181,11 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
     final classMongoId = _classMongoId;
     final sessionId = _sessionId;
     if (classMongoId == null || classMongoId.isEmpty) {
-      _showMessage('Class ID not found. Cannot save.');
+      _showMessage('Class ID not found. Cannot save.', isError: true);
       return;
     }
-    if (sessionId == null || sessionId.isEmpty) {
-      _showMessage('Session ID not found. Cannot sync to server (saved locally only where possible).');
-    }
     if (_sessionDate.isEmpty) {
-      _showMessage('Session date missing. Cannot save.');
+      _showMessage('Session date missing. Cannot save.', isError: true);
       return;
     }
 
@@ -195,7 +194,7 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
         .where((e) => _attendanceSelected.contains(e.key))
         .toList();
     if (entries.isEmpty) {
-      _showMessage('No attendance selections to save.');
+      _showMessage('No attendance selections to save.', isError: true);
       return;
     }
 
@@ -235,24 +234,54 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
         }
       }
 
-      _showMessage(markAction
-          ? 'Attendance & fees saved.'
-          : 'Attendance & fees saved.');
+      final allSynced = await _isSessionFullySynced(classMongoId, _sessionDate);
+      if (sessionId == null || sessionId.isEmpty || !allSynced) {
+        _showMessage('Saved locally. Will sync when online.');
+      } else {
+        _showMessage('Attendance and fees saved successfully.');
+      }
       if (mounted) {
         setState(() {
           _studentsFuture = _loadStudents(); // reload to reflect synced/saved state
         });
       }
     } catch (e) {
-      _showMessage('Saved locally where possible. Sync will retry when online.');
+      _showMessage('Failed to save attendance.', isError: true);
       debugPrint('Save attendance/fees error: $e');
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+
+  Future<bool> _isSessionFullySynced(String classMongoId, String sessionDate) async {
+    try {
+      final db = DatabaseHelper.instance;
+      // normalize date key same as services
+      final dt = DateTime.tryParse(sessionDate);
+      final keyDate = dt == null
+          ? sessionDate.split('T').first
+          : '${dt.year.toString().padLeft(4, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+      final pendingAttendance = await db.getUnsyncedAttendanceForSession(
+        classMongoId: classMongoId,
+        sessionDate: keyDate,
+      );
+      final pendingFees = await db.getUnsyncedFeesForSession(
+        classMongoId: classMongoId,
+        sessionDate: keyDate,
+      );
+      return pendingAttendance.isEmpty && pendingFees.isEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  void _showMessage(String message, {bool isError = false}) {
+    if (isError) {
+      AppMessage.showError(context, message);
+    } else {
+      AppMessage.showSuccess(context, message);
+    }
   }
 
   Widget _buildInfoChip(IconData icon, String label) {
