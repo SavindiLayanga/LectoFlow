@@ -64,7 +64,15 @@ class ClassViewModel extends ChangeNotifier {
     try {
       await _classService.updateClass(classModel);
 
-      await loadClasses();
+      // Update local in-memory item immediately so details screen reflects changes
+      // even if the screen is using a passed-in ClassModel instance.
+      final index = _classes.indexWhere((c) => c.id == classModel.id);
+      if (index != -1) {
+        _classes[index] = classModel;
+        notifyListeners();
+      } else {
+        await loadClasses();
+      }
 
       return true;
     } catch (e) {
