@@ -1,10 +1,11 @@
-
+﻿
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../services/api_service.dart';
 import '../../models/class_model.dart';
+import '../../widgets/app_message.dart';
 import '../../viewmodels/class_viewmodel.dart';
 
 class AddStudentScreen extends StatefulWidget {
@@ -57,24 +58,16 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     }
 
     if (selectedClasses.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select at least one class.'),
-        ),
-      );
+      AppMessage.showError(context, 'Please select at least one class.');
       return;
     }
 
     for (var classModel in selectedClasses) {
       if (classModel.mongoId == null ||
           classModel.mongoId!.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${classModel.className} has no MongoDB ID. '
-              'Please sync this class first.',
-            ),
-          ),
+        AppMessage.showError(
+          context,
+          '${classModel.className} is not synced yet. Please sync this class first.',
         );
         return;
       }
@@ -118,25 +111,12 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Student saved successfully! ID: $generatedStudentId',
-          ),
-          backgroundColor: Colors.green,
-        ),
-      );
-
+      AppMessage.showSuccess(context, 'Student saved successfully.');
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error saving student: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      AppMessage.showError(context, 'Failed to save student.');
     } finally {
       if (mounted) {
         setState(() {
@@ -400,3 +380,4 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     );
   }
 }
+
