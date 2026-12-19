@@ -2,7 +2,9 @@
 
 import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
+import '../../services/attendance_service.dart';
 import '../../services/enrollment_service.dart';
+import '../../services/fee_service.dart';
 
 class SessionAttendanceScreen extends StatefulWidget {
   final ClassModel classData;
@@ -21,12 +23,17 @@ class SessionAttendanceScreen extends StatefulWidget {
 
 class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
   final EnrollmentService _enrollmentService = EnrollmentService();
+  final AttendanceService _attendanceService = AttendanceService();
+  final FeeService _feeService = FeeService();
 
   late Future<List<dynamic>> _studentsFuture;
 
-  // Local UI state only (no backend/DB yet)
-  final Map<String, bool> _attendanceByStudentId = {};
-  final Map<String, bool> _paidByStudentId = {};
+  // Local state (loaded from DB / remote). Keyed by student Mongo _id.
+  final Map<String, bool> _attendanceByStudentId = {}; // true=Present
+  final Map<String, bool> _paidByStudentId = {}; // true=Paid (only meaningful when present)
+  final Set<String> _attendanceSelected = {}; // tracks explicit selection/loaded record
+  bool _isSaving = false;
+  String? _loadNote;
 
   @override
   void initState() {
@@ -34,12 +41,76 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
     _studentsFuture = _loadStudents();
   }
 
-  Future<List<dynamic>> _loadStudents() {
-    final classMongoId = widget.classData.mongoId;
+  String? get _classMongoId => widget.classData.mongoId;
+  String? get _sessionId => widget.sessionData['_id']?.toString();
+  String get _sessionDate =>
+      (widget.sessionData['date'] ?? widget.sessionData['sessionDate'] ?? '').toString();
+
+  Future<List<dynamic>> _loadStudents() async {
+    final classMongoId = _classMongoId;
     if (classMongoId == null || classMongoId.isEmpty) {
-      return Future.error(Exception('Class ID not found.'));
+      throw Exception('Class ID not found.');
     }
-    return _enrollmentService.getEnrollmentsByClass(classMongoId);
+    final enrollments = await _enrollmentService.getEnrollmentsByClass(classMongoId);
+
+    // Load saved attendance/fees (local-first, then remote merge without overwriting unsynced)
+    final sessionId = _sessionId;
+    if (sessionId != null && sessionId.isNotEmpty && _sessionDate.isNotEmpty) {
+      try {
+        // Try syncing any pending local records first (best-effort)
+        await _attendanceService.syncPendingForSession(
+          classMongoId: classMongoId,
+          sessionId: sessionId,
+          sessionDate: _sessionDate,
+        );
+        await _feeService.syncPendingForSession(
+          classMongoId: classMongoId,
+          sessionId: sessionId,
+          sessionDate: _sessionDate,
+        );
+
+        final attendanceMap = await _attendanceService.getAttendanceMap(
+          classMongoId: classMongoId,
+          sessionId: sessionId,
+          sessionDate: _sessionDate,
+        );
+        final feeMap = await _feeService.getFeeMap(
+          classMongoId: classMongoId,
+          sessionId: sessionId,
+          sessionDate: _sessionDate,
+        );
+
+        _attendanceByStudentId.clear();
+        _paidByStudentId.clear();
+        _attendanceSelected.clear();
+
+        for (final entry in attendanceMap.entries) {
+          _attendanceByStudentId[entry.key] = entry.value == 'Present';
+          _attendanceSelected.add(entry.key);
+        }
+        for (final entry in feeMap.entries) {
+          final key = entry.key;
+          final isAbsent = _attendanceByStudentId[key] == false && _attendanceSelected.contains(key);
+          if (isAbsent) {
+            // Business rule: absent => no fee. Ignore stale fee record.
+            continue;
+          }
+          // Fee record exists => present/chargeable; paid status from record
+          _paidByStudentId[key] = (entry.value['status']?.toString() == 'Paid');
+          // If fee exists but attendance missing locally, treat as Present for UI consistency
+          _attendanceByStudentId.putIfAbsent(key, () => true);
+          _attendanceSelected.add(key);
+        }
+        _loadNote = null;
+      } catch (e) {
+        _loadNote = 'Showing saved local data (sync pending).';
+        debugPrint('Session attendance load note: $e');
+      }
+    } else {
+      _loadNote = 'Session ID missing; records will be saved locally only.';
+    }
+
+    return enrollments;
   }
 
   Future<void> _refresh() async {
@@ -86,8 +157,9 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
   void _setPresent(String key, bool isPresent) {
     setState(() {
       _attendanceByStudentId[key] = isPresent;
+      _attendanceSelected.add(key);
       if (!isPresent) {
-        // Business rule (UI): absent students have no fee and cannot be marked paid
+        // Absent => no fee, cannot be marked paid
         _paidByStudentId[key] = false;
       } else {
         _paidByStudentId.putIfAbsent(key, () => false);
@@ -103,14 +175,84 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
     });
   }
 
-  void _showUiOnlyMessage(String action) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '$action (UI only). Backend/SQLite sync will be added next.',
-        ),
-      ),
-    );
+  Future<void> _saveAll({required bool markAction}) async {
+    final classMongoId = _classMongoId;
+    final sessionId = _sessionId;
+    if (classMongoId == null || classMongoId.isEmpty) {
+      _showMessage('Class ID not found. Cannot save.');
+      return;
+    }
+    if (sessionId == null || sessionId.isEmpty) {
+      _showMessage('Session ID not found. Cannot sync to server (saved locally only where possible).');
+    }
+    if (_sessionDate.isEmpty) {
+      _showMessage('Session date missing. Cannot save.');
+      return;
+    }
+
+    // Only save students that have an explicit attendance selection / loaded record
+    final entries = _attendanceByStudentId.entries
+        .where((e) => _attendanceSelected.contains(e.key))
+        .toList();
+    if (entries.isEmpty) {
+      _showMessage('No attendance selections to save.');
+      return;
+    }
+
+    setState(() => _isSaving = true);
+    try {
+      for (final entry in entries) {
+        final studentMongoId = entry.key;
+        final isPresent = entry.value;
+        final status = isPresent ? 'Present' : 'Absent';
+
+        await _attendanceService.saveAttendance(
+          studentMongoId: studentMongoId,
+          classMongoId: classMongoId,
+          sessionId: sessionId ?? '',
+          sessionDate: _sessionDate,
+          status: status,
+        );
+
+        if (isPresent) {
+          final isPaid = _paidByStudentId[studentMongoId] ?? false;
+          await _feeService.saveFee(
+            studentMongoId: studentMongoId,
+            classMongoId: classMongoId,
+            sessionId: sessionId ?? '',
+            sessionDate: _sessionDate,
+            amount: widget.classData.dailyFee,
+            status: isPaid ? 'Paid' : 'Unpaid',
+          );
+        } else {
+          // Absent => no fee charged / not payable
+          await _feeService.removeFeeForAbsent(
+            studentMongoId: studentMongoId,
+            classMongoId: classMongoId,
+            sessionId: sessionId ?? '',
+            sessionDate: _sessionDate,
+          );
+        }
+      }
+
+      _showMessage(markAction
+          ? 'Attendance & fees saved.'
+          : 'Attendance & fees saved.');
+      if (mounted) {
+        setState(() {
+          _studentsFuture = _loadStudents(); // reload to reflect synced/saved state
+        });
+      }
+    } catch (e) {
+      _showMessage('Saved locally where possible. Sync will retry when online.');
+      debugPrint('Save attendance/fees error: $e');
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Widget _buildInfoChip(IconData icon, String label) {
@@ -138,6 +280,39 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryCard(String title, String value, IconData icon, Color color) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 18, color: color),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -236,7 +411,7 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
                 enabled: isPresent,
                 onTap: () => _setPaid(key, false),
               ),
-              if (!isPresent) ...[
+              if (isAbsentSelected) ...[
                 const SizedBox(width: 12),
                 const Text(
                   'No Fee',
@@ -286,12 +461,35 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
               if (student != null) students.add(student);
             }
 
-            // Initialize defaults for newly loaded students (UI state only)
+            // Initialize defaults for newly loaded students (do not overwrite loaded values)
             for (var i = 0; i < students.length; i++) {
               final key = _studentKey(students[i], i);
               _attendanceByStudentId.putIfAbsent(key, () => false);
               _paidByStudentId.putIfAbsent(key, () => false);
             }
+
+            final totalStudents = students.length;
+            int present = 0;
+            int absent = 0;
+            double todaysPaidFees = 0;
+            double outstandingUnpaid = 0;
+            for (var i = 0; i < students.length; i++) {
+              final k = _studentKey(students[i], i);
+              final isSelected = _attendanceSelected.contains(k);
+              final isPresent = _attendanceByStudentId[k] == true;
+              if (isSelected && isPresent) {
+                present++;
+                final paid = _paidByStudentId[k] == true;
+                if (paid) {
+                  todaysPaidFees += widget.classData.dailyFee;
+                } else {
+                  outstandingUnpaid += widget.classData.dailyFee;
+                }
+              } else if (isSelected && !isPresent) {
+                absent++;
+              }
+            }
+            final displayAbsent = absent;
 
             return ListView(
               padding: const EdgeInsets.all(16),
@@ -318,7 +516,7 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          '${widget.classData.classId} â€¢ ${widget.classData.grade}',
+                          '${widget.classData.classId} • ${widget.classData.grade}',
                           style: const TextStyle(
                             fontSize: 13,
                             color: AppColors.textSecondary,
@@ -341,7 +539,40 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    _buildSummaryCard('Total Students', '$totalStudents', Icons.groups_outlined, AppColors.primary),
+                    const SizedBox(width: 8),
+                    _buildSummaryCard('Present', '$present', Icons.check_circle_outline, AppColors.success),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _buildSummaryCard('Absent', '$displayAbsent', Icons.cancel_outlined, AppColors.error),
+                    const SizedBox(width: 8),
+                    _buildSummaryCard(
+                      "Today's Fees",
+                      'Rs. ${todaysPaidFees.toStringAsFixed(0)}',
+                      Icons.payments_outlined,
+                      AppColors.classes,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Outstanding (unpaid, present): Rs. ${outstandingUnpaid.toStringAsFixed(2)}',
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                ),
+                if (_loadNote != null) ...[
+                  const SizedBox(height: 6),
+                  Text(_loadNote!, style: const TextStyle(fontSize: 11, color: AppColors.warning)),
+                ],
+                const SizedBox(height: 14),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -354,7 +585,7 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
                       ),
                     ),
                     Text(
-                      '${students.length} students',
+                      '$totalStudents students',
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.textSecondary,
@@ -413,7 +644,7 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
                   children: [
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: () => _showUiOnlyMessage('Saved'),
+                        onPressed: _isSaving ? null : () => _saveAll(markAction: false),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.primary,
                           side: const BorderSide(color: AppColors.primary),
@@ -422,13 +653,13 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text('Save'),
+                        child: Text(_isSaving ? 'Saving...' : 'Save'),
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: () => _showUiOnlyMessage('Marked & Saved'),
+                        onPressed: _isSaving ? null : () => _saveAll(markAction: true),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.classes,
                           foregroundColor: Colors.white,
@@ -437,14 +668,14 @@ class _SessionAttendanceScreenState extends State<SessionAttendanceScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text('Mark & Save'),
+                        child: Text(_isSaving ? 'Saving...' : 'Mark & Save'),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'UI only: attendance and fee selections are not saved yet.',
+                  'Saved locally first. Syncs to server when online.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 11,
@@ -533,6 +764,10 @@ class _RadioOption extends StatelessWidget {
     );
   }
 }
+
+
+
+
 
 
 
