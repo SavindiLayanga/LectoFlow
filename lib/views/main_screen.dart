@@ -15,6 +15,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _currentIndex = 0;
+  bool _showProfile = false;
 
   final List<Widget> _screens = [
     const DashboardScreen(),
@@ -27,21 +28,28 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: const AppHeader(),
+      appBar: AppHeader(
+        onProfileTap: () {
+          setState(() {
+            _showProfile = true;
+          });
+        },
+      ),
 
-        body: IndexedStack(
-            index: _currentIndex,
-            children: _screens,
-        ),
-        
-        bottomNavigationBar: AppBottomNav(
-            currentIndex: _currentIndex,
-            onTap: (index) {
-             setState(() {
-                _currentIndex = index;
-             });
-            },
-        ),
+      body: IndexedStack(
+        index: _showProfile ? 4 : _currentIndex,
+        children: _screens,
+      ),
+
+      bottomNavigationBar: AppBottomNav(
+        currentIndex: _currentIndex,
+        onTap: (index) {
+          setState(() {
+            _currentIndex = index;
+            _showProfile = false;
+          });
+        },
+      ),
     );
   }
 }
