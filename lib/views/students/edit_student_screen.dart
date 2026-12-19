@@ -1,31 +1,25 @@
-﻿
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../models/student_model.dart';
-import '../../services/student_service.dart';
 import '../../services/enrollment_service.dart';
 import '../../widgets/app_message.dart';
 import '../../viewmodels/class_viewmodel.dart';
+import '../../viewmodels/student_viewmodel.dart';
 
 class EditStudentScreen extends StatefulWidget {
   final StudentModel studentData;
 
-  const EditStudentScreen({
-    super.key,
-    required this.studentData,
-  });
+  const EditStudentScreen({super.key, required this.studentData});
 
   @override
-  State<EditStudentScreen> createState() =>
-      _EditStudentScreenState();
+  State<EditStudentScreen> createState() => _EditStudentScreenState();
 }
 
 class _EditStudentScreenState extends State<EditStudentScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  final StudentService _studentService = StudentService();
   final EnrollmentService _enrollmentService = EnrollmentService();
 
   late TextEditingController nameController;
@@ -45,20 +39,19 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
   void initState() {
     super.initState();
 
-    nameController =
-        TextEditingController(text: widget.studentData.studentName);
+    nameController = TextEditingController(
+      text: widget.studentData.studentName,
+    );
 
-    idController =
-        TextEditingController(text: widget.studentData.studentId);
+    idController = TextEditingController(text: widget.studentData.studentId);
 
-    emailController =
-        TextEditingController(text: widget.studentData.email);
+    emailController = TextEditingController(text: widget.studentData.email);
 
-    phoneController =
-        TextEditingController(text: widget.studentData.phoneNumber);
+    phoneController = TextEditingController(
+      text: widget.studentData.phoneNumber,
+    );
 
-    addressController =
-        TextEditingController(text: widget.studentData.address);
+    addressController = TextEditingController(text: widget.studentData.address);
 
     loadEnrolledClasses();
 
@@ -73,14 +66,11 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     final mongoId = widget.studentData.mongoId;
 
     if (mongoId == null || mongoId.isEmpty) {
-      enrolledClassesFuture = Future.error(
-        Exception('Student MongoDB ID not found.'),
-      );
+      enrolledClassesFuture = Future.value([]);
       return;
     }
 
-    enrolledClassesFuture =
-        _enrollmentService.getEnrollmentsByStudent(mongoId);
+    enrolledClassesFuture = _enrollmentService.getEnrollmentsByStudent(mongoId);
   }
 
   String? getClassMongoId(dynamic enrollment) {
@@ -127,10 +117,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     if (!_formKey.currentState!.validate()) {
       final emailError = validateEmail(emailController.text);
       final phoneError = validatePhone(phoneController.text);
-      final message = [
-        if (emailError != null) emailError,
-        if (phoneError != null) phoneError,
-      ].join(' ');
+      final message = [?emailError, ?phoneError].join(' ');
 
       AppMessage.showError(
         context,
@@ -139,23 +126,12 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
       return;
     }
 
-    final studentMongoId = widget.studentData.mongoId;
-
-    if (studentMongoId == null || studentMongoId.isEmpty) {
-      AppMessage.showError(context, 'Student ID not found.');
-      return;
-    }
-
     setState(() {
       isSaving = true;
     });
 
     try {
-      final enrollments = await enrolledClassesFuture;
-      final enrolledIds = getEnrolledClassIds(enrollments);
-
-      final updatedStudent = StudentModel(
-        mongoId: studentMongoId,
+      final updatedStudent = widget.studentData.copyWith(
         studentName: nameController.text.trim(),
         studentId: idController.text.trim(),
         email: emailController.text.trim(),
@@ -163,39 +139,87 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
         address: addressController.text.trim(),
       );
 
-      await _studentService.updateStudent(updatedStudent);
+      final success = await context.read<StudentViewModel>().updateStudent(
+        updatedStudent,
+      );
 
-      final newClassIds = selectedClassIds
-          .where((id) => !enrolledIds.contains(id))
-          .toList();
+      if (!mounted) return;
 
-      for (final classMongoId in newClassIds) {
-        await _enrollmentService.addEnrollment(
-          studentMongoId,
-          classMongoId,
-        );
+      // Handle new class enrollments only when student is synced (has mongoId).
+      final studentMongoId = widget.studentData.mongoId;
+      int assignedCount = 0;
+      String? enrollmentWarning;
+
+      if (success &&
+          studentMongoId != null &&
+          studentMongoId.isNotEmpty &&
+          selectedClassIds.isNotEmpty) {
+        try {
+          final enrollments = await enrolledClassesFuture;
+          final enrolledIds = getEnrolledClassIds(enrollments);
+          final newClassIds = selectedClassIds
+              .where((id) => !enrolledIds.contains(id))
+              .toList();
+
+          for (final classMongoId in newClassIds) {
+            await _enrollmentService.addEnrollment(
+              studentMongoId,
+              classMongoId,
+            );
+            assignedCount++;
+          }
+        } catch (e) {
+          enrollmentWarning = ' Student details were saved, but new class assignment could not sync now.';
+        }
+      } else if (success &&
+          (studentMongoId == null || studentMongoId.isEmpty) &&
+          selectedClassIds.isNotEmpty) {
+        enrollmentWarning =
+            ' Assign classes after the student syncs to server.';
       }
 
       if (!mounted) return;
 
-      AppMessage.showSuccess(
-        context,
-        newClassIds.isEmpty
-            ? 'Student updated successfully.'
-            : 'Student updated and new classes assigned.',
-      );
+      setState(() {
+        isSaving = false;
+      });
 
-      Navigator.pop(context, true);
+      if (success) {
+        final vm = context.read<StudentViewModel>();
+        final latest = vm.students
+            .where((s) => s.id == widget.studentData.id)
+            .toList();
+        final pending =
+            latest.isNotEmpty && latest.first.syncStatus != 'synced';
+        String message;
+        if (vm.isOffline || pending) {
+          message = 'Student updated locally. It will sync when internet is available.';
+        } else if (assignedCount > 0) {
+          message = 'Student updated and new classes assigned.';
+        } else {
+          message = 'Student updated successfully.';
+        }
+        if (enrollmentWarning != null) {
+          message += enrollmentWarning;
+        }
+
+        AppMessage.showSuccess(context, message);
+        Navigator.pop(context, true);
+      } else {
+        AppMessage.showError(
+          context,
+          context.read<StudentViewModel>().errorMessage ??
+              'Failed to update student.',
+        );
+      }
     } catch (e) {
       if (!mounted) return;
 
+      setState(() {
+        isSaving = false;
+      });
+
       AppMessage.showError(context, 'Failed to update student.');
-    } finally {
-      if (mounted) {
-        setState(() {
-          isSaving = false;
-        });
-      }
     }
   }
 
@@ -205,9 +229,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
       builder: (context) {
         return AlertDialog(
           title: const Text('Delete Student'),
-          content: const Text(
-            'Are you sure you want to delete this student?',
-          ),
+          content: const Text('Are you sure you want to delete this student?'),
           actions: [
             TextButton(
               onPressed: () {
@@ -219,10 +241,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
               onPressed: () {
                 Navigator.pop(context, true);
               },
-              child: const Text(
-                'Delete',
-                style: TextStyle(color: Colors.red),
-              ),
+              child: const Text('Delete', style: TextStyle(color: Colors.red)),
             ),
           ],
         );
@@ -235,35 +254,46 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
   }
 
   Future<void> deleteStudent() async {
-    final mongoId = widget.studentData.mongoId;
-
-    if (mongoId == null || mongoId.isEmpty) {
-      AppMessage.showError(context, 'Student ID not found.');
-      return;
-    }
-
     setState(() {
       isDeleting = true;
     });
 
     try {
-      await _studentService.deleteStudent(mongoId);
+      final success = await context.read<StudentViewModel>().deleteStudent(
+        widget.studentData,
+      );
 
       if (!mounted) return;
 
-      AppMessage.showSuccess(context, 'Student deleted successfully.');
+      setState(() {
+        isDeleting = false;
+      });
 
-      Navigator.pop(context, true);
+      if (success) {
+        final vm = context.read<StudentViewModel>();
+        final stillThere = vm.students.any(
+          (s) => s.id == widget.studentData.id,
+        );
+        final message = (vm.isOffline || stillThere)
+            ? 'Student deleted locally. It will sync when internet is available.'
+            : 'Student deleted successfully.';
+        AppMessage.showSuccess(context, message);
+        Navigator.pop(context, true);
+      } else {
+        AppMessage.showError(
+          context,
+          context.read<StudentViewModel>().errorMessage ??
+              'Failed to delete student.',
+        );
+      }
     } catch (e) {
       if (!mounted) return;
 
+      setState(() {
+        isDeleting = false;
+      });
+
       AppMessage.showError(context, 'Failed to delete student.');
-    } finally {
-      if (mounted) {
-        setState(() {
-          isDeleting = false;
-        });
-      }
     }
   }
 
@@ -272,9 +302,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
       return 'Please enter Email';
     }
 
-    final emailRegex = RegExp(
-      r'^[\w.+-]+@[\w-]+\.[\w.-]{2,}$',
-    );
+    final emailRegex = RegExp(r'^[\w.+-]+@[\w-]+\.[\w.-]{2,}$');
 
     if (!emailRegex.hasMatch(value.trim())) {
       return 'Please enter a valid email address';
@@ -322,7 +350,8 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
           maxLines: maxLines,
           keyboardType: keyboardType,
           readOnly: readOnly,
-          validator: validator ??
+          validator:
+              validator ??
               (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'Please enter $label';
@@ -331,9 +360,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
               },
           decoration: InputDecoration(
             hintText: hint,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
       ],
@@ -355,10 +382,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
         const SizedBox(height: 8),
         const Text(
           'Classes enrolled by this student.',
-          style: TextStyle(
-            fontSize: 14,
-            color: AppColors.textSecondary,
-          ),
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 16),
         FutureBuilder<List<dynamic>>(
@@ -385,9 +409,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                         size: 35,
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'Failed to load enrolled classes.',
-                      ),
+                      const Text('Failed to load enrolled classes.'),
                       TextButton(
                         onPressed: () {
                           setState(() {
@@ -425,10 +447,13 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                           ),
                         ),
                         const SizedBox(height: 5),
-                        const Text(
-                          'This student is not enrolled in any classes.',
+                        Text(
+                          (widget.studentData.mongoId == null ||
+                                  widget.studentData.mongoId!.isEmpty)
+                              ? 'This student is not synced yet. Enrollments will be available after sync.'
+                              : 'This student is not enrolled in any classes.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: AppColors.textSecondary,
                           ),
                         ),
@@ -456,17 +481,13 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                   );
                 }
 
-                final classData =
-                    Map<String, dynamic>.from(classValue);
+                final classData = Map<String, dynamic>.from(classValue);
 
                 final className =
                     classData['className']?.toString() ?? 'Unnamed Class';
-                final classId =
-                    classData['classId']?.toString() ?? 'N/A';
-                final grade =
-                    classData['grade']?.toString() ?? 'N/A';
-                final status =
-                    enrollment['status']?.toString() ?? 'Unknown';
+                final classId = classData['classId']?.toString() ?? 'N/A';
+                final grade = classData['grade']?.toString() ?? 'N/A';
+                final status = enrollment['status']?.toString() ?? 'Unknown';
 
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
@@ -481,8 +502,9 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                         Row(
                           children: [
                             CircleAvatar(
-                              backgroundColor:
-                                  AppColors.students.withOpacity(0.15),
+                              backgroundColor: AppColors.students.withOpacity(
+                                0.15,
+                              ),
                               child: const Icon(
                                 Icons.class_,
                                 color: AppColors.students,
@@ -554,10 +576,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
         const SizedBox(height: 8),
         const Text(
           'Select additional classes for this student.',
-          style: TextStyle(
-            fontSize: 14,
-            color: AppColors.textSecondary,
-          ),
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 16),
         if (classViewModel.isLoading)
@@ -570,10 +589,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
         else if (classViewModel.errorMessage != null)
           Card(
             child: ListTile(
-              leading: const Icon(
-                Icons.error_outline,
-                color: Colors.red,
-              ),
+              leading: const Icon(Icons.error_outline, color: Colors.red),
               title: const Text('Failed to load classes'),
               trailing: TextButton(
                 onPressed: () {
@@ -588,9 +604,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
             future: enrolledClassesFuture,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
+                return const Center(child: CircularProgressIndicator());
               }
 
               if (snapshot.hasError) {
@@ -600,19 +614,18 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                 );
               }
 
-              final enrolledIds =
-                  getEnrolledClassIds(snapshot.data ?? []);
+              final enrolledIds = getEnrolledClassIds(snapshot.data ?? []);
 
-              final availableClasses = classViewModel.classes
-                  .where((classModel) {
-                    final mongoId = classModel.mongoId;
+              final availableClasses = classViewModel.classes.where((
+                classModel,
+              ) {
+                final mongoId = classModel.mongoId;
 
-                    return !classModel.isCancelled &&
-                        mongoId != null &&
-                        mongoId.isNotEmpty &&
-                        !enrolledIds.contains(mongoId);
-                  })
-                  .toList();
+                return !classModel.isCancelled &&
+                    mongoId != null &&
+                    mongoId.isNotEmpty &&
+                    !enrolledIds.contains(mongoId);
+              }).toList();
 
               if (availableClasses.isEmpty) {
                 return Card(
@@ -621,9 +634,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                     child: const Center(
                       child: Text(
                         'No additional classes available.',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                        ),
+                        style: TextStyle(color: AppColors.textSecondary),
                       ),
                     ),
                   ),
@@ -632,9 +643,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
 
               return Container(
                 decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Colors.grey.shade300,
-                  ),
+                  border: Border.all(color: Colors.grey.shade300),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
@@ -644,12 +653,9 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                     return CheckboxListTile(
                       value: selectedClassIds.contains(mongoId),
                       activeColor: AppColors.students,
-                      controlAffinity:
-                          ListTileControlAffinity.leading,
+                      controlAffinity: ListTileControlAffinity.leading,
                       title: Text(classModel.className),
-                      subtitle: Text(
-                        'Class ID: ${classModel.classId}',
-                      ),
+                      subtitle: Text('Class ID: ${classModel.classId}'),
                       onChanged: isSaving || isDeleting
                           ? null
                           : (value) {
@@ -725,10 +731,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
               const SizedBox(height: 8),
               const Text(
                 'Update student details.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
-                ),
+                style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 24),
               buildTextField(
@@ -774,8 +777,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed:
-                      isSaving || isDeleting ? null : updateStudent,
+                  onPressed: isSaving || isDeleting ? null : updateStudent,
                   icon: isSaving
                       ? const SizedBox(
                           width: 18,
@@ -786,9 +788,7 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
                           ),
                         )
                       : const Icon(Icons.save),
-                  label: Text(
-                    isSaving ? 'Updating...' : 'Save Changes',
-                  ),
+                  label: Text(isSaving ? 'Updating...' : 'Save Changes'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.students,
                     foregroundColor: Colors.white,
@@ -803,20 +803,15 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
-                  onPressed:
-                      isSaving || isDeleting ? null : confirmDelete,
+                  onPressed: isSaving || isDeleting ? null : confirmDelete,
                   icon: isDeleting
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.delete_outline),
-                  label: Text(
-                    isDeleting ? 'Deleting...' : 'Delete Student',
-                  ),
+                  label: Text(isDeleting ? 'Deleting...' : 'Delete Student'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.red,
                     padding: const EdgeInsets.symmetric(vertical: 16),
@@ -834,4 +829,3 @@ class _EditStudentScreenState extends State<EditStudentScreen> {
     );
   }
 }
-

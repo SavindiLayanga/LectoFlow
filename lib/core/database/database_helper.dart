@@ -1,4 +1,4 @@
-﻿import 'package:sqflite/sqflite.dart';
+import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
 class DatabaseHelper {
@@ -30,10 +30,7 @@ class DatabaseHelper {
   }
 
   // Create Database
-  Future<void> _createDatabase(
-    Database db,
-    int version,
-  ) async {
+  Future<void> _createDatabase(Database db, int version) async {
     await db.execute('''
       CREATE TABLE classes (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -115,13 +112,9 @@ class DatabaseHelper {
     String tableName,
     String columnName,
   ) async {
-    final result = await db.rawQuery(
-      'PRAGMA table_info($tableName)',
-    );
+    final result = await db.rawQuery('PRAGMA table_info($tableName)');
 
-    return result.any(
-      (column) => column['name'] == columnName,
-    );
+    return result.any((column) => column['name'] == columnName);
   }
 
   Future<bool> _tableExists(Database db, String tableName) async {
@@ -138,24 +131,16 @@ class DatabaseHelper {
     int newVersion,
   ) async {
     if (oldVersion < 2) {
-      await db.execute(
-        'ALTER TABLE classes ADD COLUMN classDate TEXT',
-      );
+      await db.execute('ALTER TABLE classes ADD COLUMN classDate TEXT');
 
-      await db.execute(
-        'ALTER TABLE classes ADD COLUMN startTime TEXT',
-      );
+      await db.execute('ALTER TABLE classes ADD COLUMN startTime TEXT');
 
-      await db.execute(
-        'ALTER TABLE classes ADD COLUMN endTime TEXT',
-      );
+      await db.execute('ALTER TABLE classes ADD COLUMN endTime TEXT');
     }
 
     if (oldVersion < 3) {
       if (!await _columnExists(db, 'classes', 'mongoId')) {
-        await db.execute(
-          'ALTER TABLE classes ADD COLUMN mongoId TEXT',
-        );
+        await db.execute('ALTER TABLE classes ADD COLUMN mongoId TEXT');
       }
     }
 
@@ -215,7 +200,9 @@ class DatabaseHelper {
         END
         WHERE syncStatus IS NULL OR syncStatus = ''
       ''');
-      await db.execute('UPDATE classes SET isDeleted = 0 WHERE isDeleted IS NULL');
+      await db.execute(
+        'UPDATE classes SET isDeleted = 0 WHERE isDeleted IS NULL',
+      );
     }
 
     if (oldVersion < 11) {
@@ -247,13 +234,19 @@ class DatabaseHelper {
       await db.execute('ALTER TABLE students ADD COLUMN mongoId TEXT');
     }
     if (!await _columnExists(db, 'students', 'isSynced')) {
-      await db.execute('ALTER TABLE students ADD COLUMN isSynced INTEGER DEFAULT 1');
+      await db.execute(
+        'ALTER TABLE students ADD COLUMN isSynced INTEGER DEFAULT 1',
+      );
     }
     if (!await _columnExists(db, 'students', 'syncStatus')) {
-      await db.execute("ALTER TABLE students ADD COLUMN syncStatus TEXT DEFAULT 'synced'");
+      await db.execute(
+        "ALTER TABLE students ADD COLUMN syncStatus TEXT DEFAULT 'synced'",
+      );
     }
     if (!await _columnExists(db, 'students', 'isDeleted')) {
-      await db.execute('ALTER TABLE students ADD COLUMN isDeleted INTEGER DEFAULT 0');
+      await db.execute(
+        'ALTER TABLE students ADD COLUMN isDeleted INTEGER DEFAULT 0',
+      );
     }
 
     await db.execute('''
@@ -264,13 +257,13 @@ class DatabaseHelper {
       END
       WHERE syncStatus IS NULL OR syncStatus = ''
     ''');
-    await db.execute('UPDATE students SET isDeleted = 0 WHERE isDeleted IS NULL');
+    await db.execute(
+      'UPDATE students SET isDeleted = 0 WHERE isDeleted IS NULL',
+    );
   }
 
   Future<void> _rebuildClassesTable(Database db) async {
-    final result = await db.rawQuery(
-      'PRAGMA table_info(classes)',
-    );
+    final result = await db.rawQuery('PRAGMA table_info(classes)');
 
     final existingColumns = result
         .map((column) => column['name'].toString())
@@ -299,39 +292,25 @@ class DatabaseHelper {
 
     final expressions = <String, String>{
       'id': existingColumns.contains('id') ? 'id' : 'NULL',
-      'className': existingColumns.contains('className')
-          ? 'className'
-          : "''",
-      'classId': existingColumns.contains('classId')
-          ? 'classId'
-          : "''",
+      'className': existingColumns.contains('className') ? 'className' : "''",
+      'classId': existingColumns.contains('classId') ? 'classId' : "''",
       'studentsCount': existingColumns.contains('studentsCount')
           ? 'studentsCount'
           : '0',
-      'grade': existingColumns.contains('grade')
-          ? "COALESCE(grade, '')"
-          : "''",
+      'grade': existingColumns.contains('grade') ? "COALESCE(grade, '')" : "''",
       'batchNumber': existingColumns.contains('batchNumber')
           ? "COALESCE(batchNumber, '')"
           : "''",
       'hallNumber': existingColumns.contains('hallNumber')
           ? "COALESCE(hallNumber, '')"
           : "''",
-      'classDate': existingColumns.contains('classDate')
-          ? 'classDate'
-          : 'NULL',
-      'startTime': existingColumns.contains('startTime')
-          ? 'startTime'
-          : 'NULL',
-      'endTime': existingColumns.contains('endTime')
-          ? 'endTime'
-          : 'NULL',
+      'classDate': existingColumns.contains('classDate') ? 'classDate' : 'NULL',
+      'startTime': existingColumns.contains('startTime') ? 'startTime' : 'NULL',
+      'endTime': existingColumns.contains('endTime') ? 'endTime' : 'NULL',
       'isCancelled': existingColumns.contains('isCancelled')
           ? 'COALESCE(isCancelled, 0)'
           : '0',
-      'mongoId': existingColumns.contains('mongoId')
-          ? 'mongoId'
-          : 'NULL',
+      'mongoId': existingColumns.contains('mongoId') ? 'mongoId' : 'NULL',
       'dailyFee': existingColumns.contains('dailyFee')
           ? 'COALESCE(dailyFee, 0)'
           : '0',
@@ -356,9 +335,7 @@ class DatabaseHelper {
 
     await db.execute('DROP TABLE classes');
 
-    await db.execute(
-      'ALTER TABLE classes_new RENAME TO classes',
-    );
+    await db.execute('ALTER TABLE classes_new RENAME TO classes');
   }
 
   Future<int> insertClass(Map<String, dynamic> data) async {
@@ -371,7 +348,9 @@ class DatabaseHelper {
     );
   }
 
-  Future<List<Map<String, dynamic>>> getClasses({bool includeDeleted = false}) async {
+  Future<List<Map<String, dynamic>>> getClasses({
+    bool includeDeleted = false,
+  }) async {
     final db = await database;
 
     return await db.query(
@@ -391,39 +370,23 @@ class DatabaseHelper {
     );
   }
 
-  Future<int> updateClass(
-    int id,
-    Map<String, dynamic> data,
-  ) async {
+  Future<int> updateClass(int id, Map<String, dynamic> data) async {
     final db = await database;
 
-    return await db.update(
-      'classes',
-      data,
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.update('classes', data, where: 'id = ?', whereArgs: [id]);
   }
 
   Future<int> deleteClass(int id) async {
     final db = await database;
 
-    return await db.delete(
-      'classes',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('classes', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> markClassDeleted(int id) async {
     final db = await database;
     await db.update(
       'classes',
-      {
-        'isDeleted': 1,
-        'syncStatus': 'pending',
-        'isSynced': 0,
-      },
+      {'isDeleted': 1, 'syncStatus': 'pending', 'isSynced': 0},
       where: 'id = ?',
       whereArgs: [id],
     );
@@ -440,7 +403,9 @@ class DatabaseHelper {
     );
   }
 
-  Future<List<Map<String, dynamic>>> getStudents({bool includeDeleted = false}) async {
+  Future<List<Map<String, dynamic>>> getStudents({
+    bool includeDeleted = false,
+  }) async {
     final db = await database;
     return await db.query(
       'students',
@@ -461,32 +426,19 @@ class DatabaseHelper {
 
   Future<int> updateStudent(int id, Map<String, dynamic> data) async {
     final db = await database;
-    return await db.update(
-      'students',
-      data,
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.update('students', data, where: 'id = ?', whereArgs: [id]);
   }
 
   Future<int> deleteStudent(int id) async {
     final db = await database;
-    return await db.delete(
-      'students',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('students', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> markStudentDeleted(int id) async {
     final db = await database;
     await db.update(
       'students',
-      {
-        'isDeleted': 1,
-        'syncStatus': 'pending',
-        'isSynced': 0,
-      },
+      {'isDeleted': 1, 'syncStatus': 'pending', 'isSynced': 0},
       where: 'id = ?',
       whereArgs: [id],
     );
@@ -508,10 +460,7 @@ class DatabaseHelper {
 
   Future<void> upsertAttendance(Map<String, dynamic> data) async {
     final db = await database;
-    final row = {
-      ...data,
-      'updatedAt': DateTime.now().toIso8601String(),
-    };
+    final row = {...data, 'updatedAt': DateTime.now().toIso8601String()};
     await db.insert(
       'attendance_records',
       row,
@@ -562,10 +511,7 @@ class DatabaseHelper {
 
   Future<void> upsertFee(Map<String, dynamic> data) async {
     final db = await database;
-    final row = {
-      ...data,
-      'updatedAt': DateTime.now().toIso8601String(),
-    };
+    final row = {...data, 'updatedAt': DateTime.now().toIso8601String()};
     await db.insert(
       'fee_records',
       row,

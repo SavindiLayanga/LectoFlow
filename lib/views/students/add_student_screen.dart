@@ -1,12 +1,12 @@
-﻿
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../services/api_service.dart';
 import '../../models/class_model.dart';
-import '../../widgets/app_message.dart';
+import '../../models/student_model.dart';
 import '../../viewmodels/class_viewmodel.dart';
+import '../../viewmodels/student_viewmodel.dart';
+import '../../widgets/app_message.dart';
 
 class AddStudentScreen extends StatefulWidget {
   const AddStudentScreen({super.key});
@@ -17,8 +17,6 @@ class AddStudentScreen extends StatefulWidget {
 
 class _AddStudentScreenState extends State<AddStudentScreen> {
   final _formKey = GlobalKey<FormState>();
-
-  final ApiService _apiService = ApiService();
 
   final TextEditingController nameController = TextEditingController();
   final TextEditingController idController = TextEditingController();
@@ -57,72 +55,83 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
       return;
     }
 
-    if (selectedClasses.isEmpty) {
-      AppMessage.showError(context, 'Please select at least one class.');
-      return;
-    }
-
+    // Collect class Mongo IDs for enrollment (best-effort after student is synced/created online).
+    final classMongoIds = <String>[];
     for (var classModel in selectedClasses) {
-      if (classModel.mongoId == null ||
-          classModel.mongoId!.isEmpty) {
-        AppMessage.showError(
-          context,
-          '${classModel.className} is not synced yet. Please sync this class first.',
-        );
-        return;
+      final mongoId = classModel.mongoId;
+      if (mongoId != null && mongoId.isNotEmpty) {
+        classMongoIds.add(mongoId);
       }
     }
+
+    final hasUnsyncedSelectedClass = selectedClasses.any(
+      (c) => c.mongoId == null || c.mongoId!.isEmpty,
+    );
 
     setState(() {
       isSaving = true;
     });
 
     try {
-      final studentResponse = await _apiService.post(
-        '/api/students',
-        {
-          'studentName': nameController.text.trim(),
-          'email': emailController.text.trim(),
-          'phoneNumber': phoneController.text.trim(),
-          'address': addressController.text.trim(),
-        },
+      final student = StudentModel(
+        studentName: nameController.text.trim(),
+        studentId:
+            '', // generated on server when synced; local record can be pending
+        email: emailController.text.trim(),
+        phoneNumber: phoneController.text.trim(),
+        address: addressController.text.trim(),
       );
 
-      final studentMongoId = studentResponse['_id'];
-      final generatedStudentId = studentResponse['studentId'];
-
-      if (studentMongoId == null || generatedStudentId == null) {
-        throw Exception(
-          'Student details were not returned by the server.',
-        );
-      }
-
-      idController.text = generatedStudentId.toString();
-
-      for (var classModel in selectedClasses) {
-        await _apiService.post(
-          '/api/enrollments',
-          {
-            'studentId': studentMongoId,
-            'classId': classModel.mongoId,
-          },
-        );
-      }
+      final saved = await context.read<StudentViewModel>().addStudent(
+        student,
+        classMongoIds: classMongoIds,
+      );
 
       if (!mounted) return;
 
-      AppMessage.showSuccess(context, 'Student saved successfully.');
+      setState(() {
+        isSaving = false;
+      });
+
+      if (saved == null) {
+        AppMessage.showError(
+          context,
+          context.read<StudentViewModel>().errorMessage ??
+              'Failed to save student.',
+        );
+        return;
+      }
+
+      final isOffline = context.read<StudentViewModel>().isOffline;
+      final pending = saved.syncStatus != 'synced' || saved.mongoId == null;
+
+      String message;
+      if (pending || isOffline) {
+        if (selectedClasses.isNotEmpty) {
+          message = 'Student saved locally. It will sync when internet is available. Class assignment can be completed after sync.';
+        } else {
+          message =
+              'Student saved locally. It will sync when internet is available.';
+        }
+      } else {
+        if (hasUnsyncedSelectedClass) {
+          message = 'Student saved and synced. Some selected classes were not synced yet, so assign them after class sync.';
+        } else {
+          message = 'Student saved successfully.';
+        }
+      }
+
+      if (!mounted) return;
+      AppMessage.showSuccess(context, message);
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
 
+      setState(() {
+        isSaving = false;
+      });
+
       AppMessage.showError(context, 'Failed to save student.');
-    } finally {
-      if (mounted) {
-        setState(() {
-          isSaving = false;
-        });
-      }
     }
   }
 
@@ -151,7 +160,8 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
           maxLines: maxLines,
           keyboardType: keyboardType,
           readOnly: readOnly,
-          validator: validator ??
+          validator:
+              validator ??
               (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'Please enter $label';
@@ -161,9 +171,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
               },
           decoration: InputDecoration(
             hintText: hint,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
       ],
@@ -204,10 +212,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
               const SizedBox(height: 8),
               const Text(
                 'Enter student details and select classes.',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.textSecondary,
-                ),
+                style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 24),
               buildTextField(
@@ -234,9 +239,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                     return 'Please enter Email';
                   }
 
-                  final emailRegex = RegExp(
-                    r'^[\w.+-]+@[\w-]+\.[\w.-]{2,}$',
-                  );
+                  final emailRegex = RegExp(r'^[\w.+-]+@[\w-]+\.[\w.-]{2,}$');
 
                   if (!emailRegex.hasMatch(value.trim())) {
                     return 'Please enter a valid email address';
@@ -284,32 +287,23 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
               const SizedBox(height: 8),
               const Text(
                 'You can select more than one class.',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: AppColors.textSecondary,
-                ),
+                style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 12),
               if (classViewModel.isLoading)
-                const Center(
-                  child: CircularProgressIndicator(),
-                )
+                const Center(child: CircularProgressIndicator())
               else if (availableClasses.isEmpty)
                 const Padding(
                   padding: EdgeInsets.all(16),
                   child: Text(
                     'No available classes found.',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                    ),
+                    style: TextStyle(color: AppColors.textSecondary),
                   ),
                 )
               else
                 Container(
                   decoration: BoxDecoration(
-                    border: Border.all(
-                      color: Colors.grey.shade300,
-                    ),
+                    border: Border.all(color: Colors.grey.shade300),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
@@ -321,12 +315,9 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                       return CheckboxListTile(
                         value: isSelected,
                         activeColor: AppColors.students,
-                        controlAffinity:
-                            ListTileControlAffinity.leading,
+                        controlAffinity: ListTileControlAffinity.leading,
                         title: Text(classModel.className),
-                        subtitle: Text(
-                          'Class ID: ${classModel.classId}',
-                        ),
+                        subtitle: Text('Class ID: ${classModel.classId}'),
                         onChanged: isSaving
                             ? null
                             : (value) {
@@ -335,8 +326,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                                     selectedClasses.add(classModel);
                                   } else {
                                     selectedClasses.removeWhere(
-                                      (item) =>
-                                          item.id == classModel.id,
+                                      (item) => item.id == classModel.id,
                                     );
                                   }
                                 });
@@ -360,9 +350,7 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
                           ),
                         )
                       : const Icon(Icons.save),
-                  label: Text(
-                    isSaving ? 'Saving...' : 'Save Student',
-                  ),
+                  label: Text(isSaving ? 'Saving...' : 'Save Student'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.students,
                     foregroundColor: Colors.white,
@@ -380,4 +368,3 @@ class _AddStudentScreenState extends State<AddStudentScreen> {
     );
   }
 }
-
