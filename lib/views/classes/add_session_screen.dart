@@ -5,6 +5,7 @@ import '../../core/constants/app_colors.dart';
 import '../../models/class_model.dart';
 import '../../services/enrollment_service.dart';
 import '../../services/session_service.dart';
+import '../../widgets/app_message.dart';
 
 class AddSessionScreen extends StatefulWidget {
   final ClassModel classData;
@@ -259,11 +260,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
     if (_selectedDate == null ||
         _startTime == null ||
         _endTime == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select session date and time.'),
-        ),
-      );
+      AppMessage.showError(context, 'Please select session date and time.');
       return;
     }
 
@@ -274,11 +271,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
         _endTime!.hour * 60 + _endTime!.minute;
 
     if (endMinutes <= startMinutes) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('End time must be after start time.'),
-        ),
-      );
+      AppMessage.showError(context, 'End time must be after start time.');
       return;
     }
 
@@ -326,7 +319,11 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
         _isSaving = false;
       });
 
-      _showSuccessDialog();
+      AppMessage.showSuccess(
+        context,
+        _isEditing ? 'Session updated successfully.' : 'Session saved successfully.',
+      );
+      Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
 
@@ -334,12 +331,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
         _isSaving = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to save session: $e'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      AppMessage.showError(context, 'Failed to save session.');
     }
   }
 
@@ -380,11 +372,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
     final sessionId = widget.sessionData?['_id']?.toString();
 
     if (sessionId == null || sessionId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Session ID not found.'),
-        ),
-      );
+      AppMessage.showError(context, 'Session ID not found.');
       return;
     }
 
@@ -401,13 +389,7 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
         _isDeleting = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Session deleted successfully.'),
-          backgroundColor: Colors.green,
-        ),
-      );
-
+      AppMessage.showSuccess(context, 'Session deleted successfully.');
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
@@ -416,77 +398,8 @@ class _AddSessionScreenState extends State<AddSessionScreen> {
         _isDeleting = false;
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to delete session: $e'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      AppMessage.showError(context, 'Failed to delete session.');
     }
-  }
-
-  void _showSuccessDialog() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.check_circle,
-                color: Color(0xFF059669),
-                size: 55,
-              ),
-              const SizedBox(height: 15),
-              Text(
-                _isEditing
-                    ? 'Session Updated Successfully!'
-                    : 'Session Added Successfully!',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _isEditing
-                    ? 'Your session details have been updated.'
-                    : 'Your class session has been added successfully.',
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.grey,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 15),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () {
-                    Navigator.pop(dialogContext);
-                    Navigator.pop(context, true);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.success,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: const Text('OK'),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
   }
 
   @override
