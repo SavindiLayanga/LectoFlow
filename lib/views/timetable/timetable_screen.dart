@@ -106,21 +106,18 @@ class _TimetableScreenState extends State<TimetableScreen> {
                       children: sessions.map((session) {
                         final classData = session['classId'];
 
-                        final className =
-                            classData is Map
-                                ? classData['className']?.toString() ??
-                                    'Unknown Class'
-                                : 'Unknown Class';
+                        final className = classData is Map
+                            ? classData['className']?.toString() ??
+                                'Unknown Class'
+                            : 'Unknown Class';
 
-                        final grade =
-                            classData is Map
-                                ? classData['grade']?.toString() ?? '-'
-                                : '-';
+                        final grade = classData is Map
+                            ? classData['grade']?.toString() ?? '-'
+                            : '-';
 
-                        final hallNumber =
-                            classData is Map
-                                ? classData['hallNumber']?.toString() ?? '-'
-                                : '-';
+                        final hallNumber = classData is Map
+                            ? classData['hallNumber']?.toString() ?? '-'
+                            : '-';
 
                         final startTime =
                             session['startTime']?.toString() ?? '-';
@@ -235,7 +232,9 @@ class _TimetableScreenState extends State<TimetableScreen> {
                   color: AppColors.textPrimary,
                 ),
               ),
+
               const SizedBox(height: 8),
+
               const Text(
                 'Select a date to view your classes.',
                 style: TextStyle(
@@ -243,17 +242,21 @@ class _TimetableScreenState extends State<TimetableScreen> {
                   color: AppColors.textSecondary,
                 ),
               ),
+
               const SizedBox(height: 20),
 
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: AppColors.border,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
+                      color: Colors.black.withOpacity(0.08),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
