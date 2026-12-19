@@ -1,9 +1,8 @@
-
-const Attendance = require('../models/attendance_model');
+﻿const Attendance = require('../models/attendance_model');
 const Enrollment = require('../models/enrollment_model');
 const ClassSession = require('../models/class_session_model');
 
-// Mark attendance
+// Mark / update attendance (upsert)
 const markAttendance = async (req, res) => {
     try {
         const { studentId, sessionId, status } = req.body;
@@ -55,20 +54,34 @@ const markAttendance = async (req, res) => {
             `${session.date}T00:00:00+05:30`
         );
 
-        const attendance = await Attendance.create({
-            studentId,
-            classId,
-            sessionId,
-            date: attendanceDate,
-            status
-        });
+        const attendance = await Attendance.findOneAndUpdate(
+            { studentId, sessionId },
+            {
+                studentId,
+                classId,
+                sessionId,
+                date: attendanceDate,
+                status
+            },
+            { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+        );
 
-        res.status(201).json(attendance);
+        res.status(200).json(attendance);
 
     } catch (error) {
         if (error.code === 11000) {
+            // Race-condition fallback: update existing record
+            try {
+                const { studentId, sessionId, status } = req.body;
+                const existing = await Attendance.findOneAndUpdate(
+                    { studentId, sessionId },
+                    { status },
+                    { new: true }
+                );
+                if (existing) return res.status(200).json(existing);
+            } catch (_) {}
             return res.status(400).json({
-                message: 'Attendance already marked for this session'
+                message: 'Attendance already exists for this session'
             });
         }
 
