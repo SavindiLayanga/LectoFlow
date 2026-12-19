@@ -4,6 +4,7 @@ import '../../widgets/dashboard_stat_card.dart';
 import '../../widgets/quick_action_card.dart';
 import '../../viewmodels/dashboard_viewmodel.dart';
 import '../classes/add_class_screen.dart';
+import '../students/add_student_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -197,7 +198,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         title: 'Add Student',
                         icon: Icons.person_add_rounded,
                         color: AppColors.students,
-                        onTap: () {},
+                        onTap: () async {
+                          final result = await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const AddStudentScreen(),
+                            ),
+                          );
+
+                          if (!mounted) return;
+
+                          if (result == true) {
+                            setState(() {});
+                          }
+                        },
                       ),
                     ),
 
