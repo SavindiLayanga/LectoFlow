@@ -24,7 +24,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 7,
+      version: 8,
       onCreate: _createDatabase,
       onUpgrade: _upgradeDatabase,
     );
@@ -49,7 +49,8 @@ class DatabaseHelper {
         endTime TEXT,
         isCancelled INTEGER DEFAULT 0,
         mongoId TEXT,
-        dailyFee REAL DEFAULT 0
+        dailyFee REAL DEFAULT 0,
+        isSynced INTEGER DEFAULT 1
       )
     ''');
   }
@@ -114,6 +115,12 @@ class DatabaseHelper {
       );
     }
 
+    if (!await _columnExists(db, 'isSynced')) {
+      await db.execute(
+        'ALTER TABLE classes ADD COLUMN isSynced INTEGER DEFAULT 1',
+      );
+    }
+
     if (oldVersion < 7) {
       await _rebuildClassesTable(db);
     }
@@ -142,7 +149,8 @@ class DatabaseHelper {
         endTime TEXT,
         isCancelled INTEGER DEFAULT 0,
         mongoId TEXT,
-        dailyFee REAL DEFAULT 0
+        dailyFee REAL DEFAULT 0,
+        isSynced INTEGER DEFAULT 1
       )
     ''');
 
@@ -184,6 +192,9 @@ class DatabaseHelper {
       'dailyFee': existingColumns.contains('dailyFee')
           ? 'COALESCE(dailyFee, 0)'
           : '0',
+      'isSynced': existingColumns.contains('isSynced')
+          ? 'COALESCE(isSynced, 1)'
+          : '1',
     };
 
     final columns = expressions.keys.join(', ');
