@@ -33,6 +33,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
 
   late Future<List<dynamic>> _sessionsFuture;
   late Future<List<dynamic>> _studentsFuture;
+  late ClassModel _classData;
 
   String _searchQuery = '';
   int _totalStudents = 0;
@@ -41,6 +42,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
   @override
   void initState() {
     super.initState();
+    _classData = widget.classData;
     _loadSessions();
     _loadStudents();
   }
@@ -52,7 +54,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
   }
 
   void _loadSessions() {
-    final mongoId = widget.classData.mongoId;
+    final mongoId = _classData.mongoId;
 
     if (mongoId == null || mongoId.isEmpty) {
       _sessionsFuture = Future.error(
@@ -66,7 +68,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
   }
 
   void _loadStudents() {
-    final classMongoId = widget.classData.mongoId;
+    final classMongoId = _classData.mongoId;
 
     if (classMongoId == null || classMongoId.isEmpty) {
       _studentsFuture = Future.error(
@@ -104,18 +106,28 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
   }
 
   Future<void> _openEditClass() async {
-    await Navigator.push(
+    final updated = await Navigator.push<ClassModel>(
       context,
       MaterialPageRoute(
         builder: (context) => EditClassScreen(
-          classData: widget.classData,
+          classData: _classData,
         ),
       ),
     );
 
-    if (mounted) {
-      setState(() {});
+    if (!mounted) return;
+
+    if (updated != null) {
+      setState(() {
+        _classData = updated;
+      });
+      // Refresh related lists; class info is already updated locally.
+      _loadSessions();
+      _loadStudents();
+      return;
     }
+
+    setState(() {});
   }
 
   Future<void> _openAddSession() async {
@@ -123,7 +135,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
       context,
       MaterialPageRoute(
         builder: (context) => AddSessionScreen(
-          classData: widget.classData,
+          classData: _classData,
         ),
       ),
     );
@@ -138,7 +150,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
       context,
       MaterialPageRoute(
         builder: (context) => AddSessionScreen(
-          classData: widget.classData,
+          classData: _classData,
           sessionData: session,
         ),
       ),
@@ -156,7 +168,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
       context,
       MaterialPageRoute(
         builder: (context) => SessionAttendanceScreen(
-          classData: widget.classData,
+          classData: _classData,
           sessionData: Map<String, dynamic>.from(session),
         ),
       ),
@@ -219,7 +231,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
   }
 
   Future<void> _openAddStudentToClass() async {
-    final classMongoId = widget.classData.mongoId;
+    final classMongoId = _classData.mongoId;
 
     if (classMongoId == null || classMongoId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1008,7 +1020,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.classData.className,
+                      _classData.className,
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -1019,12 +1031,12 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
 
                     _buildDetail(
                       'Class ID',
-                      widget.classData.classId,
+                      _classData.classId,
                     ),
 
                     _buildDetail(
                       'Grade',
-                      widget.classData.grade,
+                      _classData.grade,
                     ),
 
                     _buildDetail(
@@ -1034,7 +1046,7 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen> {
 
                     _buildDetail(
                       'Daily Fee',
-                      'Rs. ${widget.classData.dailyFee.toStringAsFixed(2)}',
+                      'Rs. ${_classData.dailyFee.toStringAsFixed(2)}',
                     ),
 
                     Align(
